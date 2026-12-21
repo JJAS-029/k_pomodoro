@@ -99,10 +99,11 @@ class LabRepository @Inject constructor(
     private fun prizeKey(rarity: Rarity, index: Int) = "${rarity.name}_$index"
 
     /** Premio de un reto semanal: un elemento raro, elegido como las recompensas. */
-    suspend fun grantChallengeReward() = mutex.withLock {
+    /** Entrega el premio de un reto y devuelve qué elemento fue. */
+    suspend fun grantChallengeReward(): Int = mutex.withLock {
         db.withTransaction {
             val counts = currentCounts().toMutableMap()
-            give(picker.pick(Rarity.RARE, counts).atomicNumber, DiscoverySource.CHALLENGE)
+            picker.pick(Rarity.RARE, counts).atomicNumber.also { give(it, DiscoverySource.CHALLENGE) }
         }
     }
 

@@ -19,8 +19,8 @@ android {
         applicationId = "com.jjas.labpomodoro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.9.1"
+        versionCode = 14
+        versionName = "1.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

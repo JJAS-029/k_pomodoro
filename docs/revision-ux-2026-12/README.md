@@ -63,3 +63,14 @@ No se aplicó: el texto "Sesión X de Y" bajo el reloj (se decidió antes usar e
 | Detalles de la pantalla principal | El anillo de meta dice "Hoy" o "Semana"; el botón ☰ es tonal como los demás del dock |
 
 No se aplicó: el arco índigo de las medallas en curso (se dibuja fuera de Compose, sin acceso al tema), el encabezado compartido tipo `TopAppBar`, mostrar qué elemento dio cada reto y la madera de la repisa (es parte del dibujo del laboratorio).
+
+## Segunda revisión (versión 1.9.1)
+
+Mismos revisores y prompts, en sesiones nuevas, con 33 capturas (incluye tabla ampliada/lista,
+confirmación al detener y tableta). El sintetizador comparó con la primera revisión: ver
+[`segunda-1.9.1/informe_sintesis.md`](segunda-1.9.1/informe_sintesis.md), sección 6.
+
+Después de esta revisión, en la 1.10 ya se aplicó: arco de medallas con el color terciario del
+tema, encabezado compartido (`ScreenHeader`, marcado como encabezado para TalkBack) en todas las
+pantallas secundarias, qué elemento dio cada reto, "Ajustes" en la guía, y ancho de lectura en
+tabletas.

@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.room
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.foundation.layout.size
 import com.jjas.labpomodoro.ui.theme.readableOn
@@ -82,15 +83,7 @@ fun StudyRoomScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.room_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onBack) { Text(stringResource(R.string.room_done)) }
-            }
+            ScreenHeader(stringResource(R.string.room_title), stringResource(R.string.room_done), onBack)
             val room = state.room
             when {
                 room != null -> InRoom(room, state, onStart = viewModel::startTogether, onLeave = viewModel::leave, onBack = onBack)

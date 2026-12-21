@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.stats
 
+import com.jjas.labpomodoro.domain.usecase.ChallengeKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jjas.labpomodoro.data.local.entity.PlaceTotal
@@ -54,6 +55,8 @@ data class StatsUi(
     val challenges: List<ChallengeProgress> = emptyList(),
     /** Días que le quedan a la semana, contando hoy. */
     val weekDaysLeft: Int = 7,
+    /** Elemento que dio cada reto cumplido esta semana (si se sabe). */
+    val challengePrizes: Map<ChallengeKind, Int> = emptyMap(),
 ) {
     val activeDays: Int get() = year.sumOf { week -> week.count { (it?.minutes ?: 0) > 0 } }
 }
@@ -92,6 +95,9 @@ class StatsViewModel @Inject constructor(
                 tags = tags,
                 notes = notes,
                 challenges = WeeklyChallenges.progress(all, LocalDate.now(clock)),
+                challengePrizes = ChallengeKind.entries.mapNotNull { kind ->
+                    prefs.challengePrizes[WeeklyChallenges.claimKey(LocalDate.now(clock), kind)]?.let { kind to it }
+                }.toMap(),
                 weekDaysLeft = 7 - LocalDate.now(clock).dayOfWeek.ordinal,
                 year = YearHeatmap.weeks(
                     all.filter { it.type == SessionType.WORK && it.completed }

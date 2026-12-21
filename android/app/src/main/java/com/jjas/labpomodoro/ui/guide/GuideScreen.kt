@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.guide
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -125,15 +126,7 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
                 .readableWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.prog_guide_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = finish) { Text(stringResource(R.string.prog_guide_skip)) }
-            }
+            ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.prog_guide_skip), finish)
 
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
                 Column(

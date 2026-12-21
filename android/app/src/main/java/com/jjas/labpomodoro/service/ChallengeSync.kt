@@ -30,8 +30,11 @@ class ChallengeSync @Inject constructor(
                 val today = LocalDate.now(clock)
                 WeeklyChallenges.progress(all, today).filter { it.done }.forEach { challenge ->
                     // Primero se reclama (atómico): si ya estaba reclamado no se entrega de nuevo
-                    if (settings.claimChallenge(WeeklyChallenges.claimKey(today, challenge.kind), WeeklyChallenges.weekStart(today).toString())) {
-                        lab.grantChallengeReward()
+                    val key = WeeklyChallenges.claimKey(today, challenge.kind)
+                    val week = WeeklyChallenges.weekStart(today).toString()
+                    if (settings.claimChallenge(key, week)) {
+                        // Se guarda cuál fue, para mostrarlo en el reto
+                        settings.setChallengePrize(key, week, lab.grantChallengeReward())
                     }
                 }
             }

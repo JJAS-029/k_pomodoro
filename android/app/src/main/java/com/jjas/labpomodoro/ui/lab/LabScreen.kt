@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
@@ -239,14 +240,8 @@ private fun LabContent(
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 16.dp),
         ) {
-            Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.el_lab_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                val context = LocalContext.current
+            val context = LocalContext.current
+            ScreenHeader(stringResource(R.string.el_lab_title), stringResource(R.string.el_lab_done), onBack, Modifier.padding(horizontal = 24.dp)) {
                 val resources = LocalResources.current
                 IconButton(onClick = {
                     val counts = state.masteryCounts
@@ -265,7 +260,6 @@ private fun LabContent(
                 }) {
                     Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.el_lab_share_progress))
                 }
-                TextButton(onClick = onBack) { Text(stringResource(R.string.el_lab_done)) }
             }
             Stats(state, Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
             MasterySummary(state, Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp))

@@ -179,7 +179,7 @@
     <string name="prog_guide_stop">Detener el plan</string>
     <string name="prog_guide_open_menu">Abrir el menú</string>
     <string name="prog_guide_in_menu">En el menú</string>
-    <string name="prog_guide_menu_settings">Config: horas, duraciones y avisos</string>
+    <string name="prog_guide_menu_settings">Ajustes: plan de siempre, avisos, apariencia y datos</string>
     <string name="prog_guide_menu_achievements">Laboratorio: tabla periódica y sintetizador</string>
     <string name="prog_guide_menu_progress">Tu progreso: estadísticas, medallas y liga</string>
     <string name="prog_guide_menu_ambient">Modo ambiente al instante (Pro)</string>
@@ -272,4 +272,5 @@
     <string name="prog_guide_step_a11y">Paso %1$d de %2$d</string>
     <string name="prog_guide_more_in_menu">Eso es lo esencial. La guía completa (elementos, repisa, progreso y más) está en el menú ☰ › Guía.</string>
     <string name="prog_medals_bar_a11y">%1$d de %2$d medallas ganadas</string>
+    <string name="challenge_done_prize">¡Cumplido! Te dio: %1$s</string>
 </resources>

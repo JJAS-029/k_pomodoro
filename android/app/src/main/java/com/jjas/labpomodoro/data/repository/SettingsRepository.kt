@@ -67,6 +67,11 @@ class SettingsRepository @Inject constructor(
      * Marca el reto [key] como reclamado. Devuelve false si ya lo estaba, así el premio se entrega
      * una sola vez. Solo se conservan los de la semana [week] (las claves empiezan con ella).
      */
+    /** Guarda qué elemento dio un reto; solo se conservan los de la semana [week]. */
+    suspend fun setChallengePrize(key: String, week: String, atomicNumber: Int) = dataStore.edit {
+        it[Keys.CHALLENGE_PRIZES] = it[Keys.CHALLENGE_PRIZES].orEmpty().filter { e -> e.startsWith(week) }.toSet() + "$key=$atomicNumber"
+    }
+
     suspend fun claimChallenge(key: String, week: String): Boolean {
         var claimed = false
         dataStore.edit {
@@ -217,6 +222,9 @@ class SettingsRepository @Inject constructor(
             dynamicColor = this[Keys.DYNAMIC_COLOR] ?: defaults.dynamicColor,
             pureBlack = this[Keys.PURE_BLACK] ?: defaults.pureBlack,
             reduceMotion = this[Keys.REDUCE_MOTION] ?: defaults.reduceMotion,
+            challengePrizes = this[Keys.CHALLENGE_PRIZES].orEmpty().mapNotNull { entry ->
+                entry.substringAfterLast('=').toIntOrNull()?.let { entry.substringBeforeLast('=') to it }
+            }.toMap(),
             proPurchased = this[Keys.PRO_PURCHASED] ?: defaults.proPurchased,
             proTesting = BuildConfig.DEBUG && (this[Keys.PRO] ?: defaults.proTesting),
             proReview = this[Keys.PRO_REVIEW] ?: defaults.proReview,
@@ -270,6 +278,7 @@ class SettingsRepository @Inject constructor(
         val LAB_SOUNDS = booleanPreferencesKey("lab_sounds")
         val ACHIEVEMENT_NOTES = booleanPreferencesKey("achievement_notes")
         val CLAIMED_CHALLENGES = stringSetPreferencesKey("claimed_challenges")
+        val CHALLENGE_PRIZES = stringSetPreferencesKey("challenge_prizes")
         val COUNTDOWN_NAME = stringPreferencesKey("countdown_name")
         val COUNTDOWN_DAY = longPreferencesKey("countdown_day")
         val AMBIENT_MODE = booleanPreferencesKey("ambient_mode")

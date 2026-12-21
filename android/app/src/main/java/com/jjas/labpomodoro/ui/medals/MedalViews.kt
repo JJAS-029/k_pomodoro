@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.medals
 
+import com.jjas.labpomodoro.ui.theme.readableOn
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -119,8 +120,10 @@ private fun MedalTier.glass(): MedalGlass = when (this) {
 }
 
 /** Arco de avance de las medallas sin ganar: índigo que termina en una punta brillante. */
-private val ArcDark = listOf(Color(0xFF6366F1), Color(0xFFA5B4FC), Color.White)
-private val ArcLight = listOf(Color(0xFF4F46E5), Color(0xFF6366F1), Color(0xFF818CF8))
+/** Colores del arco de avance: el terciario del tema (cian en la paleta de la app, o el de Material You). */
+private fun arcColors(tertiary: Color, light: Boolean) =
+    if (light) listOf(lerp(tertiary, Color.Black, 0.25f), tertiary, lerp(tertiary, Color.White, 0.3f))
+    else listOf(tertiary, lerp(tertiary, Color.White, 0.5f), Color.White)
 
 /**
  * Medalla de cristal: ganada, una esfera del metal con halo, anillo grabado, borde especular y
@@ -141,8 +144,9 @@ fun MedalBadge(
     val tier = progress.medal.tier
     val shimmer: State<Float>? = if (earned && tier != MedalTier.BRONZE) LocalGlassShimmer.current ?: rememberGlassShimmer() else null
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        val arc = arcColors(MaterialTheme.colorScheme.tertiary, light)
         Canvas(Modifier.fillMaxSize()) {
-            if (earned) drawEarnedBody(tier.glass(), tier == MedalTier.GOLD, light) else drawLockedBody(progress.fraction, light)
+            if (earned) drawEarnedBody(tier.glass(), tier == MedalTier.GOLD, light) else drawLockedBody(progress.fraction, light, arc)
         }
         // Ilustración en línea neón: el koala con el objeto de la medalla
         val glass = tier.glass()
@@ -163,12 +167,12 @@ fun MedalBadge(
             if (shimmer != null) drawMedalShimmer(shimmer.value, tier == MedalTier.GOLD)
         }
         if (!earned && showPercent && progress.fraction > 0f) {
-            val accent = if (light) Color(0xFF4F46E5) else Color(0xFF818CF8)
+            val accent = MaterialTheme.colorScheme.tertiary
             Text(
                 "${(progress.fraction * 100).roundToInt()}%",
                 fontSize = (size.value * 0.16f).coerceIn(8f, 11f).sp,
                 fontWeight = FontWeight.Bold,
-                color = if (light) accent else Color(0xFFC7D2FE),
+                color = accent.readableOn(MaterialTheme.colorScheme.surface),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .offset(y = size * 0.06f)
@@ -222,7 +226,7 @@ private fun DrawScope.drawEarnedBody(g: MedalGlass, gold: Boolean, light: Boolea
     drawCircle(ring, radius = r, style = Stroke(width = r * 0.06f))
 }
 
-private fun DrawScope.drawLockedBody(fraction: Float, light: Boolean) {
+private fun DrawScope.drawLockedBody(fraction: Float, light: Boolean, arc: List<Color>) {
     val r = bodyRadius()
     val c = center
     val body = if (light) {
@@ -237,7 +241,7 @@ private fun DrawScope.drawLockedBody(fraction: Float, light: Boolean) {
     val stroke = r * 0.09f
     drawCircle((if (light) Color.Black else Color.White).copy(alpha = 0.08f), radius = r, style = Stroke(stroke))
     if (fraction <= 0f) return
-    val colors = if (light) ArcLight else ArcDark
+    val colors = arc
     val sweep = 360f * fraction
     // El degradado de barrido empieza a las 3; se gira para que empiece arriba con el arco
     rotate(-90f) {

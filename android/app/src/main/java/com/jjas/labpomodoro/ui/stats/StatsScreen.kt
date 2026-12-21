@@ -2,6 +2,10 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
+import com.jjas.labpomodoro.domain.model.PeriodicTable
+import com.jjas.labpomodoro.ui.components.localizedName
+import com.jjas.labpomodoro.ui.components.ElementTile
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -137,15 +141,7 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.prog_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.prog_done)) }
-                }
+                ScreenHeader(stringResource(R.string.prog_title), stringResource(R.string.prog_done), onBack)
                 Spacer(Modifier.height(8.dp))
                 PrimaryTabRow(selectedTabIndex = tab) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.prog_tab_stats)) })
@@ -161,7 +157,7 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LoadingIndicator() }
                 } else if (tab == 1) {
                     LaunchedEffect(current.medals) { viewModel.markMedalsSeen(current.medals) }
-                    Challenges(current.challenges, current.weekDaysLeft)
+                    Challenges(current.challenges, current.weekDaysLeft, current.challengePrizes)
                     Spacer(Modifier.height(8.dp))
                     Medals(current.medals)
                 } else {
@@ -601,7 +597,7 @@ private fun Notes(notes: List<SessionEntity>) {
 
 /** Retos de la semana: su avance y el premio (un elemento raro). */
 @Composable
-private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int) {
+private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int, prizes: Map<ChallengeKind, Int> = emptyMap()) {
     if (challenges.isEmpty()) return
     Section(stringResource(R.string.challenge_section), pluralStringResource(R.plurals.challenge_days_left, daysLeft, daysLeft))
     challenges.forEach { challenge ->
@@ -621,11 +617,25 @@ private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int) {
             }
             Spacer(Modifier.height(4.dp))
             LinearWavyProgressIndicator(progress = { challenge.fraction }, modifier = Modifier.fillMaxWidth())
-            Text(
-                stringResource(if (challenge.done) R.string.challenge_done else R.string.challenge_reward),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            val prize = prizes[challenge.kind]?.let { PeriodicTable[it] }
+            if (challenge.done && prize != null) {
+                // Qué elemento dio el reto, con su ficha
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    ElementTile(prize, discovered = true, size = 28.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.challenge_done_prize, prize.localizedName()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                Text(
+                    stringResource(if (challenge.done) R.string.challenge_done else R.string.challenge_reward),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

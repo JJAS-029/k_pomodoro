@@ -64,6 +64,8 @@ data class AppSettings(
     val pureBlack: Boolean = false,
     /** Quieto lo que se mueve solo (líquido, confeti, nieve...). También se activa con las animaciones de Android quitadas. */
     val reduceMotion: Boolean = false,
+    /** Elemento que dio cada reto semanal cumplido (clave del reto → número atómico). */
+    val challengePrizes: Map<String, Int> = emptyMap(),
     /** Pro comprado en Google Play (suscripción vigente o pago único). Lo actualiza la tienda. */
     val proPurchased: Boolean = false,
     /** Interruptor de pruebas: solo tiene efecto en compilaciones debug. */

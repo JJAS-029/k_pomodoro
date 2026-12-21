@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -298,19 +299,12 @@ private fun SettingsContent(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(group?.titleRes ?: R.string.set_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
-            )
-            if (group != null) {
-                TextButton(onClick = { group = null }) { Text(stringResource(R.string.set_back)) }
-            } else {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.set_done)) }
-            }
-        }
+        // Dentro de un grupo, "Atrás" vuelve a la lista de grupos; en la lista, "Listo" sale
+        ScreenHeader(
+            stringResource(group?.titleRes ?: R.string.set_title),
+            stringResource(if (group != null) R.string.set_back else R.string.set_done),
+            onAction = { if (group != null) group = null else onBack() },
+        )
 
         // Tres grupos en vez de once secciones seguidas
         if (group == null) {

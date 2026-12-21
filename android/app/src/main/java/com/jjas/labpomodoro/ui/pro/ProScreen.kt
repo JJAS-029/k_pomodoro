@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.pro
 
+import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
@@ -149,15 +150,7 @@ fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = if (prefs?.isPro == true) "Lab Pomodoro Pro ✓" else "Lab Pomodoro Pro",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onBack) { Text(stringResource(R.string.set_done)) }
-            }
+            ScreenHeader(if (prefs?.isPro == true) "Lab Pomodoro Pro ✓" else "Lab Pomodoro Pro", stringResource(R.string.set_done), onBack)
             Spacer(Modifier.height(12.dp))
             BENEFITS.forEach { (icon, text) ->
                 Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -98,8 +98,8 @@ La app del reloj vive en `android/wear` y se publica en la **misma app** de Play
 
 | Paquete | Archivo | versionCode |
 |---|---|---|
-| Teléfono | `android/app/build/outputs/bundle/release/app-release.aab` | 13 (versión 1.9.1) |
-| Reloj | `android/wear/build/outputs/bundle/release/wear-release.aab` | 1000014 (1.9.1) |
+| Teléfono | `android/app/build/outputs/bundle/release/app-release.aab` | 14 (versión 1.10) |
+| Reloj | `android/wear/build/outputs/bundle/release/wear-release.aab` | 1000015 (1.10) |
 
 Para compilar los dos: `./gradlew :app:bundleRelease :wear:bundleRelease` dentro de `android/`. El versionCode del reloj es 1 000 000 más el del teléfono; al subir el del teléfono, súbelo también en `android/wear/build.gradle.kts`.
 
