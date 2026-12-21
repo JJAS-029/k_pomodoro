@@ -50,8 +50,8 @@
     </plurals>
     <string name="el_stat_streak_label">streak · best %1$d</string>
     <string name="el_stat_focus_label">of focus</string>
-    <string name="el_reward_next_basic">Next basic</string>
-    <string name="el_reward_next_rare">Next rare</string>
+    <string name="el_reward_next_basic">Next basic element</string>
+    <string name="el_reward_next_rare">Next rare element</string>
     <string name="el_reward_minutes">%1$d / %2$d min</string>
 
     <!-- Ficha del elemento -->
@@ -201,4 +201,5 @@
     <string name="el_list_owned">%1$s · you have %2$d</string>
     <string name="el_list_undiscovered">%1$s · not discovered yet</string>
     <string name="el_zoom_hint">Swipe sideways to see the whole table.</string>
+    <string name="el_synth_keep_note">If an element reaches 0 it stays discovered and keeps its mastery.</string>
 </resources>

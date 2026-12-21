@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
@@ -57,7 +58,8 @@ fun VesselShelf(items: List<ShelfItemUi>, modifier: Modifier = Modifier) {
         if (currentIndex >= 0) listState.animateScrollToItem((currentIndex - 2).coerceAtLeast(0))
     }
 
-    Box(modifier) {
+    // Decorativa para TalkBack: el indicador de sesión ya dice en qué sesión va el plan
+    Box(modifier.clearAndSetSemantics {}) {
         LazyRow(
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(10.dp),

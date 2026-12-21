@@ -919,7 +919,8 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
             }
         }
         Spacer(Modifier.size(8.dp))
-        IconButton(
+        // Tonal como detener y saltar: se ve como un botón más del dock
+        FilledTonalIconButton(
             onClick = { menu = true },
             shapes = IconButtonDefaults.shapes(),
             modifier = Modifier.size(DOCK_HEIGHT),
@@ -927,7 +928,6 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
             Icon(
                 painterResource(R.drawable.ic_menu),
                 contentDescription = stringResource(R.string.main_more_options),
-                tint = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -1526,9 +1526,11 @@ private fun GoalRing(goal: GoalUi, onClick: () -> Unit, modifier: Modifier = Mod
     // Cumplida = anillo completo; la pista con contraste suficiente para verse (3:1)
     val color = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.outline
+    // Debajo dice si es la meta de hoy o de la semana (sin eso, "4/6" no dice de qué)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier
+        modifier = Modifier
             .size(52.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f))
             .clip(CircleShape)
             .clickable(onClickLabel = stringResource(R.string.goal_title), onClick = onClick),
@@ -1553,6 +1555,13 @@ private fun GoalRing(goal: GoalUi, onClick: () -> Unit, modifier: Modifier = Mod
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
+    }
+    Text(
+        stringResource(if (daily) R.string.goal_ring_today else R.string.goal_ring_week),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clearAndSetSemantics {},
+    )
     }
 }
 

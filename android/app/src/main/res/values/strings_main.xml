@@ -357,4 +357,7 @@
     <string name="a11y_time_left">%1$s and %2$s left</string>
     <string name="goals_section">Goals · kept for all your plans</string>
     <string name="main_menu_glassware_desc">Vessels and burners for your lab</string>
+    <string name="goal_ring_today">Today</string>
+    <string name="goal_ring_week">Week</string>
+    <string name="ambient_back_a11y">Back to the timer</string>
 </resources>

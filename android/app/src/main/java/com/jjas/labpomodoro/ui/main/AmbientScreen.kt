@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.main
 
+import com.jjas.labpomodoro.R
+import androidx.compose.ui.res.stringResource
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
@@ -64,7 +66,7 @@ fun AmbientScreen(active: TimerUi.Active, onWake: () -> Unit, dynamicColor: Bool
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .clickable(interactionSource = null, indication = null, onClick = onWake),
+            .clickable(interactionSource = null, indication = null, onClickLabel = stringResource(R.string.ambient_back_a11y), onClick = onWake),
     ) {
         // Llueve solo mientras suena la lluvia: en sesiones de trabajo que están corriendo
         if (rain && active.type == SessionType.WORK && !active.isPaused) {

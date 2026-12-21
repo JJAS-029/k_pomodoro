@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.pro
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
@@ -112,14 +115,18 @@ class ProViewModel @Inject constructor(
     }
 }
 
+/** Lo que trae Pro, con íconos vectoriales (los emojis se leían en voz alta y con poco contraste). */
 private val BENEFITS = listOf(
-    "🌙" to R.string.set_pro_benefit_ambient,
-    "🎧" to R.string.set_pro_benefit_sounds,
-    "🎨" to R.string.set_pro_benefit_colors,
-    "✨" to R.string.set_pro_benefit_clean,
-    "🔍" to R.string.set_pro_benefit_glass,
-    "📄" to R.string.set_pro_benefit_export,
-    "🚫" to R.string.set_pro_benefit_no_ads,
+    R.drawable.ic_block to R.string.set_pro_benefit_no_ads,
+    R.drawable.ic_group to R.string.set_pro_benefit_rooms,
+    R.drawable.ic_watch to R.string.set_pro_benefit_watch,
+    R.drawable.ic_headphones to R.string.set_pro_benefit_sounds,
+    R.drawable.ic_moon to R.string.set_pro_benefit_ambient,
+    R.drawable.ic_palette to R.string.set_pro_benefit_colors,
+    R.drawable.ic_search to R.string.set_pro_benefit_glass,
+    R.drawable.ic_sparkles to R.string.set_pro_benefit_clean,
+    R.drawable.ic_flask to R.string.set_pro_benefit_focus,
+    R.drawable.ic_description to R.string.set_pro_benefit_export,
 )
 
 @Composable
@@ -144,16 +151,16 @@ fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
                 Text(
                     text = if (prefs?.isPro == true) "Lab Pomodoro Pro ✓" else "Lab Pomodoro Pro",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onBack) { Text(stringResource(R.string.set_done)) }
             }
             Spacer(Modifier.height(12.dp))
             BENEFITS.forEach { (icon, text) ->
-                Row(Modifier.padding(vertical = 5.dp)) {
-                    Text(icon, style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.width(12.dp))
+                Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(14.dp))
                     Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
                 }
             }

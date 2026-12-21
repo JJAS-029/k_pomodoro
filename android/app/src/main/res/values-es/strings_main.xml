@@ -24,7 +24,7 @@
 
     <!-- Pantalla principal -->
     <string name="main_focus_sound_title">Sonido de concentración</string>
-    <string name="main_dock_settings">Config</string>
+    <string name="main_dock_settings">Ajustes</string>
     <string name="main_dock_achievements">Logros</string>
     <string name="main_dock_progress">Progreso</string>
     <string name="main_dock_pro">Pro</string>
@@ -373,4 +373,7 @@
     <string name="a11y_time_left">Quedan %1$s y %2$s</string>
     <string name="goals_section">Metas · se guardan para todos tus planes</string>
     <string name="main_menu_glassware_desc">Recipientes y mecheros para tu laboratorio</string>
+    <string name="goal_ring_today">Hoy</string>
+    <string name="goal_ring_week">Semana</string>
+    <string name="ambient_back_a11y">Volver al temporizador</string>
 </resources>

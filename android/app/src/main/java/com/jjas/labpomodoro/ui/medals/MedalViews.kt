@@ -1,5 +1,11 @@
 package com.jjas.labpomodoro.ui.medals
 
+import com.jjas.labpomodoro.ui.components.ConnectedChoice
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -55,9 +61,7 @@ import com.jjas.labpomodoro.ui.promo.ShareText
 import com.jjas.labpomodoro.ui.promo.shareText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -298,22 +302,27 @@ enum class MedalFilter { ALL, EARNED, IN_PROGRESS }
 fun MedalHeader(medals: List<MedalProgress>, filter: MedalFilter, onFilter: (MedalFilter) -> Unit) {
     val earned = medals.count { it.earned }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Resumen, no botones: sin borde de píldora para que no parezcan tocables
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             MedalTier.entries.reversed().forEach { tier ->
                 val count = medals.count { it.earned && it.medal.tier == tier }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                        .padding(horizontal = 9.dp, vertical = 3.dp),
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(tier.glass().base, CircleShape))
                     Spacer(Modifier.width(5.dp))
                     Text("$count ${stringResource(tier.labelRes)}", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
-        Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+        val barLabel = stringResource(R.string.prog_medals_bar_a11y, earned, medals.size)
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .semantics {
+                    contentDescription = barLabel
+                    progressBarRangeInfo = ProgressBarRangeInfo(earned.toFloat(), 0f..medals.size.coerceAtLeast(1).toFloat())
+                },
+        ) {
             val radius = CornerRadius(size.height / 2)
             drawRoundRect(Color.Gray.copy(alpha = 0.18f), cornerRadius = radius)
             val w = size.width * earned / medals.size.coerceAtLeast(1)
@@ -325,31 +334,26 @@ fun MedalHeader(medals: List<MedalProgress>, filter: MedalFilter, onFilter: (Med
                 )
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val counts = mapOf(
-                MedalFilter.ALL to medals.size,
-                MedalFilter.EARNED to earned,
-                MedalFilter.IN_PROGRESS to medals.size - earned,
-            )
-            MedalFilter.entries.forEach { option ->
-                FilterChip(
-                    selected = filter == option,
-                    onClick = { onFilter(option) },
-                    label = {
-                        Text(
-                            stringResource(
-                                when (option) {
-                                    MedalFilter.ALL -> R.string.prog_medal_filter_all
-                                    MedalFilter.EARNED -> R.string.prog_medal_filter_earned
-                                    MedalFilter.IN_PROGRESS -> R.string.prog_medal_filter_progress
-                                },
-                                counts.getValue(option),
-                            ),
-                        )
+        // Mismo selector que el resto de la app (7 días / 30 días / Todo)
+        val counts = mapOf(
+            MedalFilter.ALL to medals.size,
+            MedalFilter.EARNED to earned,
+            MedalFilter.IN_PROGRESS to medals.size - earned,
+        )
+        ConnectedChoice(
+            MedalFilter.entries.map { option ->
+                option to stringResource(
+                    when (option) {
+                        MedalFilter.ALL -> R.string.prog_medal_filter_all
+                        MedalFilter.EARNED -> R.string.prog_medal_filter_earned
+                        MedalFilter.IN_PROGRESS -> R.string.prog_medal_filter_progress
                     },
+                    counts.getValue(option),
                 )
-            }
-        }
+            },
+            filter,
+            onSelect = onFilter,
+        )
     }
 }
 
@@ -374,7 +378,8 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                             modifier = Modifier
                                 .weight(1f)
                                 .graphicsLayer { this.alpha = alpha }
-                                .clickable { onSelect(progress) }
+                                // Las que el filtro apaga no se tocan ni las lee TalkBack
+                                .then(if (shown) Modifier.clickable { onSelect(progress) } else Modifier.clearAndSetSemantics {})
                                 .padding(vertical = 4.dp),
                         ) {
                             MedalBadge(progress, 64.dp)

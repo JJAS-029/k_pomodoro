@@ -51,8 +51,8 @@
     </plurals>
     <string name="el_stat_streak_label">racha · máx %1$d</string>
     <string name="el_stat_focus_label">de enfoque</string>
-    <string name="el_reward_next_basic">Siguiente básico</string>
-    <string name="el_reward_next_rare">Siguiente raro</string>
+    <string name="el_reward_next_basic">Siguiente elemento básico</string>
+    <string name="el_reward_next_rare">Siguiente elemento raro</string>
     <string name="el_reward_minutes">%1$d / %2$d min</string>
 
     <!-- Ficha del elemento -->
@@ -208,4 +208,5 @@
     <string name="el_list_owned">%1$s · tienes %2$d</string>
     <string name="el_list_undiscovered">%1$s · aún sin descubrir</string>
     <string name="el_zoom_hint">Desliza a los lados para ver toda la tabla.</string>
+    <string name="el_synth_keep_note">Si un elemento llega a 0, sigue descubierto y conserva su maestría.</string>
 </resources>

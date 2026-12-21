@@ -48,3 +48,18 @@ No se aplicó: el texto "Sesión X de Y" bajo el reloj (se decidió antes usar e
 | Gráficas accesibles | Calendario del año con resumen por mes para TalkBack, días sin enfoque más distintos y leyenda "Menos … Más"; gráficas de barras con acciones "Barra anterior / siguiente" y el valor anunciado |
 | Letra grande | Con letra del sistema por encima de 115 % la pantalla principal se desplaza (recipiente de alto fijo); botones del dock que crecen; anillo de meta que escala; nombres del menú en dos líneas |
 | Guía inicial | La primera vez, 3 pasos (bienvenida, recipiente, controles) y aviso de que la completa está en el menú; botón "Anterior", "Paso X de Y" para TalkBack, puntos centrados y el paso de controles con las entradas actuales del menú |
+
+## Aplicado en la versión 1.9 (grupo "Pulido")
+
+| Recomendación | Qué se hizo |
+|---|---|
+| Tarjetas y formas | Tarjetas de la ficha, el laboratorio y las estadísticas en `surfaceContainerHigh` con `shapes.medium` |
+| Sintetizador y textos | Botones "Fusionar" tonales; nota de que llegar a 0 no borra el descubrimiento ni la maestría; "Siguiente elemento básico / raro" |
+| Medallas | Contadores sin borde de píldora; filtro con botones unidos (como el resto de la app); barra de avance con `ProgressBarRangeInfo` |
+| Pro y Estudiar con amigos | Íconos vectoriales en lugar de emojis; título en el color principal; lista de beneficios completa (salas, reloj, notas/no molestar); en salas sin sesión, tarjeta tonal que avisa que unirse es gratis y crear requiere Pro |
+| Ficha del elemento | "En tus recipientes" y su botón justo después de la maestría; columnas de datos alineadas; rareza como insignia tonal |
+| Foco de TalkBack | Medallas apagadas por el filtro y casillas atenuadas por la leyenda no se tocan ni se leen |
+| Semántica | "Config" → "Ajustes"; la repisa es decorativa para TalkBack; modo ambiente anuncia "Volver al temporizador" |
+| Detalles de la pantalla principal | El anillo de meta dice "Hoy" o "Semana"; el botón ☰ es tonal como los demás del dock |
+
+No se aplicó: el arco índigo de las medallas en curso (se dibuja fuera de Compose, sin acceso al tema), el encabezado compartido tipo `TopAppBar`, mostrar qué elemento dio cada reto y la madera de la repisa (es parte del dibujo del laboratorio).

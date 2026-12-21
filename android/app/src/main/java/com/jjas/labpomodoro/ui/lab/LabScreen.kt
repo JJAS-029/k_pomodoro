@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.ListItemDefaults
@@ -79,7 +80,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
@@ -391,8 +391,8 @@ private fun Stats(state: LabUi, modifier: Modifier = Modifier) {
 private fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(Modifier.padding(vertical = 12.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -449,6 +449,9 @@ private val TABLE_POSITIONS: Map<Pair<Int, Int>, Element> = PeriodicTable.elemen
 }
 
 private const val TABLE_COLUMNS = 18
+
+/** Ancho de las etiquetas de las fichas: igual en todas las tarjetas para que los datos se alineen. */
+private val FACT_LABEL_WIDTH = 150.dp
 
 /** Casilla de la tabla ampliada: el mínimo recomendado para tocar. */
 private val ZOOM_CELL = 48.dp
@@ -551,7 +554,11 @@ private fun PeriodicTableGrid(
                                 mastery = mastery(element),
                                 modifier = Modifier
                                     .dimmed(element.category)
-                                    .clickable { onSelect(element.atomicNumber) },
+                                    // Las que la leyenda apaga no se tocan ni las lee TalkBack
+                                    .then(
+                                        if (focus == null || element.category == focus) Modifier.clickable { onSelect(element.atomicNumber) }
+                                        else Modifier.clearAndSetSemantics {}
+                                    ),
                             )
                         }
                     }
@@ -717,28 +724,27 @@ private fun ElementDetail(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedLabel(stringResource(element.rarity.labelRes), element.category.color())
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        stringResource(element.rarity.labelRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                    )
+                }
             }
         }
         if (item.discovered) {
             Spacer(Modifier.height(16.dp))
             MasteryProgress(element, obtained)
         }
-        Spacer(Modifier.height(16.dp))
-        DiscoveryCard(element)
-        Spacer(Modifier.height(12.dp))
-        PropertiesCard(element)
-        Spacer(Modifier.height(16.dp))
-        Text(fact.description, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.el_detail_uses_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        Text(fact.uses, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Lo que se puede hacer con el elemento va arriba, no al final de la ficha
         Spacer(Modifier.height(16.dp))
         // Cómo se ve en el timer: es la recompensa visual de tenerlo
         val look = element.look()
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -780,6 +786,16 @@ private fun ElementDetail(
                 FilledTonalButton(onClick = onToggleVessel) { Text(stringResource(R.string.el_detail_use_vessels)) }
             }
         }
+        Spacer(Modifier.height(16.dp))
+        DiscoveryCard(element)
+        Spacer(Modifier.height(12.dp))
+        PropertiesCard(element)
+        Spacer(Modifier.height(16.dp))
+        Text(fact.description, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.el_detail_uses_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(fact.uses, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
         Spacer(Modifier.height(16.dp))
         val owned = when {
             !item.discovered -> stringResource(R.string.el_detail_not_discovered)
@@ -883,8 +899,8 @@ private fun DiscoveryCard(element: Element) {
     val discovery = elementDiscovery(element.atomicNumber)
     val locale = LocalConfiguration.current.locales[0]
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -921,13 +937,13 @@ private fun PropertiesCard(element: Element) {
             if (fixed) minimumFractionDigits = decimals
         }.format(value)
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.el_props_title), style = MaterialTheme.typography.titleSmall)
-            val labelWidth = 150.dp
+            val labelWidth = FACT_LABEL_WIDTH
             FactRow(stringResource(R.string.el_prop_mass), "${number(props.atomicMass, 3)} u", labelWidth)
             val config = props.prettyConfiguration()
             FactRow(
@@ -966,7 +982,7 @@ private fun PropertiesCard(element: Element) {
 }
 
 @Composable
-private fun FactRow(label: String, value: String, labelWidth: Dp = 120.dp) {
+private fun FactRow(label: String, value: String, labelWidth: Dp = FACT_LABEL_WIDTH) {
     Row {
         Text(
             label,
@@ -990,6 +1006,13 @@ private fun Synthesizer(
             stringResource(R.string.el_synth_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // Quien duda en gastar su único ejemplar: no pierde el descubrimiento
+        Text(
+            stringResource(R.string.el_synth_keep_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
         )
         Spacer(Modifier.height(16.dp))
         if (missing.isEmpty() && owned.isEmpty()) {
@@ -1078,7 +1101,8 @@ private fun RecipeRow(recipe: Fusion.Recipe, quantities: Map<Int, Int>, onFuse: 
         Spacer(Modifier.weight(1f))
         // TalkBack dice qué se fusiona, no solo "Fusionar" seis veces
         val fuseLabel = stringResource(R.string.el_fuse_a11y, recipe.a.localizedName(), recipe.b.localizedName(), recipe.result.localizedName())
-        Button(onClick = onFuse, modifier = Modifier.semantics { contentDescription = fuseLabel }) { Text(stringResource(R.string.el_fuse)) }
+        // Tonal: con varias recetas seguidas, seis botones llenos competían entre sí
+        FilledTonalButton(onClick = onFuse, modifier = Modifier.semantics { contentDescription = fuseLabel }) { Text(stringResource(R.string.el_fuse)) }
     }
 }
 
@@ -1112,22 +1136,3 @@ private fun FusionFlash(element: Element?, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Etiqueta del color de la familia. En el tema claro los tonos claros (el amarillo de los halógenos)
- * no se leen sobre blanco: lleva un contorno oscuro sutil por debajo.
- */
-@Composable
-private fun OutlinedLabel(text: String, color: Color) {
-    val style = MaterialTheme.typography.labelLarge
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    Box {
-        if (light) {
-            Text(
-                text,
-                style = style.copy(drawStyle = Stroke(width = 2.5f, join = StrokeJoin.Round)),
-                color = Color.Black.copy(alpha = 0.55f),
-            )
-        }
-        Text(text, style = style, color = color)
-    }
-}

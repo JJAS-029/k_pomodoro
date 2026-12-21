@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.room
 
+import androidx.compose.foundation.layout.size
 import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -116,9 +117,16 @@ fun StudyRoomScreen(
 
 @Composable
 private fun SignedOut(busy: Boolean, onSignIn: () -> Unit) {
-    Text(stringResource(R.string.room_intro), style = MaterialTheme.typography.bodyLarge)
-    Text(stringResource(R.string.room_sign_in_needed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Button(onClick = onSignIn, enabled = !busy) { Text(stringResource(R.string.room_sign_in)) }
+    // Tarjeta tonal con un solo paso claro; se avisa desde ya qué es gratis y qué es Pro
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(painterResource(R.drawable.ic_group), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+            Text(stringResource(R.string.room_intro), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.room_join_free_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.room_sign_in_needed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onSignIn, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.room_sign_in)) }
+        }
+    }
 }
 
 @Composable

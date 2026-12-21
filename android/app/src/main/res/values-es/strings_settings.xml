@@ -302,4 +302,8 @@
     <string name="league_rank_a11y">Puesto %1$d</string>
     <string name="set_reduce_motion">Reducir movimiento</string>
     <string name="set_reduce_motion_desc">El líquido, las burbujas, el confeti, la nieve y las fichas que giran se quedan quietos. También se activa solo si quitas las animaciones en la accesibilidad de Android.</string>
+    <string name="set_pro_benefit_rooms">Crear salas para estudiar con amigos (unirse es gratis)</string>
+    <string name="set_pro_benefit_watch">Reloj: el plan corre sin el teléfono, con tile y complicación</string>
+    <string name="set_pro_benefit_focus">Notas de logro, no molestar mientras te concentras y sonidos de laboratorio</string>
+    <string name="room_join_free_note">Unirte a una sala es gratis; crear una requiere Pro.</string>
 </resources>
