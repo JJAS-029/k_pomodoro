@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "com.jjas.labpomodoro.wear"
-    compileSdk = 37
+    // 37.1: lo pide Compose 1.13 (BOM 2026.12)
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.jjas.labpomodoro"
@@ -16,8 +19,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // Distinto al del teléfono en la misma versión: 1_000_000 + el del teléfono
-        versionCode = 1_000_013
-        versionName = "1.9"
+        versionCode = 1_000_014
+        versionName = "1.9.1"
     }
 
     // La misma llave de subida que el teléfono (android/keystore.properties)

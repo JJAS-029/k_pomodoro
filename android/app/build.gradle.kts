@@ -10,14 +10,17 @@ plugins {
 
 android {
     namespace = "com.jjas.labpomodoro"
-    compileSdk = 37
+    // 37.1: lo pide Compose 1.13 (BOM 2026.12)
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.jjas.labpomodoro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.9"
+        versionCode = 13
+        versionName = "1.9.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
