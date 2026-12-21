@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.semantics
@@ -636,7 +639,13 @@ private fun LanguageSection() {
 @Composable
 private fun SectionTitle(text: String) {
     Spacer(Modifier.height(24.dp))
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
     HorizontalDivider(Modifier.padding(top = 4.dp, bottom = 8.dp), color = MaterialTheme.colorScheme.outline)
 }
 
@@ -669,7 +678,8 @@ internal fun StepperRow(
             text = if (unit.isEmpty()) "$value" else "$value $unit",
             style = MaterialTheme.typography.titleMedium.copy(fontFamily = MaterialTheme.typography.displaySmall.fontFamily),
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 72.dp),
+            // TalkBack dice el valor nuevo después de cada + o −
+            modifier = Modifier.widthIn(min = 72.dp).semantics { liveRegion = LiveRegionMode.Polite },
         )
         OutlinedIconButton(
             onClick = { onValueChange((value + step).coerceIn(range)) },
@@ -845,14 +855,9 @@ private fun <T> SwatchChooser(
                 selected = option == selected,
                 onClick = { if (isPro) onSelect(option) else onOpenPro() },
                 label = { Text(label(option)) },
-                leadingIcon = {
-                    val color = swatch(option)
-                    Box(
-                        Modifier
-                            .size(12.dp)
-                            .background(color ?: Color.Transparent, CircleShape)
-                            .border(1.dp, color ?: MaterialTheme.colorScheme.outline, CircleShape),
-                    )
+                // "Ninguno" o "Automático" no llevan muestra
+                leadingIcon = swatch(option)?.let { color ->
+                    { Box(Modifier.size(12.dp).background(color, CircleShape)) }
                 },
             )
         }

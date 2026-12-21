@@ -116,9 +116,9 @@
     <!-- Aviso de descubrimientos -->
     <string name="el_banner_discovered">¡Descubriste %1$s!</string>
     <plurals name="el_banner_new_elements">
-        <item quantity="one">¡%d elemento nuevo!</item>
-        <item quantity="many">¡%d elementos nuevos!</item>
-        <item quantity="other">¡%d elementos nuevos!</item>
+        <item quantity="one">¡%d elemento al laboratorio!</item>
+        <item quantity="many">¡%d elementos al laboratorio!</item>
+        <item quantity="other">¡%d elementos al laboratorio!</item>
     </plurals>
 
     <!-- Tabla completa en bronce, plata u oro -->

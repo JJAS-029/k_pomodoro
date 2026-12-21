@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.main
 
+import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +47,7 @@ fun MasteryTableDialog(level: Mastery, onDismiss: () -> Unit) {
             Text(
                 stringResource(title),
                 textAlign = TextAlign.Center,
-                color = level.metalColor() ?: GoldColor,
+                color = (level.metalColor() ?: GoldColor).readableOn(MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
             )
         },

@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.border
+import com.jjas.labpomodoro.ui.components.wavyAmplitude
 import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.domain.model.PeriodicTable
 import com.jjas.labpomodoro.ui.components.localizedName
@@ -251,7 +254,8 @@ private fun Medals(medals: List<MedalProgress>) {
 
 @Composable
 private fun Tile(value: String, label: String, modifier: Modifier = Modifier) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
+    // TalkBack lee la cifra y su etiqueta juntas
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.semantics(mergeDescendants = true) {}) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 12.dp)) {
             Text(value, style = MaterialTheme.typography.titleLarge)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -263,7 +267,13 @@ private fun Tile(value: String, label: String, modifier: Modifier = Modifier) {
 private fun Section(title: String, subtitle: String? = null) {
     Spacer(Modifier.height(28.dp))
     // Títulos con jerarquía: más grandes y con peso, en el verde de la marca
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+    Text(
+        title,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
     subtitle?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -353,6 +363,7 @@ private fun Tags(tags: List<TagTotal>) {
             LinearProgressIndicator(
                 progress = { tag.workSeconds.toFloat() / total },
                 color = color,
+                trackColor = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -427,6 +438,7 @@ private fun PlaceRow(place: PlaceTotal, maxSeconds: Long, onRename: (Long, Strin
         Spacer(Modifier.height(4.dp))
         LinearProgressIndicator(
             progress = { place.workSeconds.toFloat() / maxSeconds },
+                trackColor = MaterialTheme.colorScheme.outline,
             modifier = Modifier.fillMaxWidth(),
         )
         if (total > 0) {
@@ -474,6 +486,8 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
     // Sin enfoque: bien distinto del nivel más bajo (antes casi se confundían)
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // Borde de las celdas vacías: con 3:1 sobre el fondo, para que se vea la cuadrícula
+    val emptyEdge = MaterialTheme.colorScheme.outline
     val levels = listOf(empty, accent.copy(alpha = 0.3f), accent.copy(alpha = 0.5f), accent.copy(alpha = 0.75f), accent)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
@@ -536,6 +550,16 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
                                 size = Size(size, size),
                                 cornerRadius = CornerRadius(size * 0.25f),
                             )
+                            if (day.level == 0) {
+                                val edge = 1.dp.toPx()
+                                drawRoundRect(
+                                    emptyEdge,
+                                    topLeft = Offset(w * step + edge / 2, top + d * step + edge / 2),
+                                    size = Size(size - edge, size - edge),
+                                    cornerRadius = CornerRadius(size * 0.25f),
+                                    style = Stroke(edge),
+                                )
+                            }
                             if (day == selected) {
                                 drawRoundRect(
                                     labelColor,
@@ -558,7 +582,10 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
         modifier = Modifier.padding(top = 6.dp).clearAndSetSemantics {},
     ) {
         Text(stringResource(R.string.heat_less), style = MaterialTheme.typography.labelSmall, color = labelColor)
-        levels.forEach { Box(Modifier.size(cell).background(it, RoundedCornerShape(3.dp))) }
+        levels.forEachIndexed { i, level ->
+            val shape = RoundedCornerShape(3.dp)
+            Box(Modifier.size(cell).background(level, shape).then(if (i == 0) Modifier.border(1.dp, emptyEdge, shape) else Modifier))
+        }
         Text(stringResource(R.string.heat_more), style = MaterialTheme.typography.labelSmall, color = labelColor)
     }
     Spacer(Modifier.height(6.dp))
@@ -616,7 +643,7 @@ private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int, prize
                 )
             }
             Spacer(Modifier.height(4.dp))
-            LinearWavyProgressIndicator(progress = { challenge.fraction }, modifier = Modifier.fillMaxWidth())
+            LinearWavyProgressIndicator(progress = { challenge.fraction }, trackColor = MaterialTheme.colorScheme.outline, amplitude = wavyAmplitude(), modifier = Modifier.fillMaxWidth())
             val prize = prizes[challenge.kind]?.let { PeriodicTable[it] }
             if (challenge.done && prize != null) {
                 // Qué elemento dio el reto, con su ficha

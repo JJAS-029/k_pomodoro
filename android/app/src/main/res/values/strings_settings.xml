@@ -44,7 +44,7 @@
     <string name="set_vessels_reset">Back to mixed</string>
     <string name="set_vessels_hint">To pick one, open it in Lab › Periodic table and tap \"Use in all my vessels\".</string>
 
-    <string name="set_section_appearance">Appearance</string>
+    <string name="set_section_appearance">Color and motion</string>
     <string name="set_dynamic_color">System colors (Material You)</string>
     <string name="set_requires_android_12">Requires Android 12 or later.</string>
     <string name="set_dynamic_color_desc">Buttons, cards and accents take on your wallpaper\'s colors.</string>
@@ -298,4 +298,8 @@
     <string name="set_pro_benefit_watch">Watch: your plan runs without the phone, plus tile and complication</string>
     <string name="set_pro_benefit_focus">Achievement notes, do not disturb while you focus and lab sounds</string>
     <string name="room_join_free_note">Joining a room is free; creating one needs Pro.</string>
+    <string name="set_league_leave_title">Leave the leagues?</string>
+    <string name="set_league_leave_text">You\'ll leave your group and won\'t appear in its ranking anymore. You can join again whenever you want.</string>
+    <string name="set_league_leave_yes">Leave</string>
+    <string name="set_league_stay">Stay</string>
 </resources>

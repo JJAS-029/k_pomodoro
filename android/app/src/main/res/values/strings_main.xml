@@ -209,8 +209,6 @@
     <string name="main_menu_section_lab">Lab</string>
     <string name="main_menu_section_progress">Your progress</string>
     <string name="main_menu_section_app">App</string>
-    <string name="main_menu_edit_plan">Adjust this plan</string>
-    <string name="main_menu_edit_plan_desc">Hours, lengths and tag before you start</string>
     <string name="main_menu_table">Periodic table</string>
     <string name="main_menu_table_desc">Your element collection and its mastery</string>
     <string name="main_menu_synth">Synthesizer</string>
@@ -360,4 +358,6 @@
     <string name="goal_ring_today">Today</string>
     <string name="goal_ring_week">Week</string>
     <string name="ambient_back_a11y">Back to the timer</string>
+    <string name="tag_delete_confirm_title">Delete “%1$s”?</string>
+    <string name="tag_delete_confirm_text">Past sessions keep their time, just without this tag.</string>
 </resources>

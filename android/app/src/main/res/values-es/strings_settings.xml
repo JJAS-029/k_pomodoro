@@ -44,7 +44,7 @@
     <string name="set_vessels_reset">Volver a variados</string>
     <string name="set_vessels_hint">Para fijar uno, ábrelo en Laboratorio › Tabla periódica y toca \"Usar en todos mis recipientes\".</string>
 
-    <string name="set_section_appearance">Apariencia</string>
+    <string name="set_section_appearance">Color y movimiento</string>
     <string name="set_dynamic_color">Colores del sistema (Material You)</string>
     <string name="set_requires_android_12">Requiere Android 12 o superior.</string>
     <string name="set_dynamic_color_desc">Los botones, tarjetas y acentos toman los colores de tu fondo de pantalla.</string>
@@ -306,4 +306,8 @@
     <string name="set_pro_benefit_watch">Reloj: el plan corre sin el teléfono, con tile y complicación</string>
     <string name="set_pro_benefit_focus">Notas de logro, no molestar mientras te concentras y sonidos de laboratorio</string>
     <string name="room_join_free_note">Unirte a una sala es gratis; crear una requiere Pro.</string>
+    <string name="set_league_leave_title">¿Salir de las ligas?</string>
+    <string name="set_league_leave_text">Dejarás tu grupo y ya no aparecerás en su clasificación. Puedes volver a unirte cuando quieras.</string>
+    <string name="set_league_leave_yes">Salir</string>
+    <string name="set_league_stay">Quedarme</string>
 </resources>

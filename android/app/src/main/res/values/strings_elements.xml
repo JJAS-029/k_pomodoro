@@ -112,8 +112,8 @@
     <!-- Aviso de descubrimientos -->
     <string name="el_banner_discovered">You discovered %1$s!</string>
     <plurals name="el_banner_new_elements">
-        <item quantity="one">%d new element!</item>
-        <item quantity="other">%d new elements!</item>
+        <item quantity="one">%d element added!</item>
+        <item quantity="other">%d elements added!</item>
     </plurals>
 
     <!-- Tabla completa en bronce, plata u oro -->

@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.medals
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import com.jjas.labpomodoro.ui.components.wavyAmplitude
 import com.jjas.labpomodoro.ui.theme.readableOn
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -318,6 +322,7 @@ fun MedalHeader(medals: List<MedalProgress>, filter: MedalFilter, onFilter: (Med
             }
         }
         val barLabel = stringResource(R.string.prog_medals_bar_a11y, earned, medals.size)
+        val track = MaterialTheme.colorScheme.outline
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -328,7 +333,7 @@ fun MedalHeader(medals: List<MedalProgress>, filter: MedalFilter, onFilter: (Med
                 },
         ) {
             val radius = CornerRadius(size.height / 2)
-            drawRoundRect(Color.Gray.copy(alpha = 0.18f), cornerRadius = radius)
+            drawRoundRect(track, cornerRadius = radius)
             val w = size.width * earned / medals.size.coerceAtLeast(1)
             if (w > 0f) {
                 drawRoundRect(
@@ -377,13 +382,29 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                             MedalFilter.IN_PROGRESS -> !progress.earned
                         }
                         val alpha by animateFloatAsState(if (shown) 1f else 0.16f, label = "filtro")
+                        val medalTitle = stringResource(progress.medal.titleRes)
+                        val cellLabel = if (progress.earned) {
+                            stringResource(R.string.prog_medal_cell_earned, medalTitle, stringResource(progress.medal.tier.labelRes).lowercase(LocalConfiguration.current.locales[0]))
+                        } else {
+                            stringResource(R.string.prog_medal_cell_progress, medalTitle, (progress.fraction * 100).roundToInt())
+                        }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .weight(1f)
                                 .graphicsLayer { this.alpha = alpha }
                                 // Las que el filtro apaga no se tocan ni las lee TalkBack
-                                .then(if (shown) Modifier.clickable { onSelect(progress) } else Modifier.clearAndSetSemantics {})
+                                .then(
+                                    if (shown) {
+                                        Modifier.clickable { onSelect(progress) }.clearAndSetSemantics {
+                                            contentDescription = cellLabel
+                                            role = Role.Button
+                                            onClick { onSelect(progress); true }
+                                        }
+                                    } else {
+                                        Modifier.clearAndSetSemantics {}
+                                    },
+                                )
                                 .padding(vertical = 4.dp),
                         ) {
                             MedalBadge(progress, 64.dp)
@@ -445,7 +466,7 @@ fun MedalDialog(progress: MedalProgress, onDismiss: () -> Unit) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                 } else {
-                    LinearWavyProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
+                    LinearWavyProgressIndicator(progress = { progress.fraction }, trackColor = MaterialTheme.colorScheme.outline, amplitude = wavyAmplitude(), modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(6.dp))
                     Text(
                         pluralStringResource(medal.progressRes, medal.target.toInt(), progress.shown, medal.target),

@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -162,7 +164,13 @@ fun GlassShop(
 @Composable
 private fun SectionHeader(@StringRes title: Int, @StringRes description: Int) {
     Column(Modifier.padding(top = 8.dp)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        Text(
+            stringResource(title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

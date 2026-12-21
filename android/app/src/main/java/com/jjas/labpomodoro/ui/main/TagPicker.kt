@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.contentDescription
@@ -69,7 +70,7 @@ fun TagChips(ui: TagsUi, selected: Long?, actions: TagActions, modifier: Modifie
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier.horizontalScroll(rememberScrollState()),
+        modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -158,6 +159,21 @@ private fun TagDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var color by rememberSaveable { mutableIntStateOf(suggestedColor.mod(TagColors.all.size)) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete && onDelete != null && initial != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.tag_delete_confirm_title, initial.name)) },
+            text = { Text(stringResource(R.string.tag_delete_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onDelete(); onDismiss() }) {
+                    Text(stringResource(R.string.template_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.tag_cancel)) } },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.tag_new_title else R.string.tag_edit_title)) },
@@ -196,7 +212,7 @@ private fun TagDialog(
                 }
                 if (onDelete != null) {
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = { onDelete(); onDismiss() }) {
+                    TextButton(onClick = { confirmDelete = true }) {
                         Text(stringResource(R.string.tag_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }

@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.jjas.labpomodoro.ui.components.wavyAmplitude
 import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -333,6 +335,7 @@ private fun LabContent(
             // La ficha es larga: se abre completa para no tener que arrastrarla
             ModalBottomSheet(
                 onDismissRequest = { selected = null },
+                modifier = Modifier.statusBarsPadding(),
                 sheetState = rememberFullSheetState(),
             ) {
                 val item = state.items[z - 1]
@@ -387,7 +390,8 @@ private fun Stats(state: LabUi, modifier: Modifier = Modifier) {
 @Composable
 private fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier,
+        // TalkBack lee la cifra y su etiqueta juntas
+        modifier = modifier.semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -430,6 +434,8 @@ private fun RewardBar(label: String, totalWorkSeconds: Long, every: Long, color:
         LinearWavyProgressIndicator(
             progress = { RewardSchedule.progress(totalWorkSeconds, every) },
             color = color,
+            trackColor = MaterialTheme.colorScheme.outline,
+            amplitude = wavyAmplitude(),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -878,7 +884,10 @@ private fun MasteryProgress(element: Element, obtained: Int) {
         LinearWavyProgressIndicator(
             progress = { (obtained.toFloat() / thresholds[2]).coerceIn(0f, 1f) },
             // La barra toma el color de la meta que viene
-            color = (next?.first ?: Mastery.GOLD).metalColor() ?: GoldColor,
+            color = ((next?.first ?: Mastery.GOLD).metalColor() ?: GoldColor)
+                .readableOn(MaterialTheme.colorScheme.surfaceContainerLow, minRatio = 3f),
+            trackColor = MaterialTheme.colorScheme.outline,
+            amplitude = wavyAmplitude(),
             modifier = Modifier.fillMaxWidth(),
         )
         Text(

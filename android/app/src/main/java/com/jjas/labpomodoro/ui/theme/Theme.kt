@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.theme
 
+import com.jjas.labpomodoro.ui.components.LocalReduceMotion
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -142,7 +143,8 @@ fun LabPomodoroTheme(
     // Material 3 Expressive: movimientos con resorte y las formas y componentes nuevos
     MaterialExpressiveTheme(
         colorScheme = scheme,
-        motionScheme = MotionScheme.expressive(),
+        // Con movimiento reducido, sin rebotes de resorte
+        motionScheme = if (LocalReduceMotion.current) MotionScheme.standard() else MotionScheme.expressive(),
         shapes = LabShapes,
         typography = LabTypography,
         content = content

@@ -68,7 +68,8 @@ private fun paletteOf(h: Float, s: Float, light: Boolean): GlassPalette {
             number = Color.hsl(h, vivid, 0.76f),
             symbol = Color.White,
             symbolShadow = Color.hsl(h, vivid, 0.55f, 0.95f),
-            liquidTop = Color.hsl(h, s, 0.58f, 0.85f),
+            // Más oscuro que antes (0.58) para que el símbolo blanco se lea sobre los tonos claros
+            liquidTop = Color.hsl(h, s, 0.46f, 0.85f),
             liquidDeep = Color.hsl(h, vivid, 0.3f, 0.95f),
             dimTop = Color.hsl(h, s * 0.15f, 0.1f),
             dimDeep = Color(0xFF050507),

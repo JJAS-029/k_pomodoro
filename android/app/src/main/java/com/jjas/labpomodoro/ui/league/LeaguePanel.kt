@@ -307,7 +307,21 @@ private fun Joined(state: LeagueUi.Joined, onLeave: () -> Unit) {
             MemberRow(rank, member, isMe = member.id == state.myId, zone = zone)
         }
     }
-    TextButton(onClick = onLeave) { Text(stringResource(R.string.set_league_leave)) }
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { confirmLeave = true }) { Text(stringResource(R.string.set_league_leave)) }
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text(stringResource(R.string.set_league_leave_title)) },
+            text = { Text(stringResource(R.string.set_league_leave_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmLeave = false; onLeave() }) {
+                    Text(stringResource(R.string.set_league_leave_yes), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.set_league_stay)) } },
+        )
+    }
 }
 
 @Composable

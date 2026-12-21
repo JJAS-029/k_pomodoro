@@ -74,3 +74,19 @@ Después de esta revisión, en la 1.10 ya se aplicó: arco de medallas con el co
 tema, encabezado compartido (`ScreenHeader`, marcado como encabezado para TalkBack) en todas las
 pantallas secundarias, qué elemento dio cada reto, "Ajustes" en la guía, y ancho de lectura en
 tabletas.
+
+## Aplicado en la versión 1.11 (pendientes de la segunda revisión)
+
+| Recomendación | Qué se hizo |
+|---|---|
+| Pausar con TalkBack | El botón se anuncia como "Pausar" / "Reanudar" (botón), ya no como conmutador "activado" |
+| Elemento nuevo y metas | La burbuja de elemento nuevo abre la tabla sin carrera con el cierre; la celebración de la meta espera a que terminen las de medallas; aviso "¡N elementos al laboratorio!" |
+| Contraste | Íconos y puntos del indicador de sesión con 3:1 sobre el fondo; brillo del vidrio oscuro más suave; título de la tabla de maestría legible; pistas de todas las barras de progreso en `outline`; celdas vacías del calendario con borde; barra de maestría con el color metálico ajustado a 3:1 |
+| Movimiento reducido | Barras onduladas planas; el líquido no ondula ni cae el chorrito; sin ondas al tocar el recipiente; la mutación hacia el siguiente elemento se queda quieta; `MotionScheme.standard()` sin rebotes; el ajuste de animaciones de Android se vuelve a leer al regresar a la app |
+| Acciones destructivas | "Detener" y "Saltar" en rojo; confirmación al borrar una etiqueta (las sesiones conservan su tiempo) y al salir de las ligas |
+| Hojas inferiores y menú | Hojas largas debajo de la barra de estado (conservan las esquinas); en el menú ☰ la fila App queda fija al pie y se quitó "Ajustar este plan" en reposo (ya está en el inicio) |
+| Ajustes | La sección repetida "Apariencia" dentro de Apariencia ahora es "Color y movimiento"; las opciones sin color ya no muestran un círculo vacío; el valor de los selectores +/− se anuncia al cambiar |
+| Semántica | Títulos de sección marcados como encabezados (ajustes, estadísticas, cristalería, menú); grupos de opciones con `selectableGroup`; tarjetas de cifras leídas como una sola; cada medalla se anuncia "Ganada, oro" o "En curso, 67 %" |
+
+Quedan para después: carruseles de borde a borde, objetivos de 48 dp en la leyenda y avatares,
+rediseño de la guía y la línea extra del panel activo.

@@ -257,4 +257,6 @@
     <string name="prog_guide_more_in_menu">That\'s the essentials. The full guide (elements, shelf, progress and more) is in the menu ☰ › Guide.</string>
     <string name="prog_medals_bar_a11y">%1$d of %2$d medals earned</string>
     <string name="challenge_done_prize">Done! You got: %1$s</string>
+    <string name="prog_medal_cell_earned">%1$s. Earned, %2$s</string>
+    <string name="prog_medal_cell_progress">%1$s. In progress, %2$d%%</string>
 </resources>

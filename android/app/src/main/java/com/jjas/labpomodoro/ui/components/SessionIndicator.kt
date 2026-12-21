@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.components
 
+import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +37,9 @@ data class UpNext(val type: SessionType, val color: Color, val minutes: Int)
 
 private const val MAX_DOTS = 16
 
+/** Contraste mínimo de un gráfico (ícono, punto) con el fondo: WCAG 1.4.11 pide 3:1. */
+private const val GRAPHIC_CONTRAST = 3f
+
 /**
  * Indicador simbólico de la sesión: "ahora → después" con íconos y una fila de puntos, uno por
  * pomodoro, separados por ciclos de descanso largo. Reemplaza a "Sesión 3 de 9 · Después: ...".
@@ -54,7 +58,8 @@ fun SessionIndicator(
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(painterResource(current.icon()), contentDescription = null, tint = currentColor, modifier = Modifier.size(26.dp))
+            val background = MaterialTheme.colorScheme.background
+            Icon(painterResource(current.icon()), contentDescription = null, tint = currentColor.readableOn(background, GRAPHIC_CONTRAST), modifier = Modifier.size(26.dp))
             Icon(
                 painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
@@ -64,7 +69,7 @@ fun SessionIndicator(
             if (next == null) {
                 Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             } else {
-                Icon(painterResource(next.type.icon()), contentDescription = null, tint = next.color, modifier = Modifier.size(22.dp))
+                Icon(painterResource(next.type.icon()), contentDescription = null, tint = next.color.readableOn(background, GRAPHIC_CONTRAST), modifier = Modifier.size(22.dp))
                 Text(
                     "${next.minutes}′",
                     style = MaterialTheme.typography.labelLarge,
@@ -96,13 +101,14 @@ fun SessionIndicator(
 @Composable
 fun PlanDotView(dot: PlanDot, size: Dp = 9.dp) {
     val dim = MaterialTheme.colorScheme.outline
+    val color = dot.color.readableOn(MaterialTheme.colorScheme.background, GRAPHIC_CONTRAST)
     Box(
         Modifier
             .size(size)
             .then(
                 when (dot.state) {
-                    DotState.DONE -> Modifier.background(dot.color, CircleShape)
-                    DotState.CURRENT -> Modifier.border(2.dp, dot.color, CircleShape)
+                    DotState.DONE -> Modifier.background(color, CircleShape)
+                    DotState.CURRENT -> Modifier.border(2.dp, color, CircleShape)
                     DotState.SKIPPED -> Modifier.border(1.dp, dim, CircleShape)
                     // Pendiente: más chico que uno hecho, para no distinguirlos solo por color
                     DotState.PENDING -> Modifier.padding(size * 0.25f).background(dim, CircleShape)

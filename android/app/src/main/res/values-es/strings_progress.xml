@@ -273,4 +273,6 @@
     <string name="prog_guide_more_in_menu">Eso es lo esencial. La guía completa (elementos, repisa, progreso y más) está en el menú ☰ › Guía.</string>
     <string name="prog_medals_bar_a11y">%1$d de %2$d medallas ganadas</string>
     <string name="challenge_done_prize">¡Cumplido! Te dio: %1$s</string>
+    <string name="prog_medal_cell_earned">%1$s. Ganada, %2$s</string>
+    <string name="prog_medal_cell_progress">%1$s. En curso, %2$d %%</string>
 </resources>

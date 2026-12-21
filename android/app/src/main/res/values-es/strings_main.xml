@@ -215,8 +215,6 @@
     <string name="main_menu_section_lab">Laboratorio</string>
     <string name="main_menu_section_progress">Tu progreso</string>
     <string name="main_menu_section_app">App</string>
-    <string name="main_menu_edit_plan">Ajustar este plan</string>
-    <string name="main_menu_edit_plan_desc">Horas, duraciones y etiqueta antes de iniciar</string>
     <string name="main_menu_table">Tabla periódica</string>
     <string name="main_menu_table_desc">Tu colección de elementos y su maestría</string>
     <string name="main_menu_synth">Sintetizador</string>
@@ -376,4 +374,6 @@
     <string name="goal_ring_today">Hoy</string>
     <string name="goal_ring_week">Semana</string>
     <string name="ambient_back_a11y">Volver al temporizador</string>
+    <string name="tag_delete_confirm_title">¿Borrar «%1$s»?</string>
+    <string name="tag_delete_confirm_text">Las sesiones pasadas conservan su tiempo, solo que sin esta etiqueta.</string>
 </resources>

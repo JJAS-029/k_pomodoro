@@ -140,7 +140,8 @@ fun VesselView(
     val currentEffect by rememberUpdatedState(effect)
     val currentBoiling by rememberUpdatedState(boiling)
     // Reducir movimiento: no nacen partículas y el líquido se queda quieto
-    val moving = animate && !LocalReduceMotion.current
+    val reduce = LocalReduceMotion.current
+    val moving = animate && !reduce
     val currentAnimate by rememberUpdatedState(moving)
     val currentBehavior by rememberUpdatedState(behavior)
 
@@ -162,7 +163,7 @@ fun VesselView(
         }
     }
 
-    val touchModifier = if (!interactive) Modifier else Modifier.pointerInput(shape) {
+    val touchModifier = if (!interactive || reduce) Modifier else Modifier.pointerInput(shape) {
         detectTapGestures { position ->
             val g = VesselGeometry.fit(shape, size.width.toFloat(), size.height.toFloat(), headroom = 0.18f)
             val fill = currentFill
@@ -199,7 +200,7 @@ fun VesselView(
                     val liquidTones = tones ?: LiquidTones.from(animatedColor)
                     if (look == GlassLook.LIQUID_GLASS) drawFrostedBody(g, liquidTones, glass, labTheme.glassTint)
                     drawLiquid(
-                        g, animatedFill, animatedColor, t, waving = animate || interactive, behavior = behavior,
+                        g, animatedFill, animatedColor, t, waving = moving || (interactive && !reduce), behavior = behavior,
                         sloshAge = sloshAge, surfaceOffset = surfaceOffset, look = look, tones = liquidTones,
                     )
                     particles.drawInLiquid(this, g, animatedFill, bubbleColor, animatedColor)
@@ -222,7 +223,7 @@ fun VesselView(
                 // Descanso: un chorrito cae al centro mientras el recipiente se llena. Se dibuja
                 // antes del vidrio y recortado (arriba de la boca y dentro del recipiente), para
                 // que el borde quede encima y se vea caer adentro, sin pisar el fondo
-                if (animate && effect == LiquidEffect.BUBBLES && animatedFill < 0.97f) {
+                if (moving && effect == LiquidEffect.BUBBLES && animatedFill < 0.97f) {
                     val t = frameNanos / 1_000_000_000f
                     // Las dos partes se juntan en la boca (debajo del labio), sin hueco
                     clipRect(bottom = g.mouthY) { drawPour(g, animatedFill, animatedColor, t) }

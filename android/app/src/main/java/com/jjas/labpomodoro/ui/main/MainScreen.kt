@@ -2,6 +2,14 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.jjas.labpomodoro.ui.components.LocalReduceMotion
+import com.jjas.labpomodoro.ui.components.wavyAmplitude
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.widthIn
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.platform.LocalDensity
@@ -210,8 +218,8 @@ fun MainScreen(
     // Los avisos que se cierran solos duran lo que recomiende la configuración de accesibilidad
     val accessibility = LocalAccessibilityManager.current
     var goalCelebration by remember { mutableStateOf<Celebration?>(null) }
-    LaunchedEffect(goal.reached, goal.celebratedToday) {
-        if (goal.reached && !goal.celebratedToday) {
+    LaunchedEffect(goal.reached, goal.celebratedToday, medals.isEmpty()) {
+        if (goal.reached && !goal.celebratedToday && medals.isEmpty()) {
             goalViewModel.markCelebrated()
             goalCelebration = Celebration(System.nanoTime(), GoalConfetti, big = true, originY = 0.1f)
             goalBanner = true
@@ -309,7 +317,7 @@ fun MainScreen(
     var planSheet by rememberSaveable { mutableStateOf(false) }
     val adjustable = timer.timer as? TimerUi.Active
     if (planSheet && adjustable != null) {
-        ModalBottomSheet(onDismissRequest = { planSheet = false }, sheetState = rememberFullSheetState()) {
+        ModalBottomSheet(onDismissRequest = { planSheet = false }, modifier = Modifier.statusBarsPadding(), sheetState = rememberFullSheetState()) {
             AdjustPlanSheet(
                 active = adjustable,
                 onExtend = timerViewModel::extend,
@@ -327,7 +335,7 @@ fun MainScreen(
 
     var soundSheet by rememberSaveable { mutableStateOf(false) }
     if (soundSheet) {
-        ModalBottomSheet(onDismissRequest = { soundSheet = false }, sheetState = rememberFullSheetState()) {
+        ModalBottomSheet(onDismissRequest = { soundSheet = false }, modifier = Modifier.statusBarsPadding(), sheetState = rememberFullSheetState()) {
             Column(
                 Modifier
                     .navigationBarsPadding()
@@ -347,7 +355,7 @@ fun MainScreen(
     var planEditor by rememberSaveable { mutableStateOf(false) }
     val idle = timer.timer as? TimerUi.Idle
     if (planEditor && idle != null) {
-        ModalBottomSheet(onDismissRequest = { planEditor = false }, sheetState = rememberFullSheetState()) {
+        ModalBottomSheet(onDismissRequest = { planEditor = false }, modifier = Modifier.statusBarsPadding(), sheetState = rememberFullSheetState()) {
             PlanEditorSheet(
                 idle = idle,
                 tags = tags,
@@ -376,7 +384,7 @@ fun MainScreen(
     // Cambiar la etiqueta a medio plan
     var tagSheet by rememberSaveable { mutableStateOf(false) }
     if (tagSheet) {
-        ModalBottomSheet(onDismissRequest = { tagSheet = false }, sheetState = rememberFullSheetState()) {
+        ModalBottomSheet(onDismissRequest = { tagSheet = false }, modifier = Modifier.statusBarsPadding(), sheetState = rememberFullSheetState()) {
             Column(
                 Modifier
                     .navigationBarsPadding()
@@ -683,10 +691,8 @@ private fun MainContent(
                 if (discoveries.any { it.source != DiscoverySource.FUSION }) shown = discoveries
                 ElementBubble(
                     discoveries = shown,
-                    onOpen = {
-                        actions.onDismissDiscoveries()
-                        actions.onOpenAchievements()
-                    },
+                    // El laboratorio los resalta y él mismo los marca como vistos al abrirse
+                    onOpen = actions.onOpenAchievements,
                     onDismiss = actions.onDismissDiscoveries,
                 )
             }
@@ -844,7 +850,7 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
     var menu by rememberSaveable { mutableStateOf(false) }
     if (menu) {
         // Completa desde el inicio: la lista es larga
-        ModalBottomSheet(onDismissRequest = { menu = false }, sheetState = rememberFullSheetState()) {
+        ModalBottomSheet(onDismissRequest = { menu = false }, modifier = Modifier.statusBarsPadding(), sheetState = rememberFullSheetState()) {
             LabMenu(timer, account, actions, close = { menu = false })
         }
     }
@@ -859,7 +865,13 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
                 TextButton(onClick = {
                     confirm = null
                     if (stop) actions.onStop() else actions.onSkip()
-                }) { Text(stringResource(if (stop) R.string.main_stop_confirm_yes else R.string.main_skip_confirm_yes)) }
+                }) {
+                    // Rojo: se pierde el avance de la sesión
+                    Text(
+                        stringResource(if (stop) R.string.main_stop_confirm_yes else R.string.main_skip_confirm_yes),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.main_confirm_keep_going)) } },
             title = { Text(stringResource(if (stop) R.string.main_stop_confirm_title else R.string.main_skip_confirm_title)) },
@@ -873,6 +885,7 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
             PlayerButton(R.drawable.ic_stop, stringResource(R.string.main_action_stop)) { confirm = DockConfirm.STOP }
             Spacer(Modifier.size(8.dp))
             // Expressive: corre = forma más cuadrada; en pausa = redondo, y se deforma al tocarlo
+            val toggleLabel = stringResource(if (timer.isPaused) R.string.main_action_resume else R.string.main_action_pause)
             ToggleButton(
                 checked = !timer.isPaused,
                 onCheckedChange = { running -> if (running) actions.onResume() else actions.onPause() },
@@ -880,7 +893,21 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
                 enabled = room == null || room.isHost,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = DOCK_HEIGHT),
+                    .heightIn(min = DOCK_HEIGHT)
+                    // TalkBack: es un botón con verbo ("Pausar" / "Continuar"), no un interruptor;
+                    // como conmutador decía "Pausar, activado" mientras corría
+                    .clearAndSetSemantics {
+                        role = Role.Button
+                        contentDescription = toggleLabel
+                        if (room == null || room.isHost) {
+                            onClick(toggleLabel) {
+                                if (timer.isPaused) actions.onResume() else actions.onPause()
+                                true
+                            }
+                        } else {
+                            disabled()
+                        }
+                    },
                 shapes = ToggleButtonDefaults.shapesFor(DOCK_HEIGHT),
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -945,19 +972,14 @@ private fun LabMenu(timer: TimerUi?, account: MainUiState, actions: MainActions,
         close()
         action()
     }
-    Column(
-        Modifier
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 16.dp),
-    ) {
-        // Este plan: lo del plan en curso o, antes de iniciar, ajustar el siguiente
+    // La fila App queda fija al pie; lo demás se desplaza si no cabe
+    Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+      Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        // Este plan: lo del plan en curso (en reposo, "Ajustar plan" ya está en el inicio)
         MenuSection(stringResource(R.string.main_menu_section_plan))
         if (timer is TimerUi.Active) {
             MenuItem(R.drawable.ic_more_time, stringResource(R.string.main_dock_plan), stringResource(R.string.main_menu_plan_desc), run(actions.onOpenPlan))
             MenuItem(R.drawable.ic_moon, stringResource(R.string.main_dock_ambient), stringResource(R.string.main_menu_ambient_desc), run(actions.onEnterAmbient))
-        } else if (timer is TimerUi.Idle) {
-            MenuItem(R.drawable.ic_more_time, stringResource(R.string.main_menu_edit_plan), stringResource(R.string.main_menu_edit_plan_desc), run(actions.onOpenPlanEditor))
         }
         MenuItem(R.drawable.ic_group, stringResource(R.string.room_title), stringResource(R.string.room_menu_desc), run(actions.onOpenStudyRoom))
         MenuItem(R.drawable.ic_headphones, stringResource(R.string.main_dock_sound), stringResource(R.string.main_menu_sound_desc), run(actions.onOpenSound))
@@ -971,6 +993,7 @@ private fun LabMenu(timer: TimerUi?, account: MainUiState, actions: MainActions,
         MenuItem(R.drawable.ic_chart, stringResource(R.string.main_menu_stats), stringResource(R.string.main_menu_stats_desc), run(actions.onOpenStats))
         MenuItem(R.drawable.ic_medal, stringResource(R.string.main_menu_medals), stringResource(R.string.main_menu_medals_desc), run(actions.onOpenMedals))
         MenuItem(R.drawable.ic_trophy, stringResource(R.string.main_menu_league), stringResource(R.string.main_menu_league_desc), run(actions.onOpenLeague))
+      }
         // App: botones redondos, para que no alarguen la lista
         MenuSection(stringResource(R.string.main_menu_section_app))
         Row(
@@ -1014,7 +1037,9 @@ private fun MenuSection(title: String) {
         title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp),
+        modifier = Modifier
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp)
+            .semantics { heading() },
     )
 }
 
@@ -1271,7 +1296,8 @@ fun Vessel(vessel: VesselUi, modifier: Modifier = Modifier, refraction: Boolean 
     var behavior = vessel.behavior
     var tones = vessel.tones
     if (morphing) {
-        val cycle = if (targets.size > 1) {
+        // Con movimiento reducido se queda quieto en el primero
+        val cycle = if (targets.size > 1 && !LocalReduceMotion.current) {
             rememberInfiniteTransition(label = "muta").animateFloat(
                 0f,
                 targets.size.toFloat(),
@@ -1549,6 +1575,7 @@ private fun GoalRing(goal: GoalUi, onClick: () -> Unit, modifier: Modifier = Mod
             modifier = Modifier.fillMaxSize().padding(2.dp),
             color = color,
             trackColor = track,
+            amplitude = wavyAmplitude(),
             wavelength = 12.dp,
         )
         val spoken = if (daily) {
