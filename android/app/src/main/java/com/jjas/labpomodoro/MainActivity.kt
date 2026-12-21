@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro
 
+import com.jjas.labpomodoro.ui.components.systemAnimationsOff
+import com.jjas.labpomodoro.ui.components.LocalReduceMotion
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.pm.PackageManager
@@ -144,7 +146,8 @@ class MainActivity : ComponentActivity() {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val pureBlack = settings?.pureBlack ?: false
             val labTheme = settings?.let { LabThemeUi.of(it.activeGlassTint, it.activeFlame, it.activeBackground, it.dynamicColorActive, it.activeBurner) } ?: LabThemeUi()
-            CompositionLocalProvider(LocalLabTheme provides labTheme) {
+            val reduceMotion = settings?.reduceMotion == true || systemAnimationsOff()
+            CompositionLocalProvider(LocalLabTheme provides labTheme, LocalReduceMotion provides reduceMotion) {
             LabPomodoroTheme(dynamicColor = settings?.dynamicColorActive == true, pureBlack = pureBlack) {
                 // Fuera del if para conservar la pantalla en la que estaba al volver de PiP
                 val navController = rememberNavController()

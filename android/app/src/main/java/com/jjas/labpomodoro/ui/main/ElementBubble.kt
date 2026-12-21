@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.main
 
+import com.jjas.labpomodoro.ui.components.LocalReduceMotion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -92,9 +93,10 @@ fun ElementBubble(
     LaunchedEffect(first.id) { rise.animateTo(1f, tween(1_100, easing = FastOutSlowInEasing)) }
     val drag = remember(first.id) { Animatable(Offset.Zero, Offset.VectorConverter) }
     // Flota: sube y baja un poco cuando ya llegó
-    val bob by rememberInfiniteTransition(label = "flota").animateFloat(
+    val floating by rememberInfiniteTransition(label = "flota").animateFloat(
         -1f, 1f, infiniteRepeatable(tween(1_800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob",
     )
+    val bob = if (LocalReduceMotion.current) 0f else floating
 
     val contentWidth = remember { mutableIntStateOf(0) }
     BoxWithConstraints(modifier.fillMaxSize()) {

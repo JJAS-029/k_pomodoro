@@ -33,7 +33,8 @@ private const val REST = 0.012f
 @Composable
 fun rememberLiquidTilt(enabled: Boolean): State<Float> {
     val angle = remember { mutableFloatStateOf(0f) }
-    if (!enabled) {
+    // Reducir movimiento: ni el líquido ni las fichas se ladean con el teléfono
+    if (!enabled || LocalReduceMotion.current) {
         angle.floatValue = 0f
         return angle
     }

@@ -292,4 +292,6 @@
     <string name="league_rank_up_a11y">Place %1$d, promotion zone</string>
     <string name="league_rank_down_a11y">Place %1$d, relegation zone</string>
     <string name="league_rank_a11y">Place %1$d</string>
+    <string name="set_reduce_motion">Reduce motion</string>
+    <string name="set_reduce_motion_desc">The liquid, bubbles, confetti, snow and spinning cards stay still. It also turns on by itself if you remove animations in Android\'s accessibility settings.</string>
 </resources>

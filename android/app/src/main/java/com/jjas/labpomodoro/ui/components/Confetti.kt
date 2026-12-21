@@ -55,6 +55,8 @@ private class Piece(
  */
 @Composable
 fun ConfettiBurst(celebration: Celebration?, modifier: Modifier = Modifier) {
+    // Reducir movimiento: la celebración queda en el aviso de texto, sin confeti
+    if (LocalReduceMotion.current) return
     val pieces = remember { ArrayList<Piece>() }
     var frame by remember { mutableLongStateOf(0L) }
     val density = LocalDensity.current.density

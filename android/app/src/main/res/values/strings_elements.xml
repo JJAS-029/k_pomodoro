@@ -193,4 +193,12 @@
     <string name="shop_burner_hot_plate">Hot plate</string>
     <string name="shop_burner_hot_plate_desc">No flame: the plate glows in your flame\'s color.</string>
     <string name="el_fuse_a11y">Fuse %1$s and %2$s into %3$s</string>
+    <string name="el_view_table">Table</string>
+    <string name="el_view_zoom">Zoomed</string>
+    <string name="el_view_list">List</string>
+    <string name="el_search_hint">Search: name, symbol or number</string>
+    <string name="el_search_empty">No element matches that search.</string>
+    <string name="el_list_owned">%1$s · you have %2$d</string>
+    <string name="el_list_undiscovered">%1$s · not discovered yet</string>
+    <string name="el_zoom_hint">Swipe sideways to see the whole table.</string>
 </resources>

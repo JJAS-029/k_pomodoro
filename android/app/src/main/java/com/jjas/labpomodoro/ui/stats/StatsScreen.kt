@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.font.FontWeight
@@ -470,7 +473,8 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
     if (weeks.isEmpty()) return
     val locale = LocalConfiguration.current.locales[0]
     val accent = MaterialTheme.colorScheme.primary
-    val empty = MaterialTheme.colorScheme.surfaceVariant
+    // Sin enfoque: bien distinto del nivel más bajo (antes casi se confundían)
+    val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val levels = listOf(empty, accent.copy(alpha = 0.3f), accent.copy(alpha = 0.5f), accent.copy(alpha = 0.75f), accent)
     val measurer = rememberTextMeasurer()
@@ -481,7 +485,20 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
     val cell = 13.dp
     val gap = 3.dp
     val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("MMM", locale) }
-    Row {
+    // TalkBack: un resumen por mes en vez de 365 casillas sin nombre
+    val monthName = remember(locale) { DateTimeFormatter.ofPattern("MMMM yyyy", locale) }
+    val byMonth = remember(weeks) {
+        weeks.flatten().filterNotNull().filter { it.minutes > 0 }.groupBy { java.time.YearMonth.from(it.date) }.toSortedMap()
+    }
+    val resources = LocalResources.current
+    val summary = if (byMonth.isEmpty()) {
+        stringResource(R.string.heat_none_a11y)
+    } else {
+        byMonth.entries.joinToString(". ") { (month, days) ->
+            resources.getString(R.string.heat_month_a11y, monthName.format(month), formatFocus(days.sumOf { it.minutes } * 60L, resources), days.size)
+        }
+    }
+    Row(Modifier.semantics { contentDescription = summary }) {
         // Lunes, miércoles y viernes, como referencia
         Column(Modifier.padding(top = 18.dp, end = 4.dp)) {
             DayOfWeek.entries.forEachIndexed { i, day ->
@@ -535,6 +552,16 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
                 }
             }
         }
+    }
+    // Leyenda: qué significa cada tono (no solo por color)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        modifier = Modifier.padding(top = 6.dp).clearAndSetSemantics {},
+    ) {
+        Text(stringResource(R.string.heat_less), style = MaterialTheme.typography.labelSmall, color = labelColor)
+        levels.forEach { Box(Modifier.size(cell).background(it, RoundedCornerShape(3.dp))) }
+        Text(stringResource(R.string.heat_more), style = MaterialTheme.typography.labelSmall, color = labelColor)
     }
     Spacer(Modifier.height(6.dp))
     val day = selected

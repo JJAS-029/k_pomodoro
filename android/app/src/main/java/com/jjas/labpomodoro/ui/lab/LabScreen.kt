@@ -2,6 +2,12 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.ConnectedChoice
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -271,20 +277,46 @@ private fun LabContent(
             Spacer(Modifier.height(16.dp))
             when (tab) {
                 0 -> {
-                    PeriodicTableGrid(
-                        state.items,
-                        newOnes,
-                        onSelect = { selected = it },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        mastery = state::mastery,
-                        focus = focus,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Legend(
-                        focus = focus,
-                        onFocus = { focus = if (focus == it) null else it },
+                    // En vertical la tabla completa queda diminuta: se puede ampliar o ver como lista
+                    var view by rememberSaveable { mutableStateOf(TableView.GRID) }
+                    ConnectedChoice(
+                        listOf(
+                            TableView.GRID to stringResource(R.string.el_view_table),
+                            TableView.ZOOM to stringResource(R.string.el_view_zoom),
+                            TableView.LIST to stringResource(R.string.el_view_list),
+                        ),
+                        view,
+                        onSelect = { view = it },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
+                    Spacer(Modifier.height(12.dp))
+                    if (view == TableView.LIST) {
+                        ElementList(state.items, onSelect = { selected = it }, modifier = Modifier.padding(horizontal = 8.dp))
+                    } else {
+                        if (view == TableView.ZOOM) {
+                            Text(
+                                stringResource(R.string.el_zoom_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                            )
+                        }
+                        PeriodicTableGrid(
+                            state.items,
+                            newOnes,
+                            onSelect = { selected = it },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            mastery = state::mastery,
+                            focus = focus,
+                            zoomed = view == TableView.ZOOM,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Legend(
+                            focus = focus,
+                            onFocus = { focus = if (focus == it) null else it },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                 }
                 1 -> Synthesizer(
                     state = state,
@@ -418,6 +450,57 @@ private val TABLE_POSITIONS: Map<Pair<Int, Int>, Element> = PeriodicTable.elemen
 
 private const val TABLE_COLUMNS = 18
 
+/** Casilla de la tabla ampliada: el mínimo recomendado para tocar. */
+private val ZOOM_CELL = 48.dp
+
+private enum class TableView { GRID, ZOOM, LIST }
+
+/** Los 118 elementos en filas grandes, con buscador: cómoda con una mano, letra grande y TalkBack. */
+@Composable
+private fun ElementList(items: List<InventoryItem>, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val names = stringArrayResource(R.array.element_names)
+    val q = query.trim()
+    val shown = items.filter { item ->
+        val e = item.element
+        q.isEmpty() || names[e.atomicNumber - 1].contains(q, ignoreCase = true) ||
+            e.symbol.equals(q, ignoreCase = true) || e.atomicNumber.toString() == q
+    }
+    Column(modifier) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.el_search_hint)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        if (shown.isEmpty()) {
+            Text(
+                stringResource(R.string.el_search_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+        shown.forEach { item ->
+            val e = item.element
+            val category = stringResource(e.category.labelRes())
+            ListItem(
+                onClick = { onSelect(e.atomicNumber) },
+                leadingContent = { ElementTile(e, discovered = item.discovered, quantity = item.quantity, size = 44.dp) },
+                supportingContent = {
+                    Text(
+                        if (item.discovered) stringResource(R.string.el_list_owned, category, item.quantity)
+                        else stringResource(R.string.el_list_undiscovered, category),
+                    )
+                },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            ) { Text("${e.atomicNumber}. ${names[e.atomicNumber - 1]}") }
+        }
+    }
+}
+
 @Composable
 private fun PeriodicTableGrid(
     items: List<InventoryItem>,
@@ -426,6 +509,7 @@ private fun PeriodicTableGrid(
     modifier: Modifier = Modifier,
     mastery: (Element) -> Mastery = { Mastery.NONE },
     focus: ElementCategory? = null,
+    zoomed: Boolean = false,
 ) {
     // Una sola animación para atenuar las demás familias; se lee al dibujar (graphicsLayer), así
     // las 118 casillas no se recomponen en cada cuadro. Se recuerda la última familia para que
@@ -439,10 +523,13 @@ private fun PeriodicTableGrid(
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val gap = 2.dp
-        // Siempre cabe completa: en vertical las casillas quedan compactas (solo el símbolo)
-        // y el detalle se ve al tocar
-        val cell: Dp = (maxWidth - gap * (TABLE_COLUMNS - 1)) / TABLE_COLUMNS
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        // Normal: cabe completa (casillas compactas, el detalle se ve al tocar). Ampliada: casillas
+        // de 48 dp para tocarlas y leerlas bien, y la tabla se desliza de lado
+        val cell: Dp = if (zoomed) ZOOM_CELL else (maxWidth - gap * (TABLE_COLUMNS - 1)) / TABLE_COLUMNS
+        Column(
+            verticalArrangement = Arrangement.spacedBy(gap),
+            modifier = if (zoomed) Modifier.horizontalScroll(rememberScrollState()) else Modifier,
+        ) {
             for (row in 1..10) {
                 if (row == 8) {
                     Spacer(Modifier.height(cell / 3))

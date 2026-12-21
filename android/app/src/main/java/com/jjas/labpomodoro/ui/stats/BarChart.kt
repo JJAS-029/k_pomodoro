@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -56,10 +60,25 @@ fun BarChart(
     val noData = stringResource(R.string.prog_chart_no_data)
     val noDataPeriod = stringResource(R.string.prog_chart_no_data_period)
 
+    // TalkBack recorre las barras una por una con acciones; el valor elegido se anuncia arriba
+    val prevLabel = stringResource(R.string.chart_prev_bar)
+    val nextLabel = stringResource(R.string.chart_next_bar)
     Column(
         modifier.semantics {
             contentDescription = values.indices.filter { values[it] > 0 }.joinToString(". ") { describe(it) }
                 .ifEmpty { noData }
+            if (values.isNotEmpty()) {
+                customActions = listOf(
+                    CustomAccessibilityAction(prevLabel) {
+                        selected = ((focus ?: 0) - 1).coerceAtLeast(0)
+                        true
+                    },
+                    CustomAccessibilityAction(nextLabel) {
+                        selected = ((focus ?: -1) + 1).coerceAtMost(values.lastIndex)
+                        true
+                    },
+                )
+            }
         },
     ) {
         // Lo que dice la barra destacada (la más alta o la que se tocó)
@@ -67,7 +86,7 @@ fun BarChart(
             text = focus?.let { describe(it) } ?: noDataPeriod,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         )
         Canvas(
             Modifier

@@ -69,7 +69,7 @@ fun BunsenBurner(
     val light = MaterialTheme.colorScheme.isLight
     val flame by animateFloatAsState(if (lit) 1f else 0f, tween(600), label = "flame")
     // Reloj continuo solo mientras está encendido: sin llama no pide cuadros
-    val time = if (lit || flame > 0.01f) {
+    val time = if ((lit || flame > 0.01f) && !LocalReduceMotion.current) {
         val transition = rememberInfiniteTransition(label = "flicker")
         transition.animateFloat(0f, 1f, infiniteRepeatable(tween(FLICKER_MS, easing = LinearEasing), RepeatMode.Restart), label = "time").value
     } else {

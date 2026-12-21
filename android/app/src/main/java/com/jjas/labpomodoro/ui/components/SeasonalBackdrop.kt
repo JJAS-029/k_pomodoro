@@ -28,6 +28,7 @@ import kotlin.random.Random
  */
 @Composable
 fun SeasonalBackdrop(season: Season, modifier: Modifier = Modifier) {
+    if (LocalReduceMotion.current) return
     val time by rememberInfiniteTransition(label = "temporada").animateFloat(
         0f, 1f, infiniteRepeatable(tween(LOOP_MILLIS, easing = LinearEasing), RepeatMode.Restart), label = "caída",
     )

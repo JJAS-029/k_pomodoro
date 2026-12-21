@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -171,6 +174,7 @@ fun MainScreen(
     onOpenAchievements: () -> Unit,
     onOpenPro: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenGuideIntro: () -> Unit = onOpenGuide,
     onOpenStats: () -> Unit = {},
     onOpenSynthesizer: () -> Unit = {},
     onOpenGlassware: () -> Unit = {},
@@ -227,7 +231,8 @@ fun MainScreen(
     LaunchedEffect(timer.guideSeen) {
         if (timer.guideSeen == false && !guideAutoOpened) {
             guideAutoOpened = true
-            onOpenGuide()
+            // La primera vez, la guía corta (3 pasos); la completa queda en el menú
+            onOpenGuideIntro()
         }
     }
 
@@ -550,6 +555,8 @@ private fun MainContent(
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             // Horizontal (teléfono girado, tableta): recipiente a la izquierda y el resto a la derecha
             val wide = maxWidth > maxHeight && maxWidth >= WIDE_MIN_WIDTH
+            // Letra grande del sistema en vertical: la pantalla se desplaza y el recipiente tiene alto fijo
+            val scrolls = !wide && LocalDensity.current.fontScale > SCROLL_FONT_SCALE
             // Fondo de laboratorio (Pro) y, encima, la temporada: pétalos o nieve
             LabBackdrop(LocalLabTheme.current.background, Modifier.matchParentSize())
             season?.let { SeasonalBackdrop(it, Modifier.matchParentSize()) }
@@ -569,7 +576,7 @@ private fun MainContent(
                 Vessel(
                     vessel = (timer as? TimerUi.Active)?.vessel ?: restingVessel(),
                     modifier = Modifier
-                        .weight(1f)
+                        .then(if (scrolls) Modifier.height(SCROLL_VESSEL_HEIGHT) else Modifier.weight(1f))
                         .fillMaxWidth()
                         .padding(top = 8.dp),
                     // Pro: vidrio con refracción (Android 13+)
@@ -641,6 +648,8 @@ private fun MainContent(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        // Con letra grande no cabe todo: la pantalla se desplaza en vez de recortar
+                        .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                         // Espacio para el dock flotante
                         .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 96.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -867,7 +876,7 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
                 enabled = room == null || room.isHost,
                 modifier = Modifier
                     .weight(1f)
-                    .height(DOCK_HEIGHT),
+                    .heightIn(min = DOCK_HEIGHT),
                 shapes = ToggleButtonDefaults.shapesFor(DOCK_HEIGHT),
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -904,7 +913,7 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
                 enabled = timer != null && (room == null || room.started || room.isHost || timer is TimerUi.Finished),
                 modifier = Modifier
                     .weight(1f)
-                    .height(DOCK_HEIGHT),
+                    .heightIn(min = DOCK_HEIGHT),
             ) {
                 Text(label, fontSize = 16.sp)
             }
@@ -989,8 +998,8 @@ private fun MenuButton(icon: Int, label: String, onClick: () -> Unit) {
             label,
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.padding(top = 4.dp),
+            maxLines = 2,
+            modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics {},
         )
     }
 }
@@ -1018,6 +1027,12 @@ private fun MenuItem(icon: Int, title: String, description: String?, onClick: ()
 
 /** Qué acción del dock espera confirmación. */
 private enum class DockConfirm { STOP, SKIP }
+
+/** Alto del recipiente cuando la pantalla se desplaza (letra grande). */
+private val SCROLL_VESSEL_HEIGHT = 260.dp
+
+/** A partir de este tamaño de letra del sistema la pantalla principal se desplaza. */
+private const val SCROLL_FONT_SCALE = 1.15f
 
 /** Alto de los botones del timer. */
 private val DOCK_HEIGHT = 56.dp
@@ -1514,7 +1529,7 @@ private fun GoalRing(goal: GoalUi, onClick: () -> Unit, modifier: Modifier = Mod
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(52.dp)
+            .size(52.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f))
             .clip(CircleShape)
             .clickable(onClickLabel = stringResource(R.string.goal_title), onClick = onClick),
     ) {

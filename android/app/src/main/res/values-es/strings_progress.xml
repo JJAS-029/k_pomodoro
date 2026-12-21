@@ -262,4 +262,13 @@
         <item quantity="many">%1$d pomodoros en fin de semana</item>
         <item quantity="other">%1$d pomodoros en fin de semana</item>
     </plurals>
+    <string name="heat_less">Menos</string>
+    <string name="heat_more">Más</string>
+    <string name="heat_month_a11y">%1$s: %2$s en %3$d días</string>
+    <string name="heat_none_a11y">Sin enfoque registrado en los últimos 12 meses.</string>
+    <string name="chart_prev_bar">Barra anterior</string>
+    <string name="chart_next_bar">Barra siguiente</string>
+    <string name="prog_guide_back">Anterior</string>
+    <string name="prog_guide_step_a11y">Paso %1$d de %2$d</string>
+    <string name="prog_guide_more_in_menu">Eso es lo esencial. La guía completa (elementos, repisa, progreso y más) está en el menú ☰ › Guía.</string>
 </resources>

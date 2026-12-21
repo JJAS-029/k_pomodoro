@@ -95,6 +95,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setPureBlack(enabled: Boolean) = dataStore.edit { it[Keys.PURE_BLACK] = enabled }
 
+    suspend fun setReduceMotion(enabled: Boolean) = dataStore.edit { it[Keys.REDUCE_MOTION] = enabled }
+
     suspend fun setGuideSeen() = dataStore.edit { it[Keys.GUIDE_SEEN] = true }
 
     suspend fun setExactAlarmAsked() = dataStore.edit { it[Keys.EXACT_ALARM_ASKED] = true }
@@ -214,6 +216,7 @@ class SettingsRepository @Inject constructor(
                 ?: defaults.ambientDelayMinutes,
             dynamicColor = this[Keys.DYNAMIC_COLOR] ?: defaults.dynamicColor,
             pureBlack = this[Keys.PURE_BLACK] ?: defaults.pureBlack,
+            reduceMotion = this[Keys.REDUCE_MOTION] ?: defaults.reduceMotion,
             proPurchased = this[Keys.PRO_PURCHASED] ?: defaults.proPurchased,
             proTesting = BuildConfig.DEBUG && (this[Keys.PRO] ?: defaults.proTesting),
             proReview = this[Keys.PRO_REVIEW] ?: defaults.proReview,
@@ -273,6 +276,7 @@ class SettingsRepository @Inject constructor(
         val AMBIENT_DELAY = intPreferencesKey("ambient_delay_minutes")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val PURE_BLACK = booleanPreferencesKey("pure_black")
+        val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         val PRO = booleanPreferencesKey("pro_unlocked")
         val PRO_REVIEW = booleanPreferencesKey("pro_review")
         val GUIDE_SEEN = booleanPreferencesKey("guide_seen")

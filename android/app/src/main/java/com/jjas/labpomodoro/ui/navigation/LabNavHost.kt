@@ -49,6 +49,7 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
                 onOpenGlassware = { navController.navigate(Routes.lab(LAB_GLASSWARE)) },
                 onOpenPro = { navController.navigate(Routes.PRO) },
                 onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } },
+                onOpenGuideIntro = { navController.navigate(Routes.GUIDE + "?intro=true") { launchSingleTop = true } },
                 onOpenStats = { navController.navigate(Routes.progress(PROGRESS_STATS)) },
                 onOpenMedals = { navController.navigate(Routes.progress(PROGRESS_MEDALS)) },
                 onOpenLeague = { navController.navigate(Routes.progress(PROGRESS_LEAGUE)) },
@@ -81,8 +82,11 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
         composable(Routes.PRO) {
             ProScreen(onBack = navController::popBackStack)
         }
-        composable(Routes.GUIDE) {
-            GuideScreen(onDone = navController::popBackStack)
+        composable(
+            Routes.GUIDE + "?intro={intro}",
+            arguments = listOf(navArgument("intro") { type = NavType.BoolType; defaultValue = false }),
+        ) { entry ->
+            GuideScreen(onDone = navController::popBackStack, intro = entry.arguments?.getBoolean("intro") == true)
         }
     }
 }

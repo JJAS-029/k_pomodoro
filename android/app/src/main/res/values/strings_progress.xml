@@ -246,4 +246,13 @@
         <item quantity="one">%1$d pomodoro on the weekend</item>
         <item quantity="other">%1$d pomodoros on the weekend</item>
     </plurals>
+    <string name="heat_less">Less</string>
+    <string name="heat_more">More</string>
+    <string name="heat_month_a11y">%1$s: %2$s on %3$d days</string>
+    <string name="heat_none_a11y">No focus recorded in the last 12 months.</string>
+    <string name="chart_prev_bar">Previous bar</string>
+    <string name="chart_next_bar">Next bar</string>
+    <string name="prog_guide_back">Back</string>
+    <string name="prog_guide_step_a11y">Step %1$d of %2$d</string>
+    <string name="prog_guide_more_in_menu">That\'s the essentials. The full guide (elements, shelf, progress and more) is in the menu ☰ › Guide.</string>
 </resources>

@@ -139,7 +139,9 @@ fun VesselView(
     val currentFill by rememberUpdatedState(animatedFill)
     val currentEffect by rememberUpdatedState(effect)
     val currentBoiling by rememberUpdatedState(boiling)
-    val currentAnimate by rememberUpdatedState(animate)
+    // Reducir movimiento: no nacen partículas y el líquido se queda quieto
+    val moving = animate && !LocalReduceMotion.current
+    val currentAnimate by rememberUpdatedState(moving)
     val currentBehavior by rememberUpdatedState(behavior)
 
     // Al cambiar de recipiente las partículas viejas ya no tienen sentido
@@ -148,7 +150,7 @@ fun VesselView(
     // Cambio de sesión: el líquido nuevo llega chapoteando y se calma solo
     val sloshStart = remember(shape, effect) { System.nanoTime() }
 
-    LaunchedEffect(animate, effect, shape, behavior, touches) {
+    LaunchedEffect(moving, effect, shape, behavior, touches) {
         var last = 0L
         while (currentAnimate || particles.isNotEmpty() || ripples.isActive(System.nanoTime())) {
             withFrameNanos { now ->

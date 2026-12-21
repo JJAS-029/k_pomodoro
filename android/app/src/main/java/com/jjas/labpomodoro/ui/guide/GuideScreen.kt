@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.guide
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,19 +84,32 @@ private val LongColor = LiquidPalette.liquid(SessionType.LONG_BREAK, SEED, 7)
 
 /**
  * Guía de uso: explica la simbología con las mismas piezas que se ven en la app.
- * Se abre sola la primera vez y después desde el dock (Guía).
+ * La primera vez se abre sola en versión corta ([intro]: lo esencial en 3 pasos); la completa está
+ * en el menú (Guía).
  */
 @Composable
-fun GuideScreen(onDone: () -> Unit, viewModel: GuideViewModel = hiltViewModel()) {
-    val pages: List<@Composable () -> Unit> = listOf(
-        { WelcomePage() },
-        { LabPage() },
-        { SymbolsPage() },
-        { ControlsPage() },
-        { ShelfAndAmbientPage() },
-        { ElementsPage() },
-        { ProgressPage() },
-    )
+fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideViewModel = hiltViewModel()) {
+    val pages: List<@Composable () -> Unit> = if (intro) {
+        listOf(
+            { WelcomePage() },
+            { LabPage() },
+            {
+                ControlsPage()
+                Spacer(Modifier.height(16.dp))
+                Body(stringResource(R.string.prog_guide_more_in_menu))
+            },
+        )
+    } else {
+        listOf(
+            { WelcomePage() },
+            { LabPage() },
+            { SymbolsPage() },
+            { ControlsPage() },
+            { ShelfAndAmbientPage() },
+            { ElementsPage() },
+            { ProgressPage() },
+        )
+    }
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val finish = {
@@ -128,9 +143,19 @@ fun GuideScreen(onDone: () -> Unit, viewModel: GuideViewModel = hiltViewModel())
                 ) { pages[page]() }
             }
 
-            // Indicador de página y botón
+            // Anterior · indicador de página · Siguiente
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (pager.currentPage > 0) {
+                    TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
+                        Text(stringResource(R.string.prog_guide_back))
+                    }
+                }
+                val step = stringResource(R.string.prog_guide_step_a11y, pager.currentPage + 1, pages.size)
+                Row(
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = step },
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     repeat(pages.size) { i ->
                         Box(
                             Modifier
@@ -271,10 +296,14 @@ private fun ControlsPage() {
     Spacer(Modifier.height(12.dp))
     Text(stringResource(R.string.prog_guide_in_menu), style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(4.dp))
+    // Las mismas entradas (íconos y nombres) que tiene hoy el menú
+    MenuLegend(R.drawable.ic_grid, R.string.main_menu_table, R.string.main_menu_table_desc)
+    MenuLegend(R.drawable.ic_flask, R.string.main_menu_synth, R.string.main_menu_synth_desc)
+    MenuLegend(R.drawable.ic_chart, R.string.main_menu_stats, R.string.main_menu_stats_desc)
+    MenuLegend(R.drawable.ic_medal, R.string.main_menu_medals, R.string.main_menu_medals_desc)
+    MenuLegend(R.drawable.ic_group, R.string.room_title, R.string.room_menu_desc)
+    MenuLegend(R.drawable.ic_headphones, R.string.main_dock_sound, R.string.main_menu_sound_desc)
     LegendRow({ LegendIcon(R.drawable.ic_tune, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_settings))
-    LegendRow({ LegendIcon(R.drawable.ic_star, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_achievements))
-    LegendRow({ LegendIcon(R.drawable.ic_chart, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_progress))
-    LegendRow({ LegendIcon(R.drawable.ic_moon, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_ambient))
     LegendRow({ LegendIcon(R.drawable.ic_help, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_help))
     Body(stringResource(R.string.prog_guide_controls_notification))
 }
@@ -385,3 +414,8 @@ private fun WelcomePage() {
     Body(stringResource(R.string.prog_guide_welcome_body3))
 }
 
+/** Una entrada del menú en la guía: su ícono, su nombre y lo que hace. */
+@Composable
+private fun MenuLegend(icon: Int, title: Int, description: Int) {
+    LegendRow({ LegendIcon(icon, MaterialTheme.colorScheme.onSurface) }, stringResource(title) + ": " + stringResource(description))
+}

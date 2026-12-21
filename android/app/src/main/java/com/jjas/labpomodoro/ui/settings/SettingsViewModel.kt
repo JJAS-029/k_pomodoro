@@ -176,6 +176,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setPureBlack(enabled) }
     }
 
+    fun setReduceMotion(enabled: Boolean) {
+        viewModelScope.launch { repository.setReduceMotion(enabled) }
+    }
+
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { repository.setDynamicColor(enabled) }
     }

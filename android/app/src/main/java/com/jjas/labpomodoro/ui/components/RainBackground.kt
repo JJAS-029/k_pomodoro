@@ -24,6 +24,7 @@ private class Drop(val x: Float, val y: Float, val layer: Int, val jitter: Float
  */
 @Composable
 fun RainBackground(modifier: Modifier = Modifier, color: Color = Color(0xFF9FB4C7)) {
+    if (LocalReduceMotion.current) return
     val drops = remember {
         val random = Random(42)
         List(DROPS) { Drop(random.nextFloat(), random.nextFloat(), random.nextInt(3), random.nextFloat()) }

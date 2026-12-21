@@ -97,7 +97,7 @@ private fun ShelfVessel(item: ShelfItemUi) {
         wasFull = full
     }
     // El recipiente de la sesión actual burbujea suave
-    val bubbles = if (item.isCurrent && !item.skipped) {
+    val bubbles = if (item.isCurrent && !item.skipped && !LocalReduceMotion.current) {
         rememberInfiniteTransition(label = "shelfBubbles")
             .animateFloat(0f, 1f, infiniteRepeatable(tween(2200, easing = LinearEasing)), label = "phase").value
     } else {

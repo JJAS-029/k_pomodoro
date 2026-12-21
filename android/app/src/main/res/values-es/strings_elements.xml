@@ -200,4 +200,12 @@
     <string name="shop_burner_hot_plate">Placa calefactora</string>
     <string name="shop_burner_hot_plate_desc">Sin llama: la placa se pone al rojo, del color de tu llama.</string>
     <string name="el_fuse_a11y">Fusionar %1$s y %2$s para crear %3$s</string>
+    <string name="el_view_table">Tabla</string>
+    <string name="el_view_zoom">Ampliada</string>
+    <string name="el_view_list">Lista</string>
+    <string name="el_search_hint">Buscar: nombre, símbolo o número</string>
+    <string name="el_search_empty">Ningún elemento coincide con esa búsqueda.</string>
+    <string name="el_list_owned">%1$s · tienes %2$d</string>
+    <string name="el_list_undiscovered">%1$s · aún sin descubrir</string>
+    <string name="el_zoom_hint">Desliza a los lados para ver toda la tabla.</string>
 </resources>

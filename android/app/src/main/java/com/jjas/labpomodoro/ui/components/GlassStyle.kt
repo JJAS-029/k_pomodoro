@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -107,12 +109,17 @@ private const val SHIMMER_MS = 3_200
 
 @Composable
 fun rememberGlassShimmer(): State<Float> =
-    rememberInfiniteTransition(label = "cristal").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = SHIMMER_MS, easing = LinearEasing)),
-        label = "destello",
-    )
+    // Reducir movimiento: el reflejo se queda quieto
+    if (LocalReduceMotion.current) {
+        remember { mutableFloatStateOf(0f) }
+    } else {
+        rememberInfiniteTransition(label = "cristal").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = SHIMMER_MS, easing = LinearEasing)),
+            label = "destello",
+        )
+    }
 
 /** Avance (0..1) hacia el siguiente nivel de maestría; 1 si ya es oro. */
 fun masteryProgress(element: Element, obtained: Int): Float {

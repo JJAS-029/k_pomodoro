@@ -169,6 +169,7 @@ fun SettingsScreen(
                     onAmbientDelayChange = viewModel::setAmbientDelayMinutes,
                     onDynamicColorChange = viewModel::setDynamicColor,
                     onPureBlackChange = viewModel::setPureBlack,
+                    onReduceMotionChange = viewModel::setReduceMotion,
                     onPaletteChange = viewModel::setLabPalette,
                     onGlassTintChange = viewModel::setGlassTint,
                     onSeasonalChange = viewModel::setSeasonalThemes,
@@ -266,6 +267,7 @@ private fun SettingsContent(
     onAmbientDelayChange: (Int) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onPureBlackChange: (Boolean) -> Unit = {},
+    onReduceMotionChange: (Boolean) -> Unit = {},
     onPaletteChange: (LabPalette) -> Unit = {},
     onGlassTintChange: (GlassTint) -> Unit = {},
     onSeasonalChange: (Boolean) -> Unit = {},
@@ -439,6 +441,13 @@ private fun SettingsContent(
         SwitchRow(stringResource(R.string.set_pure_black), settings.pureBlack, onPureBlackChange)
         Text(
             stringResource(R.string.set_pure_black_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        SwitchRow(stringResource(R.string.set_reduce_motion), settings.reduceMotion, onReduceMotionChange)
+        Text(
+            stringResource(R.string.set_reduce_motion_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

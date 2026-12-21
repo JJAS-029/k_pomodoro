@@ -300,4 +300,6 @@
     <string name="league_rank_up_a11y">Puesto %1$d, zona de ascenso</string>
     <string name="league_rank_down_a11y">Puesto %1$d, zona de descenso</string>
     <string name="league_rank_a11y">Puesto %1$d</string>
+    <string name="set_reduce_motion">Reducir movimiento</string>
+    <string name="set_reduce_motion_desc">El líquido, las burbujas, el confeti, la nieve y las fichas que giran se quedan quietos. También se activa solo si quitas las animaciones en la accesibilidad de Android.</string>
 </resources>

@@ -62,6 +62,8 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     /** Tema oscuro en negro profundo también en tarjetas, hojas y diálogos (AMOLED). */
     val pureBlack: Boolean = false,
+    /** Quieto lo que se mueve solo (líquido, confeti, nieve...). También se activa con las animaciones de Android quitadas. */
+    val reduceMotion: Boolean = false,
     /** Pro comprado en Google Play (suscripción vigente o pago único). Lo actualiza la tienda. */
     val proPurchased: Boolean = false,
     /** Interruptor de pruebas: solo tiene efecto en compilaciones debug. */

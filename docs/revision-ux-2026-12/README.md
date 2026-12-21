@@ -38,3 +38,13 @@ desde una carpeta con `brief.md`, `screens/`, `code/` e `indice.md`.
 | 12 | Gráficas | Días en dos letras ("Lu, Ma, Mi"); sin la gráfica repetida en "7 días"; barras atenuadas más visibles; las letras del eje no se leen sueltas en TalkBack |
 
 No se aplicó: el texto "Sesión X de Y" bajo el reloj (se decidió antes usar el indicador con íconos; TalkBack ya lo lee), chips de la leyenda de la tabla a 48 dp (miden ~32 dp y cumplen WCAG 2.2 AA; a 48 dp la leyenda ocuparía media pantalla) y los márgenes de borde a borde de las filas que se desplazan.
+
+## Aplicado en la versión 1.8 (grupo "Siguiente versión")
+
+| Recomendación | Qué se hizo |
+|---|---|
+| Tabla periódica en vertical | Selector Tabla / Ampliada / Lista: la ampliada tiene casillas de 48 dp y se desliza de lado; la lista tiene buscador (nombre, símbolo o número) y filas grandes |
+| Reducir movimiento | Ajuste en Apariencia y activación automática si Android tiene las animaciones quitadas (`LocalReduceMotion`): quietos el líquido, las partículas, el ladeo con el sensor, las fichas que giran, el destello del vidrio, la llama y la burbuja; sin confeti, lluvia ni temporada |
+| Gráficas accesibles | Calendario del año con resumen por mes para TalkBack, días sin enfoque más distintos y leyenda "Menos … Más"; gráficas de barras con acciones "Barra anterior / siguiente" y el valor anunciado |
+| Letra grande | Con letra del sistema por encima de 115 % la pantalla principal se desplaza (recipiente de alto fijo); botones del dock que crecen; anillo de meta que escala; nombres del menú en dos líneas |
+| Guía inicial | La primera vez, 3 pasos (bienvenida, recipiente, controles) y aviso de que la completa está en el menú; botón "Anterior", "Paso X de Y" para TalkBack, puntos centrados y el paso de controles con las entradas actuales del menú |
