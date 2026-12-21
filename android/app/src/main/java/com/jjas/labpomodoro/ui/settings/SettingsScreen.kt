@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -293,6 +294,7 @@ private fun SettingsContent(
     Column(
         modifier = modifier
             .safeDrawingPadding()
+            .readableWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {

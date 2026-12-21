@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.pro
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
@@ -144,6 +145,7 @@ fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
+                .readableWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {

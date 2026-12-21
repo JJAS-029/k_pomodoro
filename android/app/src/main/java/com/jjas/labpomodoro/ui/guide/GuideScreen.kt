@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.guide
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Image
@@ -121,6 +122,7 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
+                .readableWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

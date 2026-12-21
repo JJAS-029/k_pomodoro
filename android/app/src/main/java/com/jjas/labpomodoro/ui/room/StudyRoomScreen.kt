@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.room
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.foundation.layout.size
 import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.Arrangement
@@ -76,6 +77,7 @@ fun StudyRoomScreen(
         Column(
             Modifier
                 .safeDrawingPadding()
+                .readableWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),

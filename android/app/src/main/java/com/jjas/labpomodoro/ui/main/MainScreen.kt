@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.foundation.layout.widthIn
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.heightIn
@@ -648,6 +650,8 @@ private fun MainContent(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        // Tableta en vertical: recipiente, panel y dock en una columna centrada
+                        .readableWidth(MAIN_MAX_WIDTH)
                         // Con letra grande no cabe todo: la pantalla se desplaza en vez de recortar
                         .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                         // Espacio para el dock flotante
@@ -664,7 +668,7 @@ private fun MainContent(
                     .align(Alignment.BottomEnd)
                     .fillMaxWidth(1f - WIDE_VESSEL_WEIGHT)
             } else {
-                Modifier.align(Alignment.BottomCenter)
+                Modifier.align(Alignment.BottomCenter).widthIn(max = MAIN_MAX_WIDTH)
             }
 
             // Elementos ganados: salen del recipiente en una burbuja; tocarla abre la tabla periódica.
@@ -1027,6 +1031,9 @@ private fun MenuItem(icon: Int, title: String, description: String?, onClick: ()
 
 /** Qué acción del dock espera confirmación. */
 private enum class DockConfirm { STOP, SKIP }
+
+/** Ancho máximo de la pantalla principal en vertical (tabletas). */
+private val MAIN_MAX_WIDTH = 560.dp
 
 /** Alto del recipiente cuando la pantalla se desplaza (letra grande). */
 private val SCROLL_VESSEL_HEIGHT = 260.dp

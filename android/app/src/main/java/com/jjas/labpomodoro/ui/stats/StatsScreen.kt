@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -132,6 +133,7 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                 Modifier
                     .weight(1f)
                     .safeDrawingPadding()
+                    .readableWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             ) {

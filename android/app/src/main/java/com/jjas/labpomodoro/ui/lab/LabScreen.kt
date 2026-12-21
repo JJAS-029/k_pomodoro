@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import androidx.compose.ui.res.stringArrayResource
@@ -189,6 +190,8 @@ fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, viewModel: LabViewModel =
                 Modifier
                     .weight(1f)
                     .safeDrawingPadding()
+                    // Más ancho que el resto: la tabla periódica aprovecha la pantalla grande
+                    .readableWidth(LAB_MAX_WIDTH)
             ) {
                 val current = state
                 if (current == null) {
@@ -449,6 +452,9 @@ private val TABLE_POSITIONS: Map<Pair<Int, Int>, Element> = PeriodicTable.elemen
 }
 
 private const val TABLE_COLUMNS = 18
+
+/** Ancho máximo del laboratorio en tabletas. */
+private val LAB_MAX_WIDTH = 840.dp
 
 /** Ancho de las etiquetas de las fichas: igual en todas las tarjetas para que los datos se alineen. */
 private val FACT_LABEL_WIDTH = 150.dp
