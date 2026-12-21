@@ -2,6 +2,10 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import com.jjas.labpomodoro.ui.theme.readableOn
 import android.Manifest
 import android.os.Build
 import android.os.SystemClock
@@ -169,6 +173,7 @@ fun MainScreen(
     onOpenGuide: () -> Unit,
     onOpenStats: () -> Unit = {},
     onOpenSynthesizer: () -> Unit = {},
+    onOpenGlassware: () -> Unit = {},
     onOpenMedals: () -> Unit = {},
     onOpenLeague: () -> Unit = {},
     onOpenStudyRoom: () -> Unit = {},
@@ -196,13 +201,15 @@ fun MainScreen(
     if (goalDialog) GoalDialog(goal, onGoalChange = goalViewModel::setGoal, onWeeklyChange = goalViewModel::setWeeklyGoal, onDismiss = { goalDialog = false })
     // Meta cumplida: confeti y aviso, una vez al día
     var goalBanner by remember { mutableStateOf(false) }
+    // Los avisos que se cierran solos duran lo que recomiende la configuración de accesibilidad
+    val accessibility = LocalAccessibilityManager.current
     var goalCelebration by remember { mutableStateOf<Celebration?>(null) }
     LaunchedEffect(goal.reached, goal.celebratedToday) {
         if (goal.reached && !goal.celebratedToday) {
             goalViewModel.markCelebrated()
             goalCelebration = Celebration(System.nanoTime(), GoalConfetti, big = true, originY = 0.1f)
             goalBanner = true
-            delay(GOAL_BANNER_MILLIS)
+            delay(accessibility?.calculateRecommendedTimeoutMillis(GOAL_BANNER_MILLIS, containsIcons = false, containsText = true) ?: GOAL_BANNER_MILLIS)
             goalBanner = false
         }
     }
@@ -226,13 +233,19 @@ fun MainScreen(
 
     // En Android 13+ hay que pedir permiso para mostrar la cuenta regresiva en la notificación.
     // El timer arranca igual si el usuario lo niega.
-    // Android 14+ niega las alarmas exactas al instalar: se pide una vez, al primer plan. Sin ellas
-    // el timer funciona igual, pero con la pantalla apagada el fin de sesión puede llegar tarde
+    // Android 14+ niega las alarmas exactas al instalar: se pide una vez. Sin ellas el timer funciona
+    // igual, pero con la pantalla apagada el fin de sesión puede llegar tarde. No se interrumpe el
+    // arranque del primer plan: se pregunta cuando termina el primer pomodoro (o el plan)
     var askExactAlarm by rememberSaveable { mutableStateOf(false) }
-    val startPlan = {
-        timerViewModel.start()
-        if (timer.exactAlarmAsked == false && !context.canScheduleExactAlarms()) askExactAlarm = true
+    val firstSessionDone = when (val t = timer.timer) {
+        is TimerUi.Active -> t.completedWork >= 1
+        is TimerUi.Finished -> true
+        else -> false
     }
+    LaunchedEffect(firstSessionDone, timer.exactAlarmAsked) {
+        if (firstSessionDone && timer.exactAlarmAsked == false && !context.canScheduleExactAlarms()) askExactAlarm = true
+    }
+    val startPlan = { timerViewModel.start() }
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { startPlan() }
@@ -455,6 +468,7 @@ fun MainScreen(
                     onOpenGuide = onOpenGuide,
                     onOpenStats = onOpenStats,
                     onOpenSynthesizer = onOpenSynthesizer,
+                    onOpenGlassware = onOpenGlassware,
                     onOpenMedals = onOpenMedals,
                     onOpenLeague = onOpenLeague,
                     onOpenStudyRoom = onOpenStudyRoom,
@@ -490,6 +504,7 @@ data class MainActions(
     val onOpenGuide: () -> Unit = {},
     val onOpenStats: () -> Unit = {},
     val onOpenSynthesizer: () -> Unit = {},
+    val onOpenGlassware: () -> Unit = {},
     val onOpenMedals: () -> Unit = {},
     val onOpenLeague: () -> Unit = {},
     val onOpenSound: () -> Unit = {},
@@ -702,7 +717,12 @@ private fun MainContent(
                 exit = slideOutVertically { -it } + fadeOut(),
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp, start = 16.dp, end = 16.dp),
             ) {
-                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 8.dp) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
                     Text(
                         pluralStringResource(R.plurals.goal_reached, goal.streak, goal.today, goal.streak),
                         style = MaterialTheme.typography.titleSmall,
@@ -816,10 +836,28 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
         }
     }
 
+    // Detener y saltar piden confirmación: un toque de más junto a pausa no debe borrar el plan
+    var confirm by rememberSaveable { mutableStateOf<DockConfirm?>(null) }
+    confirm?.let { which ->
+        val stop = which == DockConfirm.STOP
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = null
+                    if (stop) actions.onStop() else actions.onSkip()
+                }) { Text(stringResource(if (stop) R.string.main_stop_confirm_yes else R.string.main_skip_confirm_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.main_confirm_keep_going)) } },
+            title = { Text(stringResource(if (stop) R.string.main_stop_confirm_title else R.string.main_skip_confirm_title)) },
+            text = { Text(stringResource(if (stop) R.string.main_stop_confirm_text else R.string.main_skip_confirm_text)) },
+        )
+    }
+
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (timer is TimerUi.Active) {
             // Controles tipo reproductor: detener · pausar/continuar · saltar
-            PlayerButton(R.drawable.ic_stop, stringResource(R.string.main_action_stop), actions.onStop)
+            PlayerButton(R.drawable.ic_stop, stringResource(R.string.main_action_stop)) { confirm = DockConfirm.STOP }
             Spacer(Modifier.size(8.dp))
             // Expressive: corre = forma más cuadrada; en pausa = redondo, y se deforma al tocarlo
             ToggleButton(
@@ -847,7 +885,10 @@ private fun LabDock(timer: TimerUi?, account: MainUiState, actions: MainActions,
             // En una sala todos van al mismo paso: no se salta
             if (room == null) {
                 Spacer(Modifier.size(8.dp))
-                PlayerButton(R.drawable.ic_skip, stringResource(R.string.main_action_skip), actions.onSkip)
+                // Saltar un descanso no pierde nada; saltar trabajo sí, por eso solo ahí se confirma
+                PlayerButton(R.drawable.ic_skip, stringResource(R.string.main_action_skip)) {
+                    if (timer.type == SessionType.WORK) confirm = DockConfirm.SKIP else actions.onSkip()
+                }
             }
         } else {
             val (label, onClick) = when {
@@ -905,12 +946,13 @@ private fun LabMenu(timer: TimerUi?, account: MainUiState, actions: MainActions,
         } else if (timer is TimerUi.Idle) {
             MenuItem(R.drawable.ic_more_time, stringResource(R.string.main_menu_edit_plan), stringResource(R.string.main_menu_edit_plan_desc), run(actions.onOpenPlanEditor))
         }
-        MenuItem(R.drawable.ic_person, stringResource(R.string.room_title), stringResource(R.string.room_menu_desc), run(actions.onOpenStudyRoom))
+        MenuItem(R.drawable.ic_group, stringResource(R.string.room_title), stringResource(R.string.room_menu_desc), run(actions.onOpenStudyRoom))
         MenuItem(R.drawable.ic_headphones, stringResource(R.string.main_dock_sound), stringResource(R.string.main_menu_sound_desc), run(actions.onOpenSound))
         // Laboratorio: tu colección
         MenuSection(stringResource(R.string.main_menu_section_lab))
         MenuItem(R.drawable.ic_grid, stringResource(R.string.main_menu_table), stringResource(R.string.main_menu_table_desc), run(actions.onOpenAchievements))
         MenuItem(R.drawable.ic_flask, stringResource(R.string.main_menu_synth), stringResource(R.string.main_menu_synth_desc), run(actions.onOpenSynthesizer))
+        MenuItem(R.drawable.ic_beaker, stringResource(R.string.el_lab_tab_glassware), stringResource(R.string.main_menu_glassware_desc), run(actions.onOpenGlassware))
         // Tu progreso: cómo vas y contra quién compites
         MenuSection(stringResource(R.string.main_menu_section_progress))
         MenuItem(R.drawable.ic_chart, stringResource(R.string.main_menu_stats), stringResource(R.string.main_menu_stats_desc), run(actions.onOpenStats))
@@ -974,6 +1016,9 @@ private fun MenuItem(icon: Int, title: String, description: String?, onClick: ()
     ) { Text(title) }
 }
 
+/** Qué acción del dock espera confirmación. */
+private enum class DockConfirm { STOP, SKIP }
+
 /** Alto de los botones del timer. */
 private val DOCK_HEIGHT = 56.dp
 
@@ -991,10 +1036,18 @@ private fun PlayerButton(icon: Int, description: String, onClick: () -> Unit) {
 
 @Composable
 private fun ClockText(millis: Long, color: Color = MaterialTheme.colorScheme.onBackground) {
+    // TalkBack: "Quedan 24 minutos y 41 segundos" en vez de "24 dos puntos 41"
+    val totalSeconds = ((millis + 999) / 1000).toInt()
+    val spoken = stringResource(
+        R.string.a11y_time_left,
+        pluralStringResource(R.plurals.a11y_minutes, totalSeconds / 60, totalSeconds / 60),
+        pluralStringResource(R.plurals.a11y_seconds, totalSeconds % 60, totalSeconds % 60),
+    )
     Text(
         text = formatMinutesSeconds(millis),
         style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
         color = color,
+        modifier = Modifier.semantics { contentDescription = spoken },
     )
 }
 
@@ -1043,12 +1096,23 @@ private fun IdlePanel(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = stringResource(if (idle.customized) R.string.main_plan_customized else R.string.main_tap_to_edit),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (idle.customized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
-            )
+            // Se ve como una acción (ícono + verbo), no como una nota; siempre dice qué hace al tocarlo
+            val tint = if (idle.customized) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+            Surface(
+                shape = CircleShape,
+                color = if (idle.customized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                    Icon(painterResource(R.drawable.ic_tune), contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(if (idle.customized) R.string.main_plan_customized else R.string.main_tap_to_edit),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = tint,
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(12.dp))
         Text(
@@ -1070,8 +1134,10 @@ private fun ActivePanel(active: TimerUi.Active, clockColor: Color, tags: TagsUi 
             Text(
                 text = if (element != null) stringResource(R.string.main_label_with_element, typeLabel, element.localizedName()) else typeLabel,
                 style = MaterialTheme.typography.titleLarge,
-                // Sobre el tema claro, el color del líquido se oscurece para que se lea (el amarillo casi no se ve)
-                color = if (MaterialTheme.colorScheme.isLight) lerp(active.vessel.liquid, Color.Black, 0.4f) else active.vessel.liquid,
+                // Al cambiar de sesión (trabajo/descanso) TalkBack lo anuncia sin que haya que buscarlo
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                // El color del líquido, ajustado lo justo para leerse sobre el fondo (4.5:1)
+                color = active.vessel.liquid.readableOn(MaterialTheme.colorScheme.background),
             )
             // El elemento que hay en el recipiente
             if (element != null) {
@@ -1311,19 +1377,7 @@ private fun PlanEditorSheet(
         StepperRow(stringResource(R.string.set_short_break), config.shortBreakMinutes, SessionConfig.SHORT_BREAK_MINUTES, "min") { v -> onEdit { it.copy(shortBreakMinutes = v) } }
         StepperRow(stringResource(R.string.set_long_break), config.longBreakMinutes, SessionConfig.LONG_BREAK_MINUTES, "min", step = 5) { v -> onEdit { it.copy(longBreakMinutes = v) } }
         StepperRow(stringResource(R.string.set_pomodoros_until_long), config.pomodorosUntilLong, SessionConfig.POMODOROS_UNTIL_LONG, "") { v -> onEdit { it.copy(pomodorosUntilLong = v) } }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.tag_question), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(6.dp))
-        TagChips(tags, tags.selected, tagActions)
-        Spacer(Modifier.height(12.dp))
-        StepperRow(stringResource(R.string.goal_label), goal, DailyGoal.GOAL_RANGE, "") { onGoalChange(it) }
-        StepperRow(stringResource(R.string.goal_week_label), weekGoal, DailyGoal.WEEKLY_RANGE, "", step = 5) { onWeekGoalChange(it) }
-        Text(
-            stringResource(R.string.goal_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
+        // "Solo para el próximo plan" va junto a lo que afecta (duraciones), no junto a las metas
         Text(
             stringResource(R.string.main_plan_editor_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -1335,6 +1389,20 @@ private fun PlanEditorSheet(
                 FilledTonalButton(onClick = onSaveDefault) { Text(stringResource(R.string.main_plan_save_default)) }
             }
         }
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.tag_question), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(6.dp))
+        TagChips(tags, tags.selected, tagActions)
+        Spacer(Modifier.height(16.dp))
+        // Las metas no son de este plan: se guardan para siempre
+        Text(stringResource(R.string.goals_section), style = MaterialTheme.typography.titleSmall)
+        StepperRow(stringResource(R.string.goal_label), goal, DailyGoal.GOAL_RANGE, "") { onGoalChange(it) }
+        StepperRow(stringResource(R.string.goal_week_label), weekGoal, DailyGoal.WEEKLY_RANGE, "", step = 5) { onWeekGoalChange(it) }
+        Text(
+            stringResource(R.string.goal_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -1440,9 +1508,9 @@ private fun GoalRing(goal: GoalUi, onClick: () -> Unit, modifier: Modifier = Mod
     // Sin meta diaria, el anillo es el de la semana
     val daily = goal.goal > 0
     val fraction = if (daily) goal.fraction else goal.weekFraction
-    val done = if (daily) goal.reached else goal.week >= goal.weekGoal
-    val color = if (done) Color(0xFF39FF14) else MaterialTheme.colorScheme.primary
-    val track = MaterialTheme.colorScheme.outlineVariant
+    // Cumplida = anillo completo; la pista con contraste suficiente para verse (3:1)
+    val color = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.outline
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

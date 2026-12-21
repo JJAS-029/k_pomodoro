@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,13 +58,13 @@ fun SessionIndicator(
             Icon(
                 painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
             if (next == null) {
                 Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             } else {
-                Icon(painterResource(next.type.icon()), contentDescription = null, tint = next.color.copy(alpha = 0.8f), modifier = Modifier.size(22.dp))
+                Icon(painterResource(next.type.icon()), contentDescription = null, tint = next.color, modifier = Modifier.size(22.dp))
                 Text(
                     "${next.minutes}′",
                     style = MaterialTheme.typography.labelLarge,
@@ -103,7 +104,8 @@ fun PlanDotView(dot: PlanDot, size: Dp = 9.dp) {
                     DotState.DONE -> Modifier.background(dot.color, CircleShape)
                     DotState.CURRENT -> Modifier.border(2.dp, dot.color, CircleShape)
                     DotState.SKIPPED -> Modifier.border(1.dp, dim, CircleShape)
-                    DotState.PENDING -> Modifier.background(dim, CircleShape)
+                    // Pendiente: más chico que uno hecho, para no distinguirlos solo por color
+                    DotState.PENDING -> Modifier.padding(size * 0.25f).background(dim, CircleShape)
                 }
             )
     )

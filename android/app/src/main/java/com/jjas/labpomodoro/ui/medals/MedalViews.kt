@@ -360,7 +360,8 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
     CompositionLocalProvider(LocalGlassShimmer provides if (anyShiny) rememberGlassShimmer() else null) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             medals.chunked(COLUMNS).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
+                // Separación entre columnas para que los nombres largos no se junten
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { progress ->
                         val shown = when (filter) {
                             MedalFilter.ALL -> true
@@ -384,6 +385,7 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                                 fontWeight = if (progress.earned) FontWeight.SemiBold else FontWeight.Normal,
                                 textAlign = TextAlign.Center,
                                 maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                                 color = if (progress.earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

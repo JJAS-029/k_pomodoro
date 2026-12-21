@@ -287,4 +287,9 @@
     <string name="set_bg_tiles">Tiles</string>
     <string name="set_bg_graph">Graph paper</string>
     <string name="set_bg_formulas">Chalkboard</string>
+    <string name="a11y_decrease">Decrease %1$s</string>
+    <string name="a11y_increase">Increase %1$s</string>
+    <string name="league_rank_up_a11y">Place %1$d, promotion zone</string>
+    <string name="league_rank_down_a11y">Place %1$d, relegation zone</string>
+    <string name="league_rank_a11y">Place %1$d</string>
 </resources>

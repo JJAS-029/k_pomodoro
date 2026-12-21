@@ -14,6 +14,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -146,4 +147,26 @@ fun LabPomodoroTheme(
         typography = LabTypography,
         content = content
     )
+}
+
+/**
+ * El mismo tono, aclarado (sobre fondo oscuro) u oscurecido (sobre claro) lo justo para leerse sobre
+ * [background] con al menos [minRatio] de contraste (WCAG AA pide 4.5:1 para texto normal).
+ */
+fun Color.readableOn(background: Color, minRatio: Float = 4.5f): Color {
+    val target = if (background.luminance() > 0.5f) Color.Black else Color.White
+    var t = 0f
+    var color = this
+    while (contrastRatio(color, background) < minRatio && t < 1f) {
+        t += 0.05f
+        color = lerp(this, target, t)
+    }
+    return color
+}
+
+/** Razón de contraste de WCAG entre dos colores (de 1 a 21). */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance() + 0.05f
+    val lb = b.luminance() + 0.05f
+    return maxOf(la, lb) / minOf(la, lb)
 }

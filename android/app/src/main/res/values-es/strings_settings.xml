@@ -295,4 +295,9 @@
     <string name="set_bg_tiles">Azulejos</string>
     <string name="set_bg_graph">Papel milimétrico</string>
     <string name="set_bg_formulas">Pizarrón</string>
+    <string name="a11y_decrease">Disminuir %1$s</string>
+    <string name="a11y_increase">Aumentar %1$s</string>
+    <string name="league_rank_up_a11y">Puesto %1$d, zona de ascenso</string>
+    <string name="league_rank_down_a11y">Puesto %1$d, zona de descenso</string>
+    <string name="league_rank_a11y">Puesto %1$d</string>
 </resources>

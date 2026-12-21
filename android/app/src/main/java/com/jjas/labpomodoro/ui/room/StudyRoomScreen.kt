@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.room
 
+import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -237,7 +238,7 @@ private fun MemberRow(member: RoomMember, isMe: Boolean, isHost: Boolean) {
         }
         val (label, color) = statusLabel(member.status)
         Surface(shape = RoundedCornerShape(12.dp), color = color.copy(alpha = 0.18f)) {
-            Text(stringResource(label), color = color, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+            Text(stringResource(label), color = color.readableOn(MaterialTheme.colorScheme.surface), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
         }
     }
 }

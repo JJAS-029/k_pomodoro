@@ -19,3 +19,22 @@ refieren a ellas (`code/ui/...` = `android/app/src/main/java/com/jjas/labpomodor
 
 Para repetirla: `agy -p "Lee indice.md, prompts/_comun.md y prompts/<rol>.md ..." --model gemini-4-neon-high --mode plan --sandbox`
 desde una carpeta con `brief.md`, `screens/`, `code/` e `indice.md`.
+
+## Aplicado en la versión 1.7 (grupo "Hacer ya")
+
+| # | Recomendación | Qué se hizo |
+|---|---|---|
+| 1 | Confirmar acciones destructivas | Detener el plan siempre pide confirmación; saltar, solo en sesiones de trabajo (saltar un descanso no pierde nada) |
+| 2 | Burbuja de elementos nuevos | Botón ✕ visible, acción "Descartar" para TalkBack, contador "99+"; más de 12 recompensas de golpe (p. ej. historial restaurado) se entregan ya vistas, sin burbuja |
+| 3 | Nieve de temporada | 14 partículas (antes 26), solo en la parte de arriba y se desvanecen antes del reloj; opacidad máx. 0.18; gris verdoso en modo claro |
+| 4 | Contrastes | `readableOn()` ajusta colores dinámicos a 4.5:1 (texto de la sesión, estados de salas, liga, maestría); elementos sin descubrir al 60 %; pista del anillo de meta en `outline`; barras del laboratorio con colores del tema |
+| 5 | TalkBack y áreas táctiles | `+`/`−` dicen "Aumentar/Disminuir …"; "Fusionar" dice qué fusiona; filas de interruptor con `Role.Switch`; chips de etiqueta, colores y etiqueta en curso con área de 48 dp, rol y estado |
+| 6 | Anuncios | El reloj se lee "Quedan 24 minutos y 41 segundos"; cambio de sesión, meta cumplida y fusión con `liveRegion`; avisos temporales con el tiempo recomendado por accesibilidad |
+| 7 | Ajustar el plan | "Ajustar plan" como chip con ícono; en la hoja, la nota "solo para el próximo plan" va con las duraciones y las metas tienen su propio título ("se guardan para todos tus planes") |
+| 8 | Permiso de alarmas exactas | Se pide al terminar el primer pomodoro, no al iniciarlo |
+| 9 | Menú | "Cristalería" en el menú; ícono de grupo para "Estudiar con amigos" |
+| 10 | Solo por color | Liga con ▲/▼ y "zona de ascenso/descenso" para TalkBack; puntos pendientes más chicos que los hechos; actínidos cuadro y lantánidos círculo |
+| 11 | Alineación | Mosaicos de Estadísticas con la misma altura; separación y elipsis en la cuadrícula de medallas |
+| 12 | Gráficas | Días en dos letras ("Lu, Ma, Mi"); sin la gráfica repetida en "7 días"; barras atenuadas más visibles; las letras del eje no se leen sueltas en TalkBack |
+
+No se aplicó: el texto "Sesión X de Y" bajo el reloj (se decidió antes usar el indicador con íconos; TalkBack ya lo lee), chips de la leyenda de la tabla a 48 dp (miden ~32 dp y cumplen WCAG 2.2 AA; a 48 dp la leyenda ocuparía media pantalla) y los márgenes de borde a borde de las filas que se desplazan.

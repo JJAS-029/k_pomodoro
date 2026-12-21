@@ -2,6 +2,11 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -164,9 +169,10 @@ fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, viewModel: LabViewModel =
         }
     }
     // El resultado de la fusión se muestra un momento al centro
+    val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(fused) {
         if (fused != null) {
-            delay(1_800)
+            delay(accessibility?.calculateRecommendedTimeoutMillis(1_800, containsIcons = true, containsText = true) ?: 1_800)
             fused = null
         }
     }
@@ -372,10 +378,9 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
 @Composable
 private fun RewardProgress(totalWorkSeconds: Long, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Pastel sobre negro; más intensos sobre el tema claro para que se vean
-        val light = MaterialTheme.colorScheme.isLight
-        RewardBar(stringResource(R.string.el_reward_next_basic), totalWorkSeconds, RewardSchedule.BASIC_EVERY_SECONDS, if (light) Color(0xFF00897B) else Color(0xFF80CBC4))
-        RewardBar(stringResource(R.string.el_reward_next_rare), totalWorkSeconds, RewardSchedule.RARE_EVERY_SECONDS, if (light) Color(0xFF8E24AA) else Color(0xFFCE93D8))
+        // Colores del tema: se distinguen entre sí y del fondo en claro y oscuro
+        RewardBar(stringResource(R.string.el_reward_next_basic), totalWorkSeconds, RewardSchedule.BASIC_EVERY_SECONDS, MaterialTheme.colorScheme.tertiary)
+        RewardBar(stringResource(R.string.el_reward_next_rare), totalWorkSeconds, RewardSchedule.RARE_EVERY_SECONDS, MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -475,10 +480,11 @@ private fun FBlockMarker(row: Int, col: Int, cell: Dp, modifier: Modifier = Modi
     Box(modifier.size(cell), contentAlignment = Alignment.Center) {
         if (col == 3 && (row == 6 || row == 7)) {
             val color = if (row == 6) ElementCategory.LANTHANIDE.color() else ElementCategory.ACTINIDE.color()
+            // Lantánidos círculo, actínidos cuadro: no solo por color
             Box(
                 Modifier
                     .size(cell / 3)
-                    .background(color.copy(alpha = 0.6f), CircleShape)
+                    .background(color.copy(alpha = 0.6f), if (row == 6) CircleShape else RoundedCornerShape(2.dp))
             )
         }
     }
@@ -753,7 +759,7 @@ private fun MasteryProgress(element: Element, obtained: Int) {
     val level = MasteryRules.level(element, obtained)
     val next = MasteryRules.next(element, obtained)
     val thresholds = MasteryRules.thresholds(element)
-    val levelColor = level.metalColor() ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val levelColor = level.metalColor()?.readableOn(MaterialTheme.colorScheme.surface) ?: MaterialTheme.colorScheme.onSurfaceVariant
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.el_mastery_level_prefix), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -983,7 +989,9 @@ private fun RecipeRow(recipe: Fusion.Recipe, quantities: Map<Int, Int>, onFuse: 
         Text("→", Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge)
         ElementTile(recipe.result, discovered = true, size = 40.dp)
         Spacer(Modifier.weight(1f))
-        Button(onClick = onFuse) { Text(stringResource(R.string.el_fuse)) }
+        // TalkBack dice qué se fusiona, no solo "Fusionar" seis veces
+        val fuseLabel = stringResource(R.string.el_fuse_a11y, recipe.a.localizedName(), recipe.b.localizedName(), recipe.result.localizedName())
+        Button(onClick = onFuse, modifier = Modifier.semantics { contentDescription = fuseLabel }) { Text(stringResource(R.string.el_fuse)) }
     }
 }
 
@@ -997,7 +1005,8 @@ private fun FusionFlash(element: Element?, modifier: Modifier = Modifier) {
         visible = element != null,
         enter = scaleIn(initialScale = 0.4f) + fadeIn(),
         exit = scaleOut(targetScale = 1.2f) + fadeOut(),
-        modifier = modifier,
+        // TalkBack anuncia el elemento que se acaba de crear
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         val e = shown ?: return@AnimatedVisibility
         Surface(

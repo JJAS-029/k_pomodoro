@@ -205,8 +205,8 @@
     <string name="tag_cancel">Cancelar</string>
     <string name="tag_delete">Borrar etiqueta</string>
     <string name="tag_change_hint">Cuenta desde la siguiente sesión que termine. Mantén presionada una etiqueta para editarla.</string>
-    <string name="main_tap_to_edit">Toca para ajustar este plan</string>
-    <string name="main_plan_customized">Ajustado para este plan</string>
+    <string name="main_tap_to_edit">Ajustar plan</string>
+    <string name="main_plan_customized">Plan ajustado · Editar</string>
     <string name="main_edit_plan">Ajustar este plan</string>
     <string name="main_plan_editor_title">Este plan</string>
     <string name="main_plan_editor_hint">Estos cambios son solo para el próximo plan. Tu plan de siempre sigue en Configuración.</string>
@@ -349,4 +349,28 @@
         <item quantity="many">Sala %1$s · %2$d personas</item>
         <item quantity="other">Sala %1$s · %2$d personas</item>
     </plurals>
+    <string name="main_stop_confirm_title">¿Detener el plan?</string>
+    <string name="main_stop_confirm_text">La sesión en curso no contará. Lo que ya completaste queda guardado.</string>
+    <string name="main_stop_confirm_yes">Detener</string>
+    <string name="main_skip_confirm_title">¿Saltar este pomodoro?</string>
+    <string name="main_skip_confirm_text">No contará para tu tiempo de enfoque ni te dará un elemento.</string>
+    <string name="main_skip_confirm_yes">Saltar</string>
+    <string name="main_confirm_keep_going">Seguir</string>
+    <string name="bubble_dismiss">Descartar</string>
+    <string name="tag_edit_a11y">Editar etiqueta</string>
+    <string name="tag_change_a11y">Cambiar etiqueta</string>
+    <string name="tag_color_a11y">Color %1$d</string>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="a11y_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="a11y_time_left">Quedan %1$s y %2$s</string>
+    <string name="goals_section">Metas · se guardan para todos tus planes</string>
+    <string name="main_menu_glassware_desc">Recipientes y mecheros para tu laboratorio</string>
 </resources>

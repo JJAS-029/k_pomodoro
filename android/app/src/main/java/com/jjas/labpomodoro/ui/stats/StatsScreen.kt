@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -205,18 +207,19 @@ private fun RangeSelector(range: StatsRange, onChange: (StatsRange) -> Unit) {
 
 @Composable
 private fun Summary(stats: FocusStats, streak: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Tile(formatFocus(stats.workSeconds), stringResource(R.string.prog_tile_focus), Modifier.weight(1f))
-        Tile(stats.completed.toString(), stringResource(R.string.prog_tile_pomodoros), Modifier.weight(1f))
+    // Los dos mosaicos de cada fila miden lo mismo aunque una etiqueta ocupe dos líneas
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+        Tile(formatFocus(stats.workSeconds), stringResource(R.string.prog_tile_focus), Modifier.weight(1f).fillMaxHeight())
+        Tile(stats.completed.toString(), stringResource(R.string.prog_tile_pomodoros), Modifier.weight(1f).fillMaxHeight())
     }
     Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
         Tile(
             stats.completionRate?.let { stringResource(R.string.prog_percent, it) } ?: "—",
             stringResource(R.string.prog_tile_completion),
-            Modifier.weight(1f),
+            Modifier.weight(1f).fillMaxHeight(),
         )
-        Tile(pluralStringResource(R.plurals.prog_streak_days, streak, streak), stringResource(R.string.prog_tile_streak), Modifier.weight(1f))
+        Tile(pluralStringResource(R.plurals.prog_streak_days, streak, streak), stringResource(R.string.prog_tile_streak), Modifier.weight(1f).fillMaxHeight())
     }
     if (stats.activeDays > 0) {
         Spacer(Modifier.height(8.dp))
@@ -288,7 +291,7 @@ private fun Charts(stats: FocusStats) {
         labels = timeline.mapIndexed { i, b ->
             when {
                 monthly -> b.start.month.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
-                timeline.size <= 7 -> b.start.dayOfWeek.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
+                timeline.size <= 7 -> weekdayShort(b.start.dayOfWeek, locale)
                 // En 30 días, una etiqueta por semana
                 (timeline.size - 1 - i) % 7 == 0 -> b.start.dayOfMonth.toString()
                 else -> ""
@@ -300,15 +303,18 @@ private fun Charts(stats: FocusStats) {
         },
     )
 
-    Section(
-        stringResource(R.string.prog_weekdays_title),
-        stats.bestWeekday?.let { stringResource(R.string.prog_best_day, it.getDisplayName(TextStyle.FULL, locale)) },
-    )
-    BarChart(
-        values = stats.byWeekday,
-        labels = DayOfWeek.entries.map { it.getDisplayName(TextStyle.NARROW, locale).uppercase(locale) },
-        describe = { i -> value(DayOfWeek.of(i + 1).getDisplayName(TextStyle.FULL, locale), stats.byWeekday[i]) },
-    )
+    // En "7 días" sería la misma gráfica de arriba en otro orden: solo con 30 días o todo
+    if (stats.range != StatsRange.WEEK) {
+        Section(
+            stringResource(R.string.prog_weekdays_title),
+            stats.bestWeekday?.let { stringResource(R.string.prog_best_day, it.getDisplayName(TextStyle.FULL, locale)) },
+        )
+        BarChart(
+            values = stats.byWeekday,
+            labels = DayOfWeek.entries.map { weekdayShort(it, locale) },
+            describe = { i -> value(DayOfWeek.of(i + 1).getDisplayName(TextStyle.FULL, locale), stats.byWeekday[i]) },
+        )
+    }
 
     Section(
         stringResource(R.string.prog_hours_title),
@@ -603,3 +609,7 @@ private fun ChallengeKind.titleRes(): Int = when (this) {
     ChallengeKind.TAGGED -> R.plurals.challenge_tagged
     ChallengeKind.WEEKEND -> R.plurals.challenge_weekend
 }
+
+/** Día de la semana en dos letras ("Lu", "Ma", "Mi"): una sola letra repite M, M y J y confunde. */
+private fun weekdayShort(day: DayOfWeek, locale: java.util.Locale): String =
+    day.getDisplayName(TextStyle.SHORT, locale).replace(".", "").take(2).replaceFirstChar { it.titlecase(locale) }

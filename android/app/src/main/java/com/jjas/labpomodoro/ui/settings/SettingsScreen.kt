@@ -2,6 +2,10 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -648,9 +652,13 @@ internal fun StepperRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        // TalkBack lee "Disminuir Pomodoro" en vez de "menos"
+        val less = stringResource(R.string.a11y_decrease, label)
+        val more = stringResource(R.string.a11y_increase, label)
         OutlinedIconButton(
             onClick = { onValueChange((value - step).coerceIn(range)) },
             enabled = value > range.first,
+            modifier = Modifier.semantics { contentDescription = less },
         ) { Text("−") }
         Text(
             text = if (unit.isEmpty()) "$value" else "$value $unit",
@@ -661,20 +669,23 @@ internal fun StepperRow(
         OutlinedIconButton(
             onClick = { onValueChange((value + step).coerceIn(range)) },
             enabled = value < range.last,
+            modifier = Modifier.semantics { contentDescription = more },
         ) { Text("+") }
     }
 }
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    // Toda la fila es el interruptor: se toca en cualquier parte y TalkBack lo anuncia como tal
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

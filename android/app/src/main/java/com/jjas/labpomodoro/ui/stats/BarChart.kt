@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,8 @@ fun BarChart(
     var selected by remember(values) { mutableStateOf<Int?>(null) }
     val focus = selected ?: peak
     val accent = MaterialTheme.colorScheme.primary
-    val muted = accent.copy(alpha = 0.38f)
+    // Las no destacadas, más tenues pero visibles sobre el fondo (antes 0.38, poco contraste)
+    val muted = accent.copy(alpha = 0.6f)
     val grid = MaterialTheme.colorScheme.outlineVariant
     val max = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
     val noData = stringResource(R.string.prog_chart_no_data)
@@ -106,7 +108,8 @@ fun BarChart(
             // Línea base fina
             drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        // Las letras del eje ya van en la descripción de la gráfica: TalkBack no las lee sueltas
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {}) {
             labels.forEach { label ->
                 Box(Modifier.weight(1f)) {
                     Text(

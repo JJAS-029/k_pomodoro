@@ -217,7 +217,8 @@ fun ElementTile(
                 }
             },
     ) {
-        val faint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (light) 0.4f else 0.35f)
+        // Sin descubrir: más tenue que los descubiertos, pero legible (antes 0.35-0.4, poco contraste)
+        val faint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         val symbolColor = if (discovered) palette.symbol else faint
         val numberColor = if (discovered) palette.number else faint
         val shadow = if (discovered) {

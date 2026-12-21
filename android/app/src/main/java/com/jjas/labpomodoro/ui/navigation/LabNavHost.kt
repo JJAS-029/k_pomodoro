@@ -31,6 +31,7 @@ object Routes {
 /** Pestañas del Laboratorio. */
 const val LAB_TABLE = 0
 const val LAB_SYNTHESIZER = 1
+const val LAB_GLASSWARE = 2
 
 /** Pestañas de Tu progreso. */
 const val PROGRESS_STATS = 0
@@ -45,6 +46,7 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenAchievements = { navController.navigate(Routes.lab(LAB_TABLE)) },
                 onOpenSynthesizer = { navController.navigate(Routes.lab(LAB_SYNTHESIZER)) },
+                onOpenGlassware = { navController.navigate(Routes.lab(LAB_GLASSWARE)) },
                 onOpenPro = { navController.navigate(Routes.PRO) },
                 onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } },
                 onOpenStats = { navController.navigate(Routes.progress(PROGRESS_STATS)) },

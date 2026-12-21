@@ -199,4 +199,5 @@
     <string name="shop_burner_meker_desc">Rejilla ancha: muchas llamitas juntas y más calor.</string>
     <string name="shop_burner_hot_plate">Placa calefactora</string>
     <string name="shop_burner_hot_plate_desc">Sin llama: la placa se pone al rojo, del color de tu llama.</string>
+    <string name="el_fuse_a11y">Fusionar %1$s y %2$s para crear %3$s</string>
 </resources>

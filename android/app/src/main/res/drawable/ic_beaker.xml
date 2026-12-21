@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vaso de precipitados con líquido: la cristalería -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5,3H19M7,3V17A3,3 0,0 0,10 20H14A3,3 0,0 0,17 17V3" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,12H16V17A2,2 0,0 1,14 19H10A2,2 0,0 1,8 17Z" />
+</vector>

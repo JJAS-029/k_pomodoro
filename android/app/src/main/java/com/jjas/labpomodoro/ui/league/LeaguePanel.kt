@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.league
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import android.content.Context
@@ -318,7 +321,23 @@ private fun MemberRow(rank: Int, member: LeagueMember, isMe: Boolean, zone: Colo
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("$rank", style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(28.dp), color = zone ?: MaterialTheme.colorScheme.onSurface)
+        // La zona no solo por color: flecha ▲/▼ y TalkBack dice "zona de ascenso/descenso"
+        val arrow = when (zone) {
+            Promote -> "▲"
+            Demote -> "▼"
+            else -> ""
+        }
+        val spokenRank = when (zone) {
+            Promote -> stringResource(R.string.league_rank_up_a11y, rank)
+            Demote -> stringResource(R.string.league_rank_down_a11y, rank)
+            else -> stringResource(R.string.league_rank_a11y, rank)
+        }
+        Text(
+            "$rank$arrow",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.width(36.dp).semantics { contentDescription = spokenRank },
+            color = zone?.readableOn(MaterialTheme.colorScheme.surface) ?: MaterialTheme.colorScheme.onSurface,
+        )
         ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 30.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {

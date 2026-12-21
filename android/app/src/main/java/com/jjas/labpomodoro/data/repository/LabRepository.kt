@@ -55,19 +55,22 @@ class LabRepository @Inject constructor(
                 grantedRare = discoveryDao.countBySource(DiscoverySource.RARE_REWARD),
             )
             if (pending.isEmpty) return@withTransaction
+            // Muchas de golpe = ponerse al día (p. ej. un historial restaurado), no un logro de ahora:
+            // se entregan ya vistas, sin la burbuja de "¡N elementos nuevos!"
+            val catchUp = pending.basic + pending.rare > CATCH_UP_REWARDS
             val counts = currentCounts().toMutableMap()
             val basicFrom = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
             val rareFrom = discoveryDao.countBySource(DiscoverySource.RARE_REWARD)
-            repeat(pending.basic) { grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it) }
-            repeat(pending.rare) { grant(Rarity.RARE, DiscoverySource.RARE_REWARD, counts, rareFrom + it) }
+            repeat(pending.basic) { grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it, seen = catchUp) }
+            repeat(pending.rare) { grant(Rarity.RARE, DiscoverySource.RARE_REWARD, counts, rareFrom + it, seen = catchUp) }
         }
     }
 
     /** Entrega la recompensa número [index] de su rareza: la que se reservó, si la hay. */
-    private suspend fun grant(rarity: Rarity, source: DiscoverySource, counts: MutableMap<Int, Int>, index: Int) {
+    private suspend fun grant(rarity: Rarity, source: DiscoverySource, counts: MutableMap<Int, Int>, index: Int, seen: Boolean = false) {
         val key = prizeKey(rarity, index)
         val z = prizes.get(key)?.also { prizes.remove(key) } ?: picker.pick(rarity, counts).atomicNumber
-        give(z, source)
+        give(z, source, seen)
         counts[z] = (counts[z] ?: 0) + 1
     }
 
@@ -178,11 +181,14 @@ class LabRepository @Inject constructor(
         }
     }
 
-    private suspend fun give(atomicNumber: Int, source: DiscoverySource) {
+    private suspend fun give(atomicNumber: Int, source: DiscoverySource, seen: Boolean = false) {
         val now = clock.millis()
         inventoryDao.add(atomicNumber, 1, now)
-        discoveryDao.insert(DiscoveryEntity(atomicNumber = atomicNumber, source = source, obtainedAtMillis = now))
+        discoveryDao.insert(DiscoveryEntity(atomicNumber = atomicNumber, source = source, obtainedAtMillis = now, seen = seen))
     }
 
     private class NotEnoughMaterial : IllegalStateException("No alcanzan los ingredientes")
 }
+
+/** Más recompensas que esto en una sola sincronización se entregan ya vistas (ponerse al día). */
+private const val CATCH_UP_REWARDS = 12

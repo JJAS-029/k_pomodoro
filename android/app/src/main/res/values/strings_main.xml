@@ -199,8 +199,8 @@
     <string name="tag_cancel">Cancel</string>
     <string name="tag_delete">Delete tag</string>
     <string name="tag_change_hint">Counts from the next session that ends. Long-press a tag to edit it.</string>
-    <string name="main_tap_to_edit">Tap to adjust this plan</string>
-    <string name="main_plan_customized">Adjusted for this plan</string>
+    <string name="main_tap_to_edit">Adjust plan</string>
+    <string name="main_plan_customized">Plan adjusted · Edit</string>
     <string name="main_edit_plan">Adjust this plan</string>
     <string name="main_plan_editor_title">This plan</string>
     <string name="main_plan_editor_hint">These changes are only for the next plan. Your usual plan stays in Settings.</string>
@@ -335,4 +335,26 @@
         <item quantity="one">Room %1$s · %2$d person</item>
         <item quantity="other">Room %1$s · %2$d people</item>
     </plurals>
+    <string name="main_stop_confirm_title">Stop the plan?</string>
+    <string name="main_stop_confirm_text">The session in progress won\'t count. Everything you already completed stays saved.</string>
+    <string name="main_stop_confirm_yes">Stop</string>
+    <string name="main_skip_confirm_title">Skip this pomodoro?</string>
+    <string name="main_skip_confirm_text">It won\'t count toward your focus time or earn an element.</string>
+    <string name="main_skip_confirm_yes">Skip</string>
+    <string name="main_confirm_keep_going">Keep going</string>
+    <string name="bubble_dismiss">Dismiss</string>
+    <string name="tag_edit_a11y">Edit tag</string>
+    <string name="tag_change_a11y">Change tag</string>
+    <string name="tag_color_a11y">Color %1$d</string>
+    <plurals name="a11y_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="a11y_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="a11y_time_left">%1$s and %2$s left</string>
+    <string name="goals_section">Goals · kept for all your plans</string>
+    <string name="main_menu_glassware_desc">Vessels and burners for your lab</string>
 </resources>

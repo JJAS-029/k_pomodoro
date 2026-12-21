@@ -1,5 +1,12 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Row
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -130,9 +137,15 @@ fun ElementBubble(
                     }
                 },
         ) {
+            // TalkBack: además de abrirla, se puede descartar sin arrastrar
+            val dismissLabel = stringResource(R.string.bubble_dismiss)
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(bubble).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.bubble_open), onClick = onOpen),
+                modifier = Modifier
+                    .size(bubble)
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = stringResource(R.string.bubble_open), onClick = onOpen)
+                    .semantics { customActions = listOf(CustomAccessibilityAction(dismissLabel) { onDismiss(); true }) },
             ) {
                 GlassOrb(first.element.category.glass(MaterialTheme.colorScheme.isLight).orb)
                 ElementTile(first.element, discovered = true, size = 44.dp)
@@ -143,7 +156,8 @@ fun ElementBubble(
                         modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                     ) {
                         Text(
-                            "+${rewards.size - 1}",
+                            // Con muchos, el contador no debe tapar el elemento
+                            if (rewards.size > 100) "99+" else "+${rewards.size - 1}",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
@@ -151,12 +165,12 @@ fun ElementBubble(
                     }
                 }
             }
-            // El nombre aparece cuando la burbuja ya llegó
-            if (t > 0.9f) {
+            // El nombre aparece cuando la burbuja ya llegó, con un botón para cerrarla sin arrastrar
+            if (t > 0.9f) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { alpha = (t - 0.9f) * 10f }) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
-                    modifier = Modifier.padding(top = 4.dp).graphicsLayer { alpha = (t - 0.9f) * 10f },
+                    modifier = Modifier.padding(top = 4.dp),
                 ) {
                     Text(
                         if (rewards.size == 1) {
@@ -166,6 +180,14 @@ fun ElementBubble(
                         },
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+                IconButton(onClick = onDismiss, modifier = Modifier.padding(top = 4.dp)) {
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        contentDescription = dismissLabel,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

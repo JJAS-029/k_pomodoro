@@ -1,5 +1,12 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -111,9 +118,17 @@ private fun TagChip(label: String, color: Color?, selected: Boolean, onClick: ()
         shape = CircleShape,
         color = if (selected) scheme.secondaryContainer else Color.Transparent,
         modifier = Modifier
+            // Área táctil de 48 dp aunque el chip se vea más chico; TalkBack dice cuál está elegida
+            .minimumInteractiveComponentSize()
             .border(1.dp, if (selected) Color.Transparent else scheme.outline, CircleShape)
             .clip(CircleShape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.tag_edit_a11y) else null,
+                role = Role.RadioButton,
+            )
+            .semantics { this.selected = selected },
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             if (color != null) {
@@ -157,16 +172,26 @@ private fun TagDialog(
                 )
                 Spacer(Modifier.height(16.dp))
                 // Se acomodan en dos filas si el diálogo es angosto
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 4) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.spacedBy(2.dp), maxItemsInEachRow = 4) {
                     TagColors.all.forEachIndexed { index, argb ->
                         val chosen = index == color
+                        // Círculo de 32 dp dentro de un área táctil de 48 dp
+                        val colorLabel = stringResource(R.string.tag_color_a11y, index + 1)
                         Box(
-                            Modifier
-                                .size(28.dp)
-                                .background(Color(argb), CircleShape)
-                                .border(if (chosen) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                .clickable { color = index },
-                        )
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .selectable(selected = chosen, role = Role.RadioButton, onClick = { color = index })
+                                .semantics { contentDescription = colorLabel },
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(32.dp)
+                                    .background(Color(argb), CircleShape)
+                                    .border(if (chosen) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
+                            )
+                        }
                     }
                 }
                 if (onDelete != null) {
@@ -191,8 +216,9 @@ private fun TagDialog(
 fun CurrentTag(tag: TagUi?, onClick: () -> Unit) {
     Row(
         Modifier
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.tag_change_a11y), onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
