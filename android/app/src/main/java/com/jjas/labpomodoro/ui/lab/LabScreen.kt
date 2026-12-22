@@ -2,6 +2,12 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.isLargeFont
+import com.jjas.labpomodoro.ui.components.HUGE_FONT_SCALE
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import com.jjas.labpomodoro.ui.components.AdaptiveTabRow
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import android.view.accessibility.AccessibilityManager
@@ -64,11 +70,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -267,11 +271,15 @@ private fun LabContent(
                     Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.el_lab_share_progress))
                 }
             }
-            PrimaryTabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.el_lab_tab_table)) })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.el_lab_tab_synthesizer)) })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.el_lab_tab_glassware)) })
-            }
+            AdaptiveTabRow(
+                selected = tab,
+                labels = listOf(
+                    stringResource(R.string.el_lab_tab_table),
+                    stringResource(R.string.el_lab_tab_synthesizer),
+                    stringResource(R.string.el_lab_tab_glassware),
+                ),
+                onSelect = { tab = it },
+            )
             Column(
                 Modifier
                     .weight(1f)
@@ -395,18 +403,22 @@ private fun LabContent(
 
 @Composable
 private fun Stats(state: LabUi, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatCard("${state.discoveredCount}/${PeriodicTable.SIZE}", stringResource(R.string.el_stat_elements), Modifier.weight(1f))
-        StatCard(
-            pluralStringResource(R.plurals.el_stat_streak_days, state.streak.current, state.streak.current),
+    val cards: List<Pair<String, String>> = listOf(
+        "${state.discoveredCount}/${PeriodicTable.SIZE}" to stringResource(R.string.el_stat_elements),
+        pluralStringResource(R.plurals.el_stat_streak_days, state.streak.current, state.streak.current) to
             stringResource(R.string.el_stat_streak_label, state.streak.longest),
-            Modifier.weight(1f),
-        )
-        StatCard(
-            formatFocus(state.totalWorkSeconds),
-            stringResource(R.string.el_stat_focus_label),
-            Modifier.weight(1f),
-        )
+        formatFocus(state.totalWorkSeconds) to stringResource(R.string.el_stat_focus_label),
+    )
+    if (isLargeFont(HUGE_FONT_SCALE)) {
+        // Con letra muy grande tres tarjetas en fila partían las palabras ("element / os"): una debajo de otra
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            cards.forEach { (value, label) -> StatCard(value, label, Modifier.fillMaxWidth()) }
+        }
+    } else {
+        // Las tres con el alto de la más alta
+        Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            cards.forEach { (value, label) -> StatCard(value, label, Modifier.weight(1f).fillMaxHeight()) }
+        }
     }
 }
 
@@ -761,7 +773,9 @@ private fun ElementDetail(
             .padding(horizontal = 24.dp)
             .padding(bottom = 24.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Con letra grande el nombre al lado de la tarjeta se partía ("Hidrógen / o"): va debajo
+        val stacked = isLargeFont()
+        val header: @Composable () -> Unit = {
             // Tarjeta de cristal que se ladea con el teléfono; el reflejo se corre al mismo lado
             val tilt = rememberLiquidTilt(enabled = true)
             val lean = remember(tilt) { { (tilt.value / DETAIL_TILT_RANGE).coerceIn(-1f, 1f) } }
@@ -781,8 +795,8 @@ private fun ElementDetail(
                     cameraDistance = 14f * density
                 },
             )
-            Spacer(Modifier.width(16.dp))
-            Column {
+            if (stacked) Spacer(Modifier.height(12.dp)) else Spacer(Modifier.width(16.dp))
+            Column(horizontalAlignment = if (stacked) Alignment.CenterHorizontally else Alignment.Start) {
                 Text(element.localizedName(), style = MaterialTheme.typography.headlineSmall)
                 Text(
                     stringResource(R.string.el_detail_subtitle, element.atomicNumber, stringResource(element.category.labelRes())),
@@ -798,6 +812,11 @@ private fun ElementDetail(
                     )
                 }
             }
+        }
+        if (stacked) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { header() }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) { header() }
         }
         if (item.discovered) {
             Spacer(Modifier.height(16.dp))
@@ -898,7 +917,13 @@ private fun MasterySummary(state: LabUi, modifier: Modifier = Modifier) {
     val gold = counts[Mastery.GOLD] ?: 0
     // Hasta descubrir algo en bronce no hay nada que contar
     if (bronze + silver + gold == 0 && state.discoveredCount < PeriodicTable.SIZE) return
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    // FlowRow: con letra grande los contadores bajan de línea en vez de encimarse
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(stringResource(R.string.el_mastery_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         MasteryCount(BronzeColor, stringResource(Mastery.BRONZE.labelRes), bronze)
         MasteryCount(SilverColor, stringResource(Mastery.SILVER.labelRes), silver)
@@ -917,7 +942,7 @@ private fun MasteryCount(color: Color, label: String, count: Int) {
         Spacer(Modifier.width(6.dp))
         Text("$count", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.width(4.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
     }
 }
 
@@ -929,15 +954,29 @@ private fun MasteryProgress(element: Element, obtained: Int) {
     val thresholds = MasteryRules.thresholds(element)
     val levelColor = level.metalColor()?.readableOn(MaterialTheme.colorScheme.surface) ?: MaterialTheme.colorScheme.onSurfaceVariant
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.el_mastery_level_prefix), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(level.labelRes), style = MaterialTheme.typography.titleSmall, color = levelColor)
-            Spacer(Modifier.weight(1f))
+        val levelText = @Composable {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.el_mastery_level_prefix), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(level.labelRes), style = MaterialTheme.typography.titleSmall, color = levelColor)
+            }
+        }
+        val obtainedText = @Composable {
             Text(
                 pluralStringResource(R.plurals.el_mastery_obtained, obtained, obtained),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (isLargeFont()) {
+            // Con letra grande no caben en una fila: "Obtenido N veces" va debajo
+            levelText()
+            obtainedText()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                levelText()
+                Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+                obtainedText()
+            }
         }
         Spacer(Modifier.height(6.dp))
         LinearWavyProgressIndicator(
@@ -1112,8 +1151,15 @@ private fun CraftableGroup(title: String, elements: List<Element>, state: LabUi,
     // Tarjetas grandes de cristal: símbolo, nombre, cuántas hay y cuánto falta para la siguiente maestría
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 8.dp
-        val columns = if (maxWidth < 360.dp) 4 else 5
-        val cell = ((maxWidth - gap * (columns - 1)) / columns).coerceAtMost(96.dp)
+        // Con letra muy grande, 3 por fila y más grandes (los nombres no crecen con la letra);
+        // en tableta, tantas de 96 dp como quepan en vez de dejar medio ancho vacío
+        val huge = isLargeFont(HUGE_FONT_SCALE)
+        val columns = when {
+            huge -> 3
+            maxWidth < 360.dp -> 4
+            else -> ((maxWidth + gap) / (96.dp + gap)).toInt().coerceAtLeast(5)
+        }
+        val cell = ((maxWidth - gap * (columns - 1)) / columns).coerceAtMost(if (huge) 128.dp else 96.dp)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),

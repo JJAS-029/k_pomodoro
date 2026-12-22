@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import android.view.accessibility.AccessibilityManager
 import com.jjas.labpomodoro.ui.components.spokenTimeLeft
@@ -623,7 +625,8 @@ private fun MainContent(
                     modifier = Modifier
                         // La punta de la llama toca el fondo del recipiente
                         .offset(y = (-6).dp)
-                        .size(width = 120.dp, height = 60.dp),
+                        // En horizontal el recipiente es mucho más grande: el mechero crece con él
+                        .size(width = if (wide) 180.dp else 120.dp, height = if (wide) 90.dp else 60.dp),
                 )
                 // En horizontal la repisa va aquí, bajo el mechero: a la derecha no cabe a lo alto
                 if (wide && timer is TimerUi.Active) VesselShelf(timer.shelf, Modifier.fillMaxWidth())
@@ -699,6 +702,9 @@ private fun MainContent(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .fillMaxWidth(1f - WIDE_VESSEL_WEIGHT)
+                    // En tableta, "Iniciar" de 600 dp para una palabra: se centra con un ancho cómodo
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .widthIn(max = WIDE_DOCK_MAX_WIDTH)
             } else {
                 Modifier.align(Alignment.BottomCenter).widthIn(max = MAIN_MAX_WIDTH)
             }
@@ -792,7 +798,19 @@ private fun MainContent(
                 account = account,
                 actions = actions,
                 room = room,
-                modifier = bottomArea.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = if (scrolls) {
+                    // Con letra grande la pantalla se desplaza: el dock lleva fondo para que lo que
+                    // pasa por debajo (etiquetas) no se vea encimado
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                        .wrapContentWidth(Alignment.CenterHorizontally)
+                        .widthIn(max = MAIN_MAX_WIDTH)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                } else {
+                    bottomArea.padding(horizontal = 16.dp, vertical = 12.dp)
+                },
             )
         }
     }
@@ -800,6 +818,9 @@ private fun MainContent(
 
 /** Ancho mínimo para el diseño a dos columnas (si además la pantalla es más ancha que alta). */
 private val WIDE_MIN_WIDTH = 560.dp
+
+/** Ancho máximo del dock en horizontal (tableta), centrado en la columna derecha. */
+private val WIDE_DOCK_MAX_WIDTH = 480.dp
 
 /** Parte del ancho para el recipiente en el diseño a dos columnas. */
 private const val WIDE_VESSEL_WEIGHT = 0.45f
@@ -1032,6 +1053,9 @@ private fun LabMenu(timer: TimerUi?, account: MainUiState, actions: MainActions,
         MenuItem(R.drawable.ic_medal, stringResource(R.string.main_menu_medals), stringResource(R.string.main_menu_medals_desc), run(actions.onOpenMedals))
         MenuItem(R.drawable.ic_trophy, stringResource(R.string.main_menu_league), stringResource(R.string.main_menu_league_desc), run(actions.onOpenLeague))
       }
+        // Línea entre la lista que se desplaza y la fila fija: sin ella, lo que queda cortado
+        // parece pegado al título "App"
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // App: botones redondos, para que no alarguen la lista
         MenuSection(stringResource(R.string.main_menu_section_app))
         Row(
@@ -1171,11 +1195,14 @@ private fun IdlePanel(
             Text(
                 text = pluralStringResource(R.plurals.main_plan_summary, idle.pomodoros, idle.pomodoros, formatDuration(idle.workMinutes)),
                 style = MaterialTheme.typography.bodyLarge,
+                // Centrado también cuando la letra grande lo parte en dos líneas
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(R.string.main_with_breaks, formatDuration(idle.totalMinutes)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
             // Se ve como una acción (ícono + verbo), no como una nota; siempre dice qué hace al tocarlo
             val tint = if (idle.customized) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
@@ -1554,7 +1581,7 @@ private fun PlanEditorSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (idle.customized) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 TextButton(onClick = onReset) { Text(stringResource(R.string.main_plan_reset)) }
                 FilledTonalButton(onClick = onSaveDefault) { Text(stringResource(R.string.main_plan_save_default)) }
             }
@@ -1605,6 +1632,9 @@ private fun suggestedTemplates(): List<PlanTemplate> = PlanTemplate.suggested(
  * Plantillas: tocar una la usa para este plan; mantenerla presionada la borra; "+ Guardar"
  * guarda el plan como está ahora (con su etiqueta).
  */
+/** Las plantillas tienen dos líneas: con esquinas de píldora el texto rozaba la curva. */
+private val TemplateChipShape = RoundedCornerShape(16.dp)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TemplateRow(
@@ -1622,12 +1652,12 @@ private fun TemplateRow(
         templates.forEach { template ->
             val selected = template.config == current
             Surface(
-                shape = CircleShape,
+                shape = TemplateChipShape,
                 color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .border(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outline, CircleShape)
-                    .clip(CircleShape)
+                    .border(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outline, TemplateChipShape)
+                    .clip(TemplateChipShape)
                     .combinedClickable(
                         onClick = { onApply(template) },
                         onLongClick = { deleting = template.name },
@@ -1646,11 +1676,11 @@ private fun TemplateRow(
         }
         if (templates.size < PlanTemplate.MAX_TEMPLATES) {
             Surface(
-                shape = CircleShape,
+                shape = TemplateChipShape,
                 color = Color.Transparent,
                 modifier = Modifier
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                    .clip(CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, TemplateChipShape)
+                    .clip(TemplateChipShape)
                     .clickable { saving = true },
             ) {
                 Text(

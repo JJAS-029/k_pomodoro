@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -142,7 +143,7 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val working = status is BackupStatus.Working
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = viewModel::backupNow, enabled = !working) { Text(stringResource(R.string.set_backup_now)) }
                     if (info != null) {
                         TextButton(onClick = { confirmRestore = true }, enabled = !working) { Text(stringResource(R.string.set_restore)) }

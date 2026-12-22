@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.res.stringArrayResource
 import com.jjas.labpomodoro.domain.usecase.RepeatSpending
 import androidx.compose.ui.semantics.semantics
@@ -83,7 +84,8 @@ fun GlassShop(
     modifier: Modifier = Modifier,
 ) {
     var confirm by rememberSaveable { mutableStateOf<ShopItem?>(null) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // En tableta las tarjetas a todo el ancho del laboratorio quedaban casi vacías: ancho de lectura
+    Column(modifier.readableWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.shop_intro), style = MaterialTheme.typography.bodyMedium)
         Text(
             pluralStringResource(R.plurals.shop_repeats, state.repeats, state.repeats),

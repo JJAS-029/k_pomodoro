@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.medals
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import com.jjas.labpomodoro.ui.components.isLargeFont
+import com.jjas.labpomodoro.ui.components.HUGE_FONT_SCALE
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -176,7 +180,8 @@ fun MedalBadge(
             val accent = MaterialTheme.colorScheme.tertiary
             Text(
                 "${(progress.fraction * 100).roundToInt()}%",
-                fontSize = (size.value * 0.16f).coerceIn(8f, 11f).sp,
+                // En proporción a la medalla, no a la letra del sistema: con letra grande tapaba al koala
+                fontSize = with(LocalDensity.current) { (size * 0.16f).coerceIn(8.dp, 11.dp).toSp() },
                 fontWeight = FontWeight.Bold,
                 color = accent.readableOn(MaterialTheme.colorScheme.surface),
                 modifier = Modifier
@@ -373,72 +378,80 @@ fun MedalHeader(medals: List<MedalProgress>, filter: MedalFilter, onFilter: (Med
 fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, filter: MedalFilter = MedalFilter.ALL) {
     val anyShiny = medals.any { it.earned && it.medal.tier != MedalTier.BRONZE }
     CompositionLocalProvider(LocalGlassShimmer provides if (anyShiny) rememberGlassShimmer() else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            medals.chunked(COLUMNS).forEach { row ->
-                // Separación entre columnas para que los nombres largos no se junten
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { progress ->
-                        val shown = when (filter) {
-                            MedalFilter.ALL -> true
-                            MedalFilter.EARNED -> progress.earned
-                            MedalFilter.IN_PROGRESS -> !progress.earned
-                        }
-                        val alpha by animateFloatAsState(if (shown) 1f else 0.16f, label = "filtro")
-                        val medalTitle = stringResource(progress.medal.titleRes)
-                        val cellLabel = if (progress.earned) {
-                            stringResource(R.string.prog_medal_cell_earned, medalTitle, stringResource(progress.medal.tier.labelRes).lowercase(LocalConfiguration.current.locales[0]))
-                        } else {
-                            stringResource(R.string.prog_medal_cell_progress, medalTitle, (progress.fraction * 100).roundToInt())
-                        }
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .weight(1f)
-                                .graphicsLayer { this.alpha = alpha }
-                                // Las que el filtro apaga no se tocan ni las lee TalkBack
-                                .then(
-                                    if (shown) {
-                                        Modifier.clickable { onSelect(progress) }.clearAndSetSemantics {
-                                            contentDescription = cellLabel
-                                            role = Role.Button
-                                            onClick { onSelect(progress); true }
-                                        }
-                                    } else {
-                                        Modifier.clearAndSetSemantics {}
-                                    },
-                                )
-                                .padding(vertical = 4.dp),
-                        ) {
-                            // El porcentaje va bajo el nombre, sin tapar al koala
-                            MedalBadge(progress, 64.dp, showPercent = false)
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                stringResource(progress.medal.titleRes),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (progress.earned) FontWeight.SemiBold else FontWeight.Normal,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                color = if (progress.earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            // El metal también por número de puntos (bronce 1, plata 2, oro 3), no solo por color
-                            if (progress.earned) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(top = 3.dp)) {
-                                    repeat(progress.medal.tier.ordinal + 1) {
-                                        Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
-                                    }
-                                }
-                            } else if (progress.fraction > 0f) {
+        BoxWithConstraints {
+            // Menos columnas con letra grande o pantalla angosta: con 4 se cortaban casi todos los nombres
+            val columns = when {
+                isLargeFont(HUGE_FONT_SCALE) -> 2
+                maxWidth < 360.dp || isLargeFont(1.15f) -> 3
+                else -> COLUMNS
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                medals.chunked(columns).forEach { row ->
+                    // Separación entre columnas para que los nombres largos no se junten
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { progress ->
+                            val shown = when (filter) {
+                                MedalFilter.ALL -> true
+                                MedalFilter.EARNED -> progress.earned
+                                MedalFilter.IN_PROGRESS -> !progress.earned
+                            }
+                            val alpha by animateFloatAsState(if (shown) 1f else 0.16f, label = "filtro")
+                            val medalTitle = stringResource(progress.medal.titleRes)
+                            val cellLabel = if (progress.earned) {
+                                stringResource(R.string.prog_medal_cell_earned, medalTitle, stringResource(progress.medal.tier.labelRes).lowercase(LocalConfiguration.current.locales[0]))
+                            } else {
+                                stringResource(R.string.prog_medal_cell_progress, medalTitle, (progress.fraction * 100).roundToInt())
+                            }
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .graphicsLayer { this.alpha = alpha }
+                                    // Las que el filtro apaga no se tocan ni las lee TalkBack
+                                    .then(
+                                        if (shown) {
+                                            Modifier.clickable { onSelect(progress) }.clearAndSetSemantics {
+                                                contentDescription = cellLabel
+                                                role = Role.Button
+                                                onClick { onSelect(progress); true }
+                                            }
+                                        } else {
+                                            Modifier.clearAndSetSemantics {}
+                                        },
+                                    )
+                                    .padding(vertical = 4.dp),
+                            ) {
+                                // El porcentaje va bajo el nombre, sin tapar al koala
+                                MedalBadge(progress, 64.dp, showPercent = false)
+                                Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "${(progress.fraction * 100).roundToInt()} %",
+                                    stringResource(progress.medal.titleRes),
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.tertiary.readableOn(MaterialTheme.colorScheme.surface),
+                                    fontWeight = if (progress.earned) FontWeight.SemiBold else FontWeight.Normal,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = if (progress.earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                // El metal también por número de puntos (bronce 1, plata 2, oro 3), no solo por color
+                                if (progress.earned) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(top = 3.dp)) {
+                                        repeat(progress.medal.tier.ordinal + 1) {
+                                            Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
+                                        }
+                                    }
+                                } else if (progress.fraction > 0f) {
+                                    Text(
+                                        "${(progress.fraction * 100).roundToInt()} %",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.tertiary.readableOn(MaterialTheme.colorScheme.surface),
+                                    )
+                                }
                             }
                         }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

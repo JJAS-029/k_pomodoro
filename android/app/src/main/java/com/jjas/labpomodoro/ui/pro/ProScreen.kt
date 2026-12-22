@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.pro
 
+import com.jjas.labpomodoro.ui.components.isLargeFont
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.shape.CircleShape
@@ -199,8 +200,10 @@ fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
                                 modifier = Modifier.semantics { heading() },
                             )
                             items.forEach { (icon, text) ->
-                                Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                // Ícono a la altura de la primera línea: con letra grande cada beneficio
+                                // ocupa varias y centrado quedaba flotando a media frase
+                                Row(Modifier.padding(vertical = if (isLargeFont()) 10.dp else 6.dp)) {
+                                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp).size(24.dp))
                                     Spacer(Modifier.width(14.dp))
                                     Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
                                 }

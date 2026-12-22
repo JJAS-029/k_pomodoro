@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.PathEffect
@@ -151,19 +154,31 @@ fun BarChart(
             }
         }
         // Las letras del eje ya van en la descripción de la gráfica: TalkBack no las lee sueltas
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {}) {
-            labels.forEachIndexed { i, label ->
-                val today = i == todayIndex
-                Box(Modifier.weight(1f)) {
+        // Cada etiqueta mide lo que necesita y se centra bajo su barra (sin salirse por los lados):
+        // con 24 barras, limitarlas al ancho de una cortaba "12 h" en "1"
+        Layout(
+            content = {
+                labels.forEachIndexed { i, label ->
+                    val today = i == todayIndex
                     Text(
                         label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (today) FontWeight.Bold else null,
                         color = if (today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
                         maxLines = 1,
-                        modifier = Modifier.fillMaxWidth(),
+                        softWrap = false,
                     )
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {},
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val slot = width.toFloat() / labels.size.coerceAtLeast(1)
+            val placeables = measurables.map { it.measure(Constraints(maxWidth = width)) }
+            layout(width, placeables.maxOfOrNull { it.height } ?: 0) {
+                placeables.forEachIndexed { i, p ->
+                    val x = (slot * (i + 0.5f) - p.width / 2f).roundToInt()
+                    p.place(x.coerceIn(0, (width - p.width).coerceAtLeast(0)), 0)
                 }
             }
         }

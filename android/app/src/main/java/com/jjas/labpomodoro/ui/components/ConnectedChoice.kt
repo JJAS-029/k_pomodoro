@@ -1,5 +1,14 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,28 +38,59 @@ fun <T> ConnectedChoice(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        // TalkBack anuncia "1 de 3" y que es un grupo de opciones
-        modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        options.forEachIndexed { index, (value, label) ->
-            ToggleButton(
-                checked = value == selected,
-                onCheckedChange = { onSelect(value) },
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { role = Role.RadioButton },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                // Caben cinco opciones cortas (las horas del recordatorio) en un teléfono
-                contentPadding = PaddingValues(horizontal = 8.dp),
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Si alguna etiqueta no cabe en su parte sin partir una palabra (letra grande, pantalla
+        // chica), las opciones van una debajo de otra
+        val measurer = rememberTextMeasurer()
+        val style = LocalTextStyle.current.merge(MaterialTheme.typography.labelLarge)
+        val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (options.size - 1)
+        val slot = with(LocalDensity.current) { ((maxWidth - gaps) / options.size - CHOICE_PADDING * 2).toPx() }
+        val fits = options.all { (_, label) -> measurer.measure(label, style, maxLines = 1, softWrap = false).size.width <= slot }
+        if (fits) {
+            Row(
+                // TalkBack anuncia "1 de 3" y que es un grupo de opciones; todas del mismo alto
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
-                Text(label, textAlign = TextAlign.Center)
+                options.forEachIndexed { index, (value, label) ->
+                    ToggleButton(
+                        checked = value == selected,
+                        onCheckedChange = { onSelect(value) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .semantics { role = Role.RadioButton },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        // Caben cinco opciones cortas (las horas del recordatorio) en un teléfono
+                        contentPadding = PaddingValues(horizontal = CHOICE_PADDING),
+                    ) {
+                        Text(label, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth().selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                options.forEach { (value, label) ->
+                    ToggleButton(
+                        checked = value == selected,
+                        onCheckedChange = { onSelect(value) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { role = Role.RadioButton },
+                    ) {
+                        Text(label, textAlign = TextAlign.Center)
+                    }
+                }
             }
         }
     }
 }
+
+private val CHOICE_PADDING = 8.dp

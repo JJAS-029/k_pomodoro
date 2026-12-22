@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import com.jjas.labpomodoro.ui.components.isLargeFont
+import com.jjas.labpomodoro.ui.components.AdaptiveTabRow
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -95,8 +97,6 @@ import androidx.compose.foundation.Canvas
 import com.jjas.labpomodoro.domain.usecase.HeatDay
 import com.jjas.labpomodoro.ui.league.LeaguePanel
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
@@ -155,11 +155,15 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp, vertical = 8.dp),
                 ) {
-                    PrimaryTabRow(selectedTabIndex = tab) {
-                        Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.prog_tab_stats)) })
-                        Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.prog_tab_medals)) })
-                        Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.el_lab_tab_league)) })
-                    }
+                    AdaptiveTabRow(
+                        selected = tab,
+                        labels = listOf(
+                            stringResource(R.string.prog_tab_stats),
+                            stringResource(R.string.prog_tab_medals),
+                            stringResource(R.string.el_lab_tab_league),
+                        ),
+                        onSelect = { tab = it },
+                    )
                     Spacer(Modifier.height(16.dp))
 
                     val current = state
@@ -233,19 +237,25 @@ private fun RangeSelector(range: StatsRange, onChange: (StatsRange) -> Unit) {
 
 @Composable
 private fun Summary(stats: FocusStats, streak: Int) {
-    // Los dos mosaicos de cada fila miden lo mismo aunque una etiqueta ocupe dos líneas
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-        Tile(formatFocus(stats.workSeconds), stringResource(R.string.prog_tile_focus), Modifier.weight(1f).fillMaxHeight())
-        Tile(stats.completed.toString(), stringResource(R.string.prog_tile_pomodoros), Modifier.weight(1f).fillMaxHeight())
-    }
-    Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-        Tile(
-            stats.completionRate?.let { stringResource(R.string.prog_percent, it) } ?: "—",
-            stringResource(R.string.prog_tile_completion),
-            Modifier.weight(1f).fillMaxHeight(),
-        )
-        Tile(pluralStringResource(R.plurals.prog_streak_days, streak, streak), stringResource(R.string.prog_tile_streak), Modifier.weight(1f).fillMaxHeight())
+    val tiles = listOf(
+        formatFocus(stats.workSeconds) to stringResource(R.string.prog_tile_focus),
+        stats.completed.toString() to stringResource(R.string.prog_tile_pomodoros),
+        (stats.completionRate?.let { stringResource(R.string.prog_percent, it) } ?: "—") to stringResource(R.string.prog_tile_completion),
+        pluralStringResource(R.plurals.prog_streak_days, streak, streak) to stringResource(R.string.prog_tile_streak),
+    )
+    if (isLargeFont(SUMMARY_ONE_COLUMN_FONT_SCALE)) {
+        // Con letra muy grande, dos por fila partían las etiquetas ("completado / s"): una por fila
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            tiles.forEach { (value, label) -> Tile(value, label, Modifier.fillMaxWidth()) }
+        }
+    } else {
+        // Los dos mosaicos de cada fila miden lo mismo aunque una etiqueta ocupe dos líneas
+        tiles.chunked(2).forEachIndexed { row, pair ->
+            if (row > 0) Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+                pair.forEach { (value, label) -> Tile(value, label, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
     }
     if (stats.activeDays > 0) {
         Spacer(Modifier.height(8.dp))
@@ -768,3 +778,6 @@ private fun ChallengeKind.titleRes(): Int = when (this) {
 /** Día de la semana en dos letras ("Lu", "Ma", "Mi"): una sola letra repite M, M y J y confunde. */
 private fun weekdayShort(day: DayOfWeek, locale: java.util.Locale): String =
     day.getDisplayName(TextStyle.SHORT, locale).replace(".", "").take(2).replaceFirstChar { it.titlecase(locale) }
+
+/** Desde esta letra del sistema el resumen va en una columna. */
+private const val SUMMARY_ONE_COLUMN_FONT_SCALE = 1.7f

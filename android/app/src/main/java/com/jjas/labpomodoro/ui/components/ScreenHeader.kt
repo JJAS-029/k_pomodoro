@@ -49,7 +49,8 @@ fun ScreenHeader(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            // Con letra grande, dos líneas: en una se cortaba ("Estudiar con amig…")
+            maxLines = if (isLargeFont()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
         )

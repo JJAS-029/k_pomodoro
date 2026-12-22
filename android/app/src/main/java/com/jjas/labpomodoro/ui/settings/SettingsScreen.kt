@@ -2,12 +2,15 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.foundation.layout.RowScope
+import com.jjas.labpomodoro.ui.components.isLargeFont
 import androidx.compose.runtime.key
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import com.jjas.labpomodoro.domain.usecase.DailyGoal
 import com.jjas.labpomodoro.ui.main.GoalViewModel
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import com.jjas.labpomodoro.ui.components.edgeToEdgeScroll
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -244,7 +247,8 @@ private fun DataSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // FlowRow: con letra grande el segundo botón baja de línea en vez de aplastarse
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = onSaveBackup) { Text(stringResource(R.string.file_backup_save)) }
         OutlinedButton(onClick = onOpenBackup) { Text(stringResource(R.string.file_backup_open)) }
     }
@@ -562,14 +566,17 @@ private fun SettingsContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = { context.requestPinTimerWidget() }) { Text(stringResource(R.string.set_add_home_screen)) }
-            // Widget claro: Pro (sin Pro, el widget invita a conocerlo)
-            OutlinedButton(onClick = { context.requestPinTimerWidget(light = true) }) {
-                Text(proTitle(R.string.set_add_home_screen_light, settings.isPro))
-            }
-            // Android 13+ permite agregar el botón de los ajustes rápidos desde la app
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                OutlinedButton(onClick = { context.requestAddTimerTile() }) { Text(stringResource(R.string.set_add_quick_settings)) }
+            // Con separación propia: con letra grande los botones crecen y sus bordes se tocaban
+            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { context.requestPinTimerWidget() }) { Text(stringResource(R.string.set_add_home_screen)) }
+                // Widget claro: Pro (sin Pro, el widget invita a conocerlo)
+                OutlinedButton(onClick = { context.requestPinTimerWidget(light = true) }) {
+                    Text(proTitle(R.string.set_add_home_screen_light, settings.isPro))
+                }
+                // Android 13+ permite agregar el botón de los ajustes rápidos desde la app
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    OutlinedButton(onClick = { context.requestAddTimerTile() }) { Text(stringResource(R.string.set_add_quick_settings)) }
+                }
             }
             }
             if (group == SettingsGroup.TIMER) {
@@ -692,17 +699,10 @@ internal fun StepperRow(
     step: Int = 1,
     onValueChange: (Int) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        // TalkBack lee "Disminuir Pomodoro" en vez de "menos"
-        val less = stringResource(R.string.a11y_decrease, label)
-        val more = stringResource(R.string.a11y_increase, label)
+    // TalkBack lee "Disminuir Pomodoro" en vez de "menos"
+    val less = stringResource(R.string.a11y_decrease, label)
+    val more = stringResource(R.string.a11y_increase, label)
+    val controls: @Composable RowScope.() -> Unit = {
         OutlinedIconButton(
             onClick = { onValueChange((value - step).coerceIn(range)) },
             enabled = value > range.first,
@@ -720,6 +720,25 @@ internal fun StepperRow(
             enabled = value < range.last,
             modifier = Modifier.semantics { contentDescription = more },
         ) { Text("+", Modifier.clearAndSetSemantics {}) }
+    }
+    if (isLargeFont()) {
+        // Con letra grande, "− 25 min +" ocupa media fila y partía la etiqueta a media palabra:
+        // la etiqueta va arriba a todo lo ancho y los controles debajo
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = controls)
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            controls()
+        }
     }
 }
 
@@ -749,6 +768,7 @@ private fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
@@ -792,11 +812,19 @@ private fun AboutSection(onRedeemReviewCode: (String) -> Boolean) {
                     .clip(RoundedCornerShape(10.dp)),
             )
             Spacer(Modifier.width(12.dp))
+            // Con letra grande "Escuchar" va debajo: a la derecha partía el nombre del podcast
+            val listenBelow = isLargeFont()
             Column(Modifier.weight(1f)) {
                 Text(podcast.title, style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(podcast.taglineRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (listenBelow) {
+                    Text(stringResource(R.string.set_listen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
             }
-            Text(stringResource(R.string.set_listen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            if (!listenBelow) {
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.set_listen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -805,8 +833,14 @@ private fun AboutSection(onRedeemReviewCode: (String) -> Boolean) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = { context.sendSuggestion(BuildConfig.VERSION_NAME) }) { Text(stringResource(R.string.set_send_suggestions)) }
-    Text(SUGGESTIONS_EMAIL, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        SUGGESTIONS_EMAIL,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp),
+    )
     FilledTonalButton(onClick = { context.shareText(ShareText.invite(context)) }) { Text(stringResource(R.string.set_recommend)) }
     TextButton(onClick = { context.openUrl(GITHUB_URL) }) { Text(stringResource(R.string.set_github)) }
     TextButton(onClick = { context.openUrl(PRIVACY_URL) }) { Text(stringResource(R.string.set_privacy_policy)) }

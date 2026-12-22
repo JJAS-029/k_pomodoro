@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.guide
 
+import com.jjas.labpomodoro.ui.components.isLargeFont
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.HorizontalDivider
@@ -152,15 +155,10 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
             // Anterior · indicador de página · Siguiente
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (pager.currentPage > 0) {
-                    TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                        Text(stringResource(R.string.prog_guide_back))
-                    }
-                }
-                val step = stringResource(R.string.prog_guide_step_a11y, pager.currentPage + 1, pages.size)
+            val step = stringResource(R.string.prog_guide_step_a11y, pager.currentPage + 1, pages.size)
+            val dots: @Composable (Modifier) -> Unit = { dotsModifier ->
                 Row(
-                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = step },
+                    dotsModifier.clearAndSetSemantics { contentDescription = step },
                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -175,6 +173,17 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
                         )
                     }
                 }
+            }
+            // Con letra grande los botones ocupan casi todo el ancho y los puntos no cabían en medio
+            val dotsAbove = isLargeFont()
+            if (dotsAbove) dots(Modifier.fillMaxWidth().padding(bottom = 8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (pager.currentPage > 0) {
+                    TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
+                        Text(stringResource(R.string.prog_guide_back))
+                    }
+                }
+                if (dotsAbove) Spacer(Modifier.weight(1f)) else dots(Modifier.weight(1f))
                 val last = pager.currentPage == pages.lastIndex
                 Button(onClick = { if (last) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
                     // La primera vez se "empieza"; abierta desde el menú, solo se termina de leer
@@ -227,16 +236,19 @@ private fun LabPage() {
     PageTitle(stringResource(R.string.prog_guide_lab_title))
     // Alto fijo en el dibujo (no weight: dentro del desplazamiento no hay alto que repartir) y el
     // nombre debajo, así con letra grande no se encima
+    // En pantallas bajas, más chicos para que el texto quepa sin desplazarse
+    val screenHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val vesselHeight = if (screenHeight < 700.dp) 150.dp else 190.dp
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            VesselView(VesselShape.ERLENMEYER, 0.6f, WorkColor, Color.Transparent, LiquidEffect.VAPOR, animate = true, modifier = Modifier.size(130.dp, 190.dp))
+            VesselView(VesselShape.ERLENMEYER, 0.6f, WorkColor, Color.Transparent, LiquidEffect.VAPOR, animate = true, modifier = Modifier.size(130.dp, vesselHeight))
             Text(stringResource(R.string.prog_guide_work), color = WorkColor, style = MaterialTheme.typography.titleMedium)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             VesselView(
                 VesselShape.ROUND_FLASK, 0.4f, ShortColor,
                 LiquidPalette.bubble(SessionType.SHORT_BREAK, SEED, 1), LiquidEffect.BUBBLES, animate = true,
-                modifier = Modifier.size(130.dp, 190.dp),
+                modifier = Modifier.size(130.dp, vesselHeight),
             )
             Text(stringResource(R.string.prog_guide_break), color = ShortColor, style = MaterialTheme.typography.titleMedium)
         }
