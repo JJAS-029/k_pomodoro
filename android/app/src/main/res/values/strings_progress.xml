@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Tiempo de enfoque -->
-    <string name="prog_focus_minutes">%1$d min</string>
-    <string name="prog_focus_hours">%1$d h</string>
-    <string name="prog_focus_hours_minutes">%1$d h %2$d min</string>
+    <string name="prog_focus_minutes">%1$d min</string>
+    <string name="prog_focus_hours">%1$d h</string>
+    <string name="prog_focus_hours_minutes">%1$d h %2$d min</string>
 
     <!-- Pantalla de progreso -->
     <string name="prog_title">Your progress</string>
@@ -32,15 +32,15 @@
     <string name="prog_weekdays_title">Which days you focus most</string>
     <string name="prog_best_day">Your best day: %1$s</string>
     <string name="prog_hours_title">When you\'re most productive</string>
-    <string name="prog_best_hour">Your best hour: %1$d:00 to %2$d:00</string>
-    <string name="prog_hour_axis">%1$d h</string>
-    <string name="prog_hour_range">%1$d:00 to %2$d:00</string>
+    <string name="prog_best_hour">Your best hour: %1$s–%2$s</string>
+    <string name="prog_hour_axis">%1$d:00</string>
+    <string name="prog_hour_range">%1$s–%2$s</string>
     <string name="prog_chart_no_data">No data</string>
     <string name="prog_chart_no_data_period">No data in this period</string>
 
     <!-- Lugares -->
     <string name="prog_places_section">Where you focus</string>
-    <string name="prog_places_explain">When you start a plan, your approximate location is saved, only on your phone, so you can see where you focus best. It\'s never uploaded to the internet.</string>
+    <string name="prog_places_explain">When you start a plan, your approximate location is saved, only on your phone, so you can see where you focus best. It never leaves your phone.</string>
     <string name="prog_places_pro">Available in Pro</string>
     <string name="prog_places_enable">Turn on places</string>
     <string name="prog_places_empty">Start a plan and your first place will show up here.</string>
@@ -148,13 +148,13 @@
     <string name="prog_guide_welcome_body3">Here\'s how it works in a few steps. If you already know, tap Skip.</string>
 
     <string name="prog_guide_lab_title">Your focus lab</string>
-    <string name="prog_guide_work">Work</string>
+    <string name="prog_guide_work">Focus</string>
     <string name="prog_guide_break">Break</string>
     <string name="prog_guide_lab_body">As you work, the liquid slowly evaporates. During breaks, the vessel fills back up.\n\nEach session in your plan gets its own vessel and color.</string>
 
     <string name="prog_guide_symbols_title">What you\'re doing and what\'s next</string>
     <string name="prog_guide_indicator_desc">Example of the session indicator</string>
-    <string name="prog_guide_legend_work">Work (pomodoro)</string>
+    <string name="prog_guide_legend_work">Focus (pomodoro)</string>
     <string name="prog_guide_legend_short_break">Short break</string>
     <string name="prog_guide_legend_long_break">Long break</string>
     <string name="prog_guide_legend_plan_end">End of the plan</string>
@@ -183,12 +183,12 @@
     <string name="prog_guide_elements_title">Collect the periodic table</string>
     <string name="prog_guide_elements_body1">Your focus time turns into elements: every 25 min completed earns you a basic one, and every 60 min a rare one. Skipped sessions don\'t count.</string>
     <string name="prog_guide_elements_body2">In Lab › Synthesizer, fuse two elements: their atomic numbers add up (H 1 + U 92 → Np 93). It\'s the only way to get the synthetic ones.</string>
-    <string name="prog_guide_elements_body3">Your elements fill the work vessels and behave like the real thing: sodium fizzes, neon glows, mercury shines like metal. Tap one in the table to learn what it is and what it\'s used for.</string>
+    <string name="prog_guide_elements_body3">Your elements fill the focus vessels and behave like the real thing: sodium fizzes, neon glows, mercury shines like metal. Tap one in the table to learn what it is and what it\'s used for.</string>
     <string name="prog_guide_sound">Sound (Pro): white, pink or brown noise, rain or waves while you work.</string>
 
     <string name="prog_guide_progress_title">Mastery, medals and leagues</string>
     <string name="prog_guide_mastery_body">Duplicates aren\'t wasted: every time you get an element, its mastery goes up, from bronze to silver to gold (5, 10 and 15 times; 2, 4 and 6 for synthetic ones). If the whole table reaches a level, we celebrate.</string>
-    <string name="prog_guide_medals_body">Your medals live in Progress: streaks, focus hours, early mornings, fusions and more. The ones you\'re missing look faded, with a ring that shows how far along you are.</string>
+    <string name="prog_guide_medals_body">Your medals live in Your progress › Medals: streaks, focus hours, early mornings, fusions and more. The ones you\'re missing look faded, with a ring that shows how far along you are.</string>
     <string name="prog_guide_league_body">In Your progress › League you compete each week with up to 30 people: your points are your focus minutes. The top ones move up a league and the bottom ones move down, from Hydrogen to Platinum. You need to sign in to your account.</string>
     <string name="prog_medal_filter_all">All (%1$d)</string>
     <string name="prog_medal_filter_earned">Earned (%1$d)</string>
@@ -244,7 +244,10 @@
     </plurals>
     <string name="heat_less">Less</string>
     <string name="heat_more">More</string>
-    <string name="heat_month_a11y">%1$s: %2$s on %3$d days</string>
+    <plurals name="heat_month_a11y">
+        <item quantity="one">%1$s: %2$s on %3$d day</item>
+        <item quantity="other">%1$s: %2$s on %3$d days</item>
+    </plurals>
     <string name="heat_none_a11y">No focus recorded in the last 12 months.</string>
     <string name="chart_prev_bar">Previous bar</string>
     <string name="chart_next_bar">Next bar</string>

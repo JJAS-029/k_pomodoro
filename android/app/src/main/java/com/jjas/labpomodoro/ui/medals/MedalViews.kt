@@ -442,7 +442,7 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                                     }
                                 } else if (progress.fraction > 0f) {
                                     Text(
-                                        "${(progress.fraction * 100).roundToInt()} %",
+                                        stringResource(R.string.prog_percent, (progress.fraction * 100).roundToInt()),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.tertiary.readableOn(MaterialTheme.colorScheme.surface),

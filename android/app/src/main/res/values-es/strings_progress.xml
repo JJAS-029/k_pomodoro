@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tiempo de enfoque -->
-    <string name="prog_focus_minutes">%1$d min</string>
-    <string name="prog_focus_hours">%1$d h</string>
-    <string name="prog_focus_hours_minutes">%1$d h %2$d min</string>
+    <string name="prog_focus_minutes">%1$d min</string>
+    <string name="prog_focus_hours">%1$d h</string>
+    <string name="prog_focus_hours_minutes">%1$d h %2$d min</string>
 
     <!-- Pantalla de progreso -->
     <string name="prog_title">Tu progreso</string>
@@ -33,9 +33,9 @@
     <string name="prog_weekdays_title">Qué días te concentras más</string>
     <string name="prog_best_day">Tu mejor día: %1$s</string>
     <string name="prog_hours_title">A qué hora rindes más</string>
-    <string name="prog_best_hour">Tu mejor hora: de %1$d:00 a %2$d:00</string>
+    <string name="prog_best_hour">Tu mejor hora: de %1$s a %2$s</string>
     <string name="prog_hour_axis">%1$d h</string>
-    <string name="prog_hour_range">De %1$d:00 a %2$d:00</string>
+    <string name="prog_hour_range">De %1$s a %2$s</string>
     <string name="prog_chart_no_data">Sin datos</string>
     <string name="prog_chart_no_data_period">Sin datos en este periodo</string>
 
@@ -155,13 +155,13 @@
     <string name="prog_guide_welcome_body3">Te explico cómo funciona en unos pasos. Si ya lo conoces, toca Saltar.</string>
 
     <string name="prog_guide_lab_title">Tu laboratorio de enfoque</string>
-    <string name="prog_guide_work">Trabajo</string>
+    <string name="prog_guide_work">Enfoque</string>
     <string name="prog_guide_break">Descanso</string>
     <string name="prog_guide_lab_body">Mientras trabajas, el líquido se evapora poco a poco. En el descanso, el recipiente se vuelve a llenar.\n\nCada sesión del plan usa un recipiente y un color distintos.</string>
 
     <string name="prog_guide_symbols_title">Qué estás haciendo y qué sigue</string>
     <string name="prog_guide_indicator_desc">Ejemplo del indicador de sesión</string>
-    <string name="prog_guide_legend_work">Trabajo (pomodoro)</string>
+    <string name="prog_guide_legend_work">Enfoque (pomodoro)</string>
     <string name="prog_guide_legend_short_break">Descanso corto</string>
     <string name="prog_guide_legend_long_break">Descanso largo</string>
     <string name="prog_guide_legend_plan_end">Fin del plan</string>
@@ -185,13 +185,13 @@
     <string name="prog_guide_shelf_title">Repisa, modo ambiente y ventana flotante</string>
     <string name="prog_guide_shelf_body">La repisa guarda la cristalería de todo tu plan: cada recipiente se llena al completar su sesión. Los punteados son sesiones saltadas.</string>
     <string name="prog_guide_ambient">Modo ambiente (Pro): si no tocas la pantalla (o con 🌙 en el menú), quedan solo el recipiente, el tiempo y lo que sigue, atenuados. Tócala para volver.</string>
-    <string name="prog_guide_floating">Si sales de la app, el timer sigue en una ventana flotante y en la notificación.</string>
+    <string name="prog_guide_floating">Si sales de la app, el temporizador sigue en una ventana flotante y en la notificación.</string>
 
     <string name="prog_guide_elements_title">Colecciona la tabla periódica</string>
     <string name="prog_guide_elements_body1">Tu tiempo de enfoque se convierte en elementos: cada 25 min completados ganas uno básico y cada 60 min uno raro. Saltar una sesión no cuenta.</string>
     <string name="prog_guide_elements_body2">En Laboratorio › Sintetizador fusiona dos elementos: sus números atómicos se suman (H 1 + U 92 → Np 93). Es la única forma de conseguir los sintéticos.</string>
-    <string name="prog_guide_elements_body3">Tus elementos llenan los recipientes de trabajo y se comportan como en la realidad: el sodio burbujea, el neón brilla, el mercurio refleja como metal. Toca uno en la tabla para saber qué es y para qué sirve.</string>
-    <string name="prog_guide_sound">Sonido (Pro): ruido blanco, rosa o café, lluvia u olas mientras trabajas.</string>
+    <string name="prog_guide_elements_body3">Tus elementos llenan los recipientes de enfoque y se comportan como en la realidad: el sodio burbujea, el neón brilla, el mercurio refleja como metal. Toca uno en la tabla para saber qué es y para qué sirve.</string>
+    <string name="prog_guide_sound">Sonido (Pro): ruido blanco, rosa o marrón, lluvia u olas mientras te concentras.</string>
 
     <string name="prog_guide_progress_title">Maestría, medallas y ligas</string>
     <string name="prog_guide_mastery_body">Los repetidos no se desperdician: cada vez que obtienes un elemento sube su maestría, de bronce a plata y a oro (5, 10 y 15 veces; los sintéticos, 2, 4 y 6). Si toda la tabla llega a un nivel, lo celebramos.</string>
@@ -204,9 +204,9 @@
     <string name="tag_stats_subtitle">En qué trabajaste</string>
     <string name="tag_stats_empty">Elige una etiqueta antes de iniciar un plan ("¿En qué vas a trabajar?") para ver aquí tu enfoque por tema.</string>
     <plurals name="tag_stats_row">
-        <item quantity="one">%1$d pomodoro · %2$d%% de tu enfoque</item>
-        <item quantity="many">%1$d pomodoros · %2$d%% de tu enfoque</item>
-        <item quantity="other">%1$d pomodoros · %2$d%% de tu enfoque</item>
+        <item quantity="one">%1$d pomodoro · %2$d %% de tu enfoque</item>
+        <item quantity="many">%1$d pomodoros · %2$d %% de tu enfoque</item>
+        <item quantity="other">%1$d pomodoros · %2$d %% de tu enfoque</item>
     </plurals>
     <string name="prog_tab_stats">Estadísticas</string>
     <string name="prog_tab_medals">Medallas</string>
@@ -229,9 +229,9 @@
         <item quantity="other">Quedan %1$d días</item>
     </plurals>
     <plurals name="challenge_early">
-        <item quantity="one">%1$d pomodoro antes de las 9</item>
-        <item quantity="many">%1$d pomodoros antes de las 9</item>
-        <item quantity="other">%1$d pomodoros antes de las 9</item>
+        <item quantity="one">%1$d pomodoro antes de las 9 a. m.</item>
+        <item quantity="many">%1$d pomodoros antes de las 9 a. m.</item>
+        <item quantity="other">%1$d pomodoros antes de las 9 a. m.</item>
     </plurals>
     <plurals name="challenge_days">
         <item quantity="one">Enfoque en %1$d día distinto</item>
@@ -260,7 +260,11 @@
     </plurals>
     <string name="heat_less">Menos</string>
     <string name="heat_more">Más</string>
-    <string name="heat_month_a11y">%1$s: %2$s en %3$d días</string>
+    <plurals name="heat_month_a11y">
+        <item quantity="one">%1$s: %2$s en %3$d día</item>
+        <item quantity="many">%1$s: %2$s en %3$d días</item>
+        <item quantity="other">%1$s: %2$s en %3$d días</item>
+    </plurals>
     <string name="heat_none_a11y">Sin enfoque registrado en los últimos 12 meses.</string>
     <string name="chart_prev_bar">Barra anterior</string>
     <string name="chart_next_bar">Barra siguiente</string>

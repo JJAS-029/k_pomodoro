@@ -10,7 +10,7 @@
     <string name="set_language">Language</string>
 
     <string name="set_section_plan">Session plan</string>
-    <string name="set_total_hours">Total work hours</string>
+    <string name="set_total_hours">Total focus hours</string>
     <string name="set_pomodoro">Pomodoro</string>
     <string name="set_short_break">Short break</string>
     <string name="set_long_break">Long break</string>
@@ -39,7 +39,7 @@
     <string name="set_add_quick_settings">Add to Quick Settings</string>
 
     <string name="set_section_vessels">Vessels</string>
-    <string name="set_vessels_varied">Mixed: each work session uses a different element from your collection.</string>
+    <string name="set_vessels_varied">Mixed: each focus session uses a different element from your collection.</string>
     <string name="set_vessels_fixed">Fixed: every vessel uses %1$s.</string>
     <string name="set_vessels_reset">Back to mixed</string>
     <string name="set_vessels_hint">To pick one, open it in Lab › Periodic table and tap \"Use in all my vessels\".</string>
@@ -55,7 +55,7 @@
     <string name="set_section_about">About</string>
 
     <!-- Tus datos -->
-    <string name="set_export_desc">Download all your sessions (date, type, minutes and whether it was completed) to view them in a spreadsheet.</string>
+    <string name="set_export_desc">Download all your sessions (date, type, minutes and whether each was completed) to view them in a spreadsheet.</string>
     <string name="set_export_csv">Export history (CSV)</string>
     <string name="set_export_pro">Export history · Pro</string>
     <string name="set_export_file_name">lab-pomodoro-history.csv</string>
@@ -199,14 +199,14 @@
         <item quantity="one">The last player moves down to %2$s.</item>
         <item quantity="other">The bottom %1$d move down to %2$s.</item>
     </plurals>
-    <string name="set_league_leave">Leave the leagues</string>
+    <string name="set_league_leave">Leave leagues</string>
     <string name="set_league_me">%1$s (you)</string>
     <string name="set_league_bot">lab bot</string>
     <string name="set_league_bot_name">Assistant %1$s</string>
     <string name="set_league_promoted_title">You moved up to the %1$s League!</string>
     <string name="set_league_promoted_text">You finished #%1$d of %2$d. Your consistency is taking you far.</string>
     <string name="set_league_demoted_title">You moved down to the %1$s League</string>
-    <string name="set_league_demoted_text">You finished #%1$d of %2$d. Everyone has a slow week; this one\'s yours.</string>
+    <string name="set_league_demoted_text">You finished #%1$d of %2$d. Everyone has a slow week. Next week is yours.</string>
     <string name="set_league_stayed_title">You\'re still in the %1$s League</string>
     <string name="set_league_stayed_text">You finished #%1$d of %2$d. A little more and you\'ll move up.</string>
     <string name="set_league_lets_go">Let\'s go!</string>
@@ -233,7 +233,7 @@
     <string name="set_palette_pastel">Pastel</string>
     <string name="set_pure_black">Pure black</string>
     <string name="set_pure_black_desc">In dark mode, the background, cards, menus and dialogs turn deep black. Saves battery on AMOLED screens.</string>
-    <string name="set_league_join_denied">The leagues aren\'t available right now. Try again later.</string>
+    <string name="set_league_join_denied">Leagues aren\'t available right now. Try again later.</string>
     <string name="set_group_timer">Timer</string>
     <string name="set_group_timer_desc">Usual plan, alerts, ambient mode and focus sound</string>
     <string name="set_group_look">Appearance</string>
@@ -253,11 +253,11 @@
     <string name="set_flame_orange">Orange (sodium)</string>
     <string name="set_flame_red">Red (strontium)</string>
     <string name="set_focus_dnd">Do not disturb while working</string>
-    <string name="set_focus_dnd_desc">While you work only priority calls and alerts come through; on breaks everything is back. If you already had Do not disturb on, it\'s left alone. The first time, Android asks you to grant access.</string>
+    <string name="set_focus_dnd_desc">During focus sessions only priority calls and alerts come through; on breaks everything is back. If you already had Do Not Disturb on, it\'s left alone. The first time, Android asks you to grant access.</string>
     <string name="set_notes">Ask what you got done</string>
     <string name="set_notes_desc">After each pomodoro you can write one line; see them in Your progress › Journal and in the CSV.</string>
     <string name="countdown_section">Countdown</string>
-    <string name="countdown_desc">An exam, a deadline… It shows on the home screen until the day comes.</string>
+    <string name="countdown_desc">An exam, a deadline… It shows on the main screen until the day comes.</string>
     <string name="countdown_name_hint">Final exam</string>
     <string name="countdown_pick_date">Pick a date</string>
     <string name="countdown_clear">Remove</string>
@@ -276,7 +276,7 @@
         <item quantity="other">Backup restored: %1$d sessions.</item>
     </plurals>
     <string name="set_lab_sounds">Lab sounds</string>
-    <string name="set_lab_sounds_desc">A glass clink when work starts, bubbling on short breaks and crystal glasses on long ones.</string>
+    <string name="set_lab_sounds_desc">A glass clink when a focus session starts, bubbling on short breaks and crystal glasses on long ones.</string>
     <string name="set_seasonal">Seasonal themes</string>
     <string name="set_seasonal_desc">Marigold petals fall for Day of the Dead and snow in winter; liquids take on seasonal colors (if you use the classic palette).</string>
     <string name="set_palette_muertos">Day of the Dead</string>
@@ -288,20 +288,20 @@
     <string name="set_bg_formulas">Chalkboard</string>
     <string name="a11y_decrease">Decrease %1$s</string>
     <string name="a11y_increase">Increase %1$s</string>
-    <string name="league_rank_up_a11y">Place %1$d, promotion zone</string>
-    <string name="league_rank_down_a11y">Place %1$d, relegation zone</string>
-    <string name="league_rank_a11y">Place %1$d</string>
+    <string name="league_rank_up_a11y">Rank %1$d, promotion zone</string>
+    <string name="league_rank_down_a11y">Rank %1$d, relegation zone</string>
+    <string name="league_rank_a11y">Rank %1$d</string>
     <string name="set_reduce_motion">Reduce motion</string>
     <string name="set_reduce_motion_desc">The liquid, bubbles, confetti, snow and spinning cards stay still. It also turns on by itself if you remove animations in Android\'s accessibility settings.</string>
     <string name="set_pro_benefit_rooms">Create rooms to study with friends (joining is free)</string>
     <string name="set_pro_benefit_watch">Watch: your plan runs without the phone, plus tile and complication</string>
-    <string name="set_pro_benefit_focus">Achievement notes, do not disturb while you focus and lab sounds</string>
+    <string name="set_pro_benefit_focus">Focus journal, Do Not Disturb while you focus and lab sounds</string>
     <string name="room_join_free_note">Joining a room is free; creating one needs Pro.</string>
-    <string name="set_league_leave_title">Leave the leagues?</string>
+    <string name="set_league_leave_title">Leave leagues?</string>
     <string name="set_league_leave_text">You\'ll leave your group and won\'t appear in its ranking anymore. You can join again whenever you want.</string>
     <string name="set_league_leave_yes">Leave</string>
     <string name="set_league_stay">Stay</string>
-    <string name="set_league_sign_in_failed">Could not sign in. Check your connection and try again.</string>
+    <string name="set_league_sign_in_failed">Couldn\'t sign in. Check your connection and try again.</string>
     <string name="pro_active">Active</string>
     <string name="pro_group_focus">Focus</string>
     <string name="pro_group_together">With friends and on your watch</string>

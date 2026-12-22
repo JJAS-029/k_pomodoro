@@ -101,9 +101,9 @@
 
     <!-- Saludos según la hora -->
     <string-array name="main_greetings_morning">
-        <item>Good morning. Shall we start the experiment?</item>
+        <item>Good morning. Ready to start the experiment?</item>
         <item>Good morning. The lab is already up and running.</item>
-        <item>Coffee ready, flasks clean. Shall we begin?</item>
+        <item>Coffee ready, flasks clean. Ready to begin?</item>
         <item>Good morning. Mornings are great for tough ideas.</item>
         <item>New day, new experiments.</item>
     </string-array>
@@ -121,7 +121,7 @@
         <item>Good evening. Even the stars work the night shift.</item>
     </string-array>
     <string-array name="main_greetings_late">
-        <item>Working in the small hours. Don\'t forget to sleep.</item>
+        <item>Up late working? Don\'t forget to sleep.</item>
         <item>Late night at the lab. One pomodoro, then bed.</item>
         <item>At this hour, only scientists and owls are still up.</item>
     </string-array>
@@ -165,7 +165,7 @@
     <string name="main_exact_alarm_later">Not now</string>
     <string name="main_dock_plan">Plan</string>
     <string name="main_plan_title">Adjust the plan</string>
-    <string name="main_plan_summary">%1$s left · %2$s to go · ends around %3$s</string>
+    <string name="main_plan_summary">%1$s · %2$s to go · ends around %3$s</string>
     <plurals name="main_plan_pomodoros_left">
         <item quantity="one">%1$d more pomodoro</item>
         <item quantity="other">%1$d more pomodoros</item>
@@ -188,7 +188,7 @@
     <string name="tag_save">Save</string>
     <string name="tag_cancel">Cancel</string>
     <string name="tag_delete">Delete tag</string>
-    <string name="tag_change_hint">Counts from the next session that ends. Long-press a tag to edit it.</string>
+    <string name="tag_change_hint">Counts from the next session that ends. Touch and hold a tag to edit it.</string>
     <string name="main_tap_to_edit">Adjust plan</string>
     <string name="main_plan_customized">Plan adjusted · Edit</string>
     <string name="main_edit_plan">Adjust this plan</string>
@@ -208,13 +208,13 @@
     <string name="main_menu_medals">Medals</string>
     <string name="main_menu_medals_desc">For consistency, hours and discoveries</string>
     <string name="main_menu_league">League</string>
-    <string name="main_menu_league_desc">Compete every week with your minutes</string>
+    <string name="main_menu_league_desc">Compete weekly with your focus minutes</string>
     <string name="template_title">Templates</string>
     <string name="template_summary">%1$d h · %2$d/%3$d min</string>
     <string name="template_save">+ Save</string>
     <string name="template_save_title">Save as template</string>
     <string name="template_name_hint">Evening study, Thesis…</string>
-    <string name="template_delete_title">Delete \"%1$s\"?</string>
+    <string name="template_delete_title">Delete “%1$s”?</string>
     <string name="template_delete">Delete</string>
     <string name="template_quick">Quick</string>
     <string name="template_study">Study</string>
@@ -230,9 +230,13 @@
         <item quantity="one">Goal streak: %1$d day</item>
         <item quantity="other">Goal streak: %1$d days</item>
     </plurals>
+    <plurals name="goal_pomodoros_today">
+        <item quantity="one">%1$d pomodoro</item>
+        <item quantity="other">%1$d pomodoros</item>
+    </plurals>
     <plurals name="goal_reached">
-        <item quantity="one">Daily goal reached! %1$d pomodoros · %2$d-day streak</item>
-        <item quantity="other">Daily goal reached! %1$d pomodoros · %2$d-day streak</item>
+        <item quantity="one">Daily goal reached! %1$s · %2$d-day streak</item>
+        <item quantity="other">Daily goal reached! %1$s · %2$d-day streak</item>
     </plurals>
     <string name="goal_short">Goal</string>
     <string name="shortcut_start">Start plan</string>

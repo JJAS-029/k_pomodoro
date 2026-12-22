@@ -37,7 +37,7 @@
     <!-- Pantalla de logros -->
     <string name="el_lab_title">Lab</string>
     <string name="el_lab_share_progress">Share my progress</string>
-    <string name="el_lab_tab_table">Periodic table</string>
+    <string name="el_lab_tab_table">Table</string>
     <string name="el_lab_tab_synthesizer">Synthesizer</string>
     <string name="el_lab_tab_league">League</string>
     <string name="el_lab_fusion_failed">Not enough ingredients anymore</string>
@@ -69,7 +69,7 @@
     <string name="el_detail_source_basic">Earned as a reward every 25 min of focus, or in the synthesizer.</string>
     <string name="el_detail_source_rare">Earned as a reward every 60 min of focus, or in the synthesizer.</string>
     <string name="el_detail_source_synthetic">It doesn\'t exist in nature: it can only be made in the synthesizer.</string>
-    <string name="el_detail_synthesize">Make it in the synthesizer</string>
+    <string name="el_detail_synthesize">Synthesize it</string>
 
     <!-- Maestría -->
     <string name="el_mastery_title">Mastery</string>
@@ -102,7 +102,7 @@
     <string name="el_synth_empty">You don\'t have anything to fuse yet. Keep focusing: every 25 min you get a new element.</string>
     <string name="el_synth_new">New for your table</string>
     <string name="el_synth_more">To collect more</string>
-    <string name="el_recipes_title">Make %1$s</string>
+    <string name="el_recipes_title">Synthesize %1$s</string>
     <string name="el_recipes_none">Not enough ingredients anymore.</string>
     <string name="el_fuse">Fuse</string>
     <string name="el_fused">You synthesized %1$s!</string>
@@ -117,14 +117,14 @@
     <!-- Tabla completa en bronce, plata u oro -->
     <string name="el_mastery_table_bronze_title">Bronze table!</string>
     <string name="el_mastery_table_bronze_body1">All 118 elements, five times each. It\'s not luck anymore: it\'s method.</string>
-    <string name="el_mastery_table_bronze_body2">Silver awaits. Every Pomodoro keeps adding up.</string>
+    <string name="el_mastery_table_bronze_body2">Silver awaits. Every pomodoro keeps adding up.</string>
     <string name="el_mastery_table_silver_title">Silver table!</string>
     <string name="el_mastery_table_silver_body1">Ten times every element. By now your lab has more experience than most.</string>
     <string name="el_mastery_table_silver_body2">Only gold is left: the level of those who turn consistency into habit.</string>
     <string name="el_mastery_table_gold_title">Gold table!</string>
     <string name="el_mastery_table_gold_body1">Fifteen times each of the 118 elements. What alchemists chased for centuries, turning things into gold, you achieved with time and focus.</string>
     <string name="el_mastery_table_gold_body2">You reached the top of this lab. What you built here, the habit of focusing, is yours now and goes with you into everything you do.</string>
-    <string name="el_mastery_table_gold_body3">Thank you for every Pomodoro.</string>
+    <string name="el_mastery_table_gold_body3">Thank you for every pomodoro.</string>
     <string name="el_mastery_table_confirm">Let\'s keep going!</string>
     <string name="el_signature">— JJAS and the koala</string>
 
@@ -160,7 +160,7 @@
     <string name="shop_section_burners">Burners</string>
     <string name="shop_section_burners_desc">The one you pick heats your vessels.</string>
     <string name="shop_buy">Buy · %1$d</string>
-    <string name="shop_owned">Yours</string>
+    <string name="shop_owned">Owned</string>
     <string name="shop_use">Use</string>
     <string name="shop_in_use">In use</string>
     <string name="shop_confirm_title">Buy %1$s?</string>

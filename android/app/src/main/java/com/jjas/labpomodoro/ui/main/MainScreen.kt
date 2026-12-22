@@ -759,7 +759,7 @@ private fun MainContent(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 ) {
                     Text(
-                        pluralStringResource(R.plurals.goal_reached, goal.streak, goal.today, goal.streak),
+                        pluralStringResource(R.plurals.goal_reached, goal.streak, pluralStringResource(R.plurals.goal_pomodoros_today, goal.today, goal.today), goal.streak),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),

@@ -70,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -322,7 +323,15 @@ private fun Charts(stats: FocusStats) {
     val month = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMyyyy"), locale) }
     fun value(label: String, seconds: Long) =
         resources.getString(R.string.prog_bar_value, label.replaceFirstChar { it.uppercase(locale) }, formatFocus(seconds, resources))
-    fun hourRange(hour: Int) = resources.getString(R.string.prog_hour_range, hour, (hour + 1) % 24)
+    // Horas del día como en el reloj del teléfono: "9 AM" con 12 h, "9:00" con 24 h. En el eje, con
+    // 24 h, "6 h" (o "6:00" en inglés: "6 h" solo se lee como duración)
+    val clock24 = DateFormat.is24HourFormat(LocalContext.current)
+    val hourFormat = remember(locale, clock24) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (clock24) "Hmm" else "ha"), locale)
+    }
+    fun hourOfDay(hour: Int) = hourFormat.format(java.time.LocalTime.of(hour, 0))
+    fun hourAxis(hour: Int) = if (clock24) resources.getString(R.string.prog_hour_axis, hour) else hourOfDay(hour)
+    fun hourRange(hour: Int) = resources.getString(R.string.prog_hour_range, hourOfDay(hour), hourOfDay((hour + 1) % 24))
 
     val timeline = stats.timeline
     val monthly = stats.range == StatsRange.ALL
@@ -367,11 +376,11 @@ private fun Charts(stats: FocusStats) {
 
     Section(
         stringResource(R.string.prog_hours_title),
-        stats.bestHour?.let { stringResource(R.string.prog_best_hour, it, (it + 1) % 24) },
+        stats.bestHour?.let { stringResource(R.string.prog_best_hour, hourOfDay(it), hourOfDay((it + 1) % 24)) },
     )
     BarChart(
         values = stats.byHour,
-        labels = (0..23).map { if (it % 6 == 0) resources.getString(R.string.prog_hour_axis, it) else "" },
+        labels = (0..23).map { if (it % 6 == 0) hourAxis(it) else "" },
         describe = { i -> value(hourRange(i), stats.byHour[i]) },
     )
 }
@@ -543,7 +552,8 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
     val cell = maxOf(13.dp, labelHeight - gap)
     val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("MMM", locale) }
     // TalkBack: un resumen por mes en vez de 365 casillas sin nombre
-    val monthName = remember(locale) { DateTimeFormatter.ofPattern("MMMM yyyy", locale) }
+    // "diciembre de 2026" / "December 2026": el patrón lo da el idioma
+    val monthName = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMyyyy"), locale) }
     val byMonth = remember(weeks) {
         weeks.flatten().filterNotNull().filter { it.minutes > 0 }.groupBy { java.time.YearMonth.from(it.date) }.toSortedMap()
     }
@@ -552,7 +562,7 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
         stringResource(R.string.heat_none_a11y)
     } else {
         byMonth.entries.joinToString(". ") { (month, days) ->
-            resources.getString(R.string.heat_month_a11y, monthName.format(month), formatFocus(days.sumOf { it.minutes } * 60L, resources), days.size)
+            resources.getQuantityString(R.plurals.heat_month_a11y, days.size, monthName.format(month), formatFocus(days.sumOf { it.minutes } * 60L, resources), days.size)
         }
     }
     // TalkBack: el resumen por mes y acciones para recorrer día por día o mes por mes

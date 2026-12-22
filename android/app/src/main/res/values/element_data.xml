@@ -209,7 +209,7 @@
         <item>One of the rarest naturally occurring elements: there is less than a gram of it in the whole Earth\'s crust at any one time.</item>
         <item>A radioactive noble gas, invisible and odorless, that seeps out of some soils and can build up in basements.</item>
         <item>Discovered in France in 1939; it is so unstable that there are only a few grams of it in the Earth\'s crust at any one time.</item>
-        <item>It glows faintly in the dark; the Curies discovered it, and it made ill the workers known as the \'Radium Girls\'.</item>
+        <item>It glows faintly in the dark; the Curies discovered it, and it sickened the workers known as the \'Radium Girls\'.</item>
         <item>A radioactive metal that glows with a pale blue light in the dark; it gives its name to the actinide series.</item>
         <item>A radioactive metal about three times more abundant than uranium; its name comes from Thor, the Norse god of thunder.</item>
         <item>A very rare and toxic radioactive metal; its name means \'before actinium\' because it turns into it.</item>
@@ -722,10 +722,10 @@
         <item>Russia and United States</item>
     </string-array>
     <string-array name="element_look_origins">
-        <item>Hydrogen discharge: violet pink</item>
-        <item>Helium discharge: peach pink</item>
+        <item>Violet pink, like hydrogen glowing in a discharge tube</item>
+        <item>Peach pink, like helium glowing in a discharge tube</item>
         <item>Crimson flame</item>
-        <item>Emerald: beryl is its gemstone</item>
+        <item>Emerald green, from beryl, its gemstone</item>
         <item>Lime green flame</item>
         <item>Graphite</item>
         <item>Liquid nitrogen, almost colorless</item>
@@ -733,7 +733,7 @@
         <item>Pale yellow gas</item>
         <item>Neon sign</item>
         <item>Yellow sodium flame</item>
-        <item>Burns with a blinding white light</item>
+        <item>The blinding white light it gives off when it burns</item>
         <item>Matte aluminum</item>
         <item>Bluish-gray crystal</item>
         <item>White phosphorus glows green in air</item>
@@ -752,7 +752,7 @@
         <item>Green Ni2+ ion</item>
         <item>Blue copper sulfate</item>
         <item>Bluish-white galvanized finish</item>
-        <item>Melts in your hand: warm silver</item>
+        <item>Warm silver; it melts in your hand</item>
         <item>Shiny gray crystal</item>
         <item>Gray arsenic</item>
         <item>Red selenium</item>
@@ -815,30 +815,30 @@
         <item>Olive</item>
         <item>Yellow-green uranium glass</item>
         <item>Blue-green Np5+ ion</item>
-        <item>It heats itself: bright red</item>
+        <item>Bright red, because it heats itself</item>
         <item>Pink Am3+ ion</item>
         <item>Glows purple in the dark</item>
         <item>Yellow-green Bk3+ ion</item>
         <item>Green Cf3+ ion</item>
         <item>Glows blue from its own radiation</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>Imaginary: golden like gold, which is in its group</item>
-        <item>Imaginary: silvery like mercury, which is in its group</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>No one has seen it in a visible amount: its color is imaginary</item>
-        <item>Imaginary: violet like the halogens in its group</item>
-        <item>Imaginary: pale like the noble gases in its group</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, golden like gold, which is in its group</item>
+        <item>Imaginary, silvery like mercury, which is in its group</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, since no one has seen a visible amount of it</item>
+        <item>Imaginary, violet like the halogens in its group</item>
+        <item>Imaginary, pale like the noble gases in its group</item>
     </string-array>
 </resources>

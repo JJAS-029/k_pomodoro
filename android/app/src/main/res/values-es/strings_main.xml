@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tipos de sesión -->
-    <string name="main_session_work">Trabajo</string>
+    <string name="main_session_work">Enfoque</string>
     <string name="main_session_short_break">Descanso corto</string>
     <string name="main_session_long_break">Descanso largo</string>
 
@@ -22,7 +22,7 @@
     <string name="main_pip_done">¡Listo!</string>
 
     <!-- Pantalla principal -->
-    <string name="main_focus_sound_title">Sonido de concentración</string>
+    <string name="main_focus_sound_title">Sonido de enfoque</string>
     <string name="main_dock_settings">Ajustes</string>
     <string name="main_dock_pro">Pro</string>
     <string name="main_dock_guide">Guía</string>
@@ -34,9 +34,9 @@
     <string name="main_start_button">Iniciar</string>
     <string name="main_more_options">Más opciones</string>
     <plurals name="main_plan_summary">
-        <item quantity="one">%1$d pomodoro · %2$s de trabajo</item>
-        <item quantity="many">%1$d pomodoros · %2$s de trabajo</item>
-        <item quantity="other">%1$d pomodoros · %2$s de trabajo</item>
+        <item quantity="one">%1$d pomodoro · %2$s de enfoque</item>
+        <item quantity="many">%1$d pomodoros · %2$s de enfoque</item>
+        <item quantity="other">%1$d pomodoros · %2$s de enfoque</item>
     </plurals>
     <string name="main_with_breaks">Con descansos: %1$s</string>
     <string name="main_share">Compartir</string>
@@ -44,7 +44,7 @@
 
     <!-- Respaldo en la nube -->
     <string name="main_restore_title">Encontramos tu laboratorio</string>
-    <string name="main_restore_confirm">Recuperar</string>
+    <string name="main_restore_confirm">Restaurar</string>
     <string name="main_restore_dismiss">Empezar de cero</string>
     <string name="main_restore_text">Tienes un respaldo del %1$s con %2$s y %3$s. ¿Quieres recuperarlo en este teléfono?</string>
     <string name="main_restore_text_device">Tienes un respaldo del %1$s (%2$s) con %3$s y %4$s. ¿Quieres recuperarlo en este teléfono?</string>
@@ -89,7 +89,7 @@
     <string name="main_suggestion_subject">Sugerencia para Lab Pomodoro</string>
 
     <!-- Compartir -->
-    <string name="main_share_invite">Estoy usando Lab Pomodoro 🧪: un timer de pomodoros que convierte tu tiempo de enfoque en elementos de la tabla periódica. Pruébala: %1$s</string>
+    <string name="main_share_invite">Estoy usando Lab Pomodoro 🧪: una app de pomodoros que convierte tu tiempo de enfoque en elementos de la tabla periódica. Pruébala: %1$s</string>
     <plurals name="main_share_finished">
         <item quantity="one">¡Experimento completado! 🧪 Hoy hice %1$d pomodoro (%2$s de enfoque) en Lab Pomodoro. ¿Te animas? %3$s</item>
         <item quantity="many">¡Experimento completado! 🧪 Hoy hice %1$d pomodoros (%2$s de enfoque) en Lab Pomodoro. ¿Te animas? %3$s</item>
@@ -165,12 +165,12 @@
         <item>Edison probó miles de filamentos antes del bueno. Mañana es otra prueba.</item>
     </string-array>
     <string name="main_exact_alarm_title">Que cada sesión termine a tiempo</string>
-    <string name="main_exact_alarm_text">Para terminar cada pomodoro y descanso en el segundo exacto, aun con la pantalla apagada, permite que Lab Pomodoro programe alarmas. Sin esto el timer funciona igual, pero el fin de una sesión puede llegar un poco tarde.</string>
+    <string name="main_exact_alarm_text">Para terminar cada pomodoro y descanso en el segundo exacto, aun con la pantalla apagada, permite que Lab Pomodoro programe alarmas. Sin esto el temporizador funciona igual, pero el fin de una sesión puede llegar un poco tarde.</string>
     <string name="main_exact_alarm_allow">Permitir</string>
     <string name="main_exact_alarm_later">Ahora no</string>
     <string name="main_dock_plan">Plan</string>
     <string name="main_plan_title">Ajustar el plan</string>
-    <string name="main_plan_summary">%1$s · faltan %2$s · termina como a las %3$s</string>
+    <string name="main_plan_summary">%1$s · faltan %2$s · fin aprox.: %3$s</string>
     <plurals name="main_plan_pomodoros_left">
         <item quantity="one">%1$d pomodoro más</item>
         <item quantity="many">%1$d pomodoros más</item>
@@ -214,13 +214,13 @@
     <string name="main_menu_medals">Medallas</string>
     <string name="main_menu_medals_desc">Por constancia, horas y descubrimientos</string>
     <string name="main_menu_league">Liga</string>
-    <string name="main_menu_league_desc">Compite cada semana con tus minutos</string>
+    <string name="main_menu_league_desc">Compite cada semana con tus minutos de enfoque</string>
     <string name="template_title">Plantillas</string>
     <string name="template_summary">%1$d h · %2$d/%3$d min</string>
     <string name="template_save">+ Guardar</string>
     <string name="template_save_title">Guardar como plantilla</string>
     <string name="template_name_hint">Estudio de la tarde, Tesis…</string>
-    <string name="template_delete_title">¿Borrar \"%1$s\"?</string>
+    <string name="template_delete_title">¿Borrar «%1$s»?</string>
     <string name="template_delete">Borrar</string>
     <string name="template_quick">Rápido</string>
     <string name="template_study">Estudio</string>
@@ -238,10 +238,15 @@
         <item quantity="many">Racha de metas: %1$d días</item>
         <item quantity="other">Racha de metas: %1$d días</item>
     </plurals>
+    <plurals name="goal_pomodoros_today">
+        <item quantity="one">%1$d pomodoro</item>
+        <item quantity="many">%1$d pomodoros</item>
+        <item quantity="other">%1$d pomodoros</item>
+    </plurals>
     <plurals name="goal_reached">
-        <item quantity="one">¡Meta del día cumplida! %1$d pomodoros · racha de %2$d día</item>
-        <item quantity="many">¡Meta del día cumplida! %1$d pomodoros · racha de %2$d días</item>
-        <item quantity="other">¡Meta del día cumplida! %1$d pomodoros · racha de %2$d días</item>
+        <item quantity="one">¡Meta del día cumplida! %1$s · racha de %2$d día</item>
+        <item quantity="many">¡Meta del día cumplida! %1$s · racha de %2$d días</item>
+        <item quantity="other">¡Meta del día cumplida! %1$s · racha de %2$d días</item>
     </plurals>
     <string name="goal_short">Meta</string>
     <string name="shortcut_start">Iniciar plan</string>
@@ -327,9 +332,9 @@
     <string name="room_status_done">Terminó</string>
     <string name="room_status_offline">Sin conexión</string>
     <plurals name="room_plan_summary">
-        <item quantity="one">%1$d pomodoro · %2$d h %3$d min de trabajo</item>
-        <item quantity="many">%1$d pomodoros · %2$d h %3$d min de trabajo</item>
-        <item quantity="other">%1$d pomodoros · %2$d h %3$d min de trabajo</item>
+        <item quantity="one">%1$d pomodoro · %2$d h %3$d min de enfoque</item>
+        <item quantity="many">%1$d pomodoros · %2$d h %3$d min de enfoque</item>
+        <item quantity="other">%1$d pomodoros · %2$d h %3$d min de enfoque</item>
     </plurals>
     <plurals name="room_chip">
         <item quantity="one">Sala %1$s · %2$d persona</item>
@@ -388,7 +393,7 @@
     <string name="plan_start_this">Iniciar este plan</string>
     <string name="plan_done">Listo</string>
     <string name="plan_trim_note">El último pomodoro dura %1$d min para sumar justo %2$d h.</string>
-    <string name="a11y_time_left_single">Quedan %1$s</string>
+    <string name="a11y_time_left_single">Tiempo restante: %1$s</string>
     <string name="a11y_first_pomodoro">Primer pomodoro: %1$s</string>
     <string name="a11y_and">%1$s y %2$s</string>
     <string name="a11y_count_of">%1$d de %2$d</string>

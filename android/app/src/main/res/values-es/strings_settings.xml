@@ -10,7 +10,7 @@
     <string name="set_language">Idioma</string>
 
     <string name="set_section_plan">Plan de sesiones</string>
-    <string name="set_total_hours">Horas totales de trabajo</string>
+    <string name="set_total_hours">Horas totales de enfoque</string>
     <string name="set_pomodoro">Pomodoro</string>
     <string name="set_short_break">Descanso corto</string>
     <string name="set_long_break">Descanso largo</string>
@@ -30,16 +30,16 @@
 
     <string name="set_section_ambient">Modo ambiente</string>
     <string name="set_ambient_switch">Solo el reloj si no tocas la pantalla</string>
-    <string name="set_ambient_desc">Mientras corre el timer, la pantalla se atenúa y queda solo el tiempo. Tócala para volver.</string>
+    <string name="set_ambient_desc">Mientras corre el temporizador, la pantalla se atenúa y queda solo el tiempo. Tócala para volver.</string>
     <string name="set_ambient_after">Activar después de</string>
 
     <string name="set_section_shortcuts">Atajos</string>
-    <string name="set_shortcuts_desc">Controla el timer sin abrir la app: un widget en la pantalla de inicio o un botón en los ajustes rápidos.</string>
+    <string name="set_shortcuts_desc">Controla el temporizador sin abrir la app: un widget en la pantalla de inicio o un botón en los ajustes rápidos.</string>
     <string name="set_add_home_screen">Agregar a la pantalla de inicio</string>
     <string name="set_add_quick_settings">Agregar a los ajustes rápidos</string>
 
     <string name="set_section_vessels">Recipientes</string>
-    <string name="set_vessels_varied">Variados: cada sesión de trabajo usa un elemento distinto de tu colección.</string>
+    <string name="set_vessels_varied">Variados: cada sesión de enfoque usa un elemento distinto de tu colección.</string>
     <string name="set_vessels_fixed">Fijo: todos los recipientes usan %1$s.</string>
     <string name="set_vessels_reset">Volver a variados</string>
     <string name="set_vessels_hint">Para fijar uno, ábrelo en Laboratorio › Tabla periódica y toca \"Usar en todos mis recipientes\".</string>
@@ -49,7 +49,7 @@
     <string name="set_requires_android_12">Requiere Android 12 o superior.</string>
     <string name="set_dynamic_color_desc">Los botones, tarjetas y acentos toman los colores de tu fondo de pantalla.</string>
 
-    <string name="set_section_focus_sound">Sonido de concentración</string>
+    <string name="set_section_focus_sound">Sonido de enfoque</string>
     <string name="set_section_backup">Respaldo en la nube</string>
     <string name="set_section_data">Tus datos</string>
     <string name="set_section_about">Acerca de</string>
@@ -93,9 +93,9 @@
     <string name="set_backup_none">Aún no hay respaldo.</string>
     <string name="set_backup_auto_switch">Respaldar al terminar cada plan</string>
     <string name="set_backup_now">Respaldar ahora</string>
-    <string name="set_restore">Recuperar</string>
+    <string name="set_restore">Restaurar</string>
     <string name="set_cancel">Cancelar</string>
-    <string name="set_restore_confirm_title">¿Recuperar el respaldo?</string>
+    <string name="set_restore_confirm_title">¿Restaurar el respaldo?</string>
     <string name="set_restore_confirm_text">Lo que hay en este teléfono se reemplaza por el respaldo de la nube. No se puede deshacer.</string>
     <string name="set_backup_done">Progreso respaldado.</string>
     <string name="set_backup_failed">No se pudo respaldar. Revisa tu conexión.</string>
@@ -122,7 +122,7 @@
 
     <!-- Pro -->
     <string name="set_pro_benefit_ambient">Modo ambiente: solo el recipiente y el reloj, atenuados, cuando no tocas la pantalla</string>
-    <string name="set_pro_benefit_sounds">Sonidos de concentración: ruido blanco, rosa, café, lluvia y olas</string>
+    <string name="set_pro_benefit_sounds">Sonidos de enfoque: ruido blanco, rosa, marrón, lluvia y olas</string>
     <string name="set_pro_benefit_colors">Colores de Material You tomados de tu fondo de pantalla</string>
     <string name="set_pro_benefit_clean">Pantalla limpia, sin título</string>
     <string name="set_pro_benefit_glass">Vidrio realista que deforma el líquido como una lente (Android 13+)</string>
@@ -164,7 +164,7 @@
     <string name="set_sound_white_desc">Parejo en todas las frecuencias, como estática: tapa bien las voces.</string>
     <string name="set_sound_pink">Ruido rosa</string>
     <string name="set_sound_pink_desc">Más suave en los agudos, como lluvia constante.</string>
-    <string name="set_sound_brown">Ruido café</string>
+    <string name="set_sound_brown">Ruido marrón</string>
     <string name="set_sound_brown_desc">Grave y profundo, como una cascada lejana o el motor de un avión.</string>
     <string name="set_sound_rain">Lluvia</string>
     <string name="set_sound_rain_desc">Lluvia sobre una ventana, con gotas que caen al azar.</string>
@@ -213,7 +213,7 @@
     <string name="set_league_promoted_title">¡Subiste a la liga %1$s!</string>
     <string name="set_league_promoted_text">Quedaste en el lugar %1$d de %2$d. Tu constancia te está llevando lejos.</string>
     <string name="set_league_demoted_title">Bajaste a la liga %1$s</string>
-    <string name="set_league_demoted_text">Quedaste en el lugar %1$d de %2$d. Una semana floja le pasa a cualquiera; esta es tuya.</string>
+    <string name="set_league_demoted_text">Quedaste en el lugar %1$d de %2$d. Una semana floja le pasa a cualquiera; la próxima es tuya.</string>
     <string name="set_league_stayed_title">Sigues en la liga %1$s</string>
     <string name="set_league_stayed_text">Quedaste en el lugar %1$d de %2$d. Un poco más y subes.</string>
     <string name="set_league_lets_go">¡Vamos!</string>
@@ -242,7 +242,7 @@
     <string name="set_pure_black_desc">En el modo oscuro, el fondo, las tarjetas, los menús y los diálogos se vuelven negro profundo. Ahorra batería en pantallas AMOLED.</string>
     <string name="set_league_join_denied">Las ligas no están disponibles por ahora. Intenta más tarde.</string>
     <string name="set_group_timer">Temporizador</string>
-    <string name="set_group_timer_desc">Plan de siempre, avisos, modo ambiente y sonido de concentración</string>
+    <string name="set_group_timer_desc">Plan de siempre, avisos, modo ambiente y sonido de enfoque</string>
     <string name="set_group_look">Apariencia</string>
     <string name="set_group_look_desc">Negro puro, colores, paletas, recipientes y atajos</string>
     <string name="set_group_account">Cuenta y datos</string>
@@ -260,17 +260,17 @@
     <string name="set_flame_orange">Naranja (sodio)</string>
     <string name="set_flame_red">Roja (estroncio)</string>
     <string name="set_focus_dnd">No molestar al trabajar</string>
-    <string name="set_focus_dnd_desc">Durante el trabajo solo suenan llamadas y avisos prioritarios; en los descansos vuelve todo. Si ya tenías No molestar puesto, no se toca. La primera vez Android te pide dar el acceso.</string>
+    <string name="set_focus_dnd_desc">Durante el enfoque solo suenan llamadas y avisos prioritarios; en los descansos vuelve todo. Si ya tenías No molestar puesto, no se toca. La primera vez Android te pide dar el acceso.</string>
     <string name="set_notes">Preguntar qué lograste</string>
     <string name="set_notes_desc">Al terminar cada pomodoro puedes escribir una línea; las ves en Tu progreso › Diario y en el CSV.</string>
     <string name="countdown_section">Cuenta regresiva</string>
-    <string name="countdown_desc">Un examen, una entrega… Se ve en la pantalla de inicio hasta que llegue el día.</string>
+    <string name="countdown_desc">Un examen, una entrega… Se ve en la pantalla principal hasta que llegue el día.</string>
     <string name="countdown_name_hint">Examen final</string>
     <string name="countdown_pick_date">Elegir fecha</string>
     <string name="countdown_clear">Quitar</string>
     <string name="file_backup_desc">Guarda todo tu progreso (historial, tabla, medallas y ajustes) en un archivo, sin cuenta: en Descargas, Drive o donde quieras. Sirve para pasarlo a otro teléfono.</string>
     <string name="file_backup_save">Guardar en archivo</string>
-    <string name="file_backup_open">Restaurar de archivo</string>
+    <string name="file_backup_open">Restaurar desde archivo</string>
     <string name="file_backup_name">lab-pomodoro-%1$s.labpomodoro</string>
     <string name="file_backup_done">Respaldo guardado.</string>
     <string name="file_backup_failed">No se pudo guardar el respaldo.</string>
@@ -284,7 +284,7 @@
         <item quantity="other">Respaldo restaurado: %1$d sesiones.</item>
     </plurals>
     <string name="set_lab_sounds">Sonidos de laboratorio</string>
-    <string name="set_lab_sounds_desc">Tintineo de vidrio al empezar a trabajar, burbujeo en los descansos cortos y copas de cristal en los largos.</string>
+    <string name="set_lab_sounds_desc">Tintineo de vidrio al empezar cada sesión de enfoque, burbujeo en los descansos cortos y copas de cristal en los largos.</string>
     <string name="set_seasonal">Temas de temporada</string>
     <string name="set_seasonal_desc">En Día de Muertos caen pétalos de cempasúchil y en invierno, nieve; los líquidos toman colores de la temporada (si usas la paleta clásica).</string>
     <string name="set_palette_muertos">Día de Muertos</string>
@@ -303,7 +303,7 @@
     <string name="set_reduce_motion_desc">El líquido, las burbujas, el confeti, la nieve y las fichas que giran se quedan quietos. También se activa solo si quitas las animaciones en la accesibilidad de Android.</string>
     <string name="set_pro_benefit_rooms">Crear salas para estudiar con amigos (unirse es gratis)</string>
     <string name="set_pro_benefit_watch">Reloj: el plan corre sin el teléfono, con tarjeta y acceso rápido en la carátula</string>
-    <string name="set_pro_benefit_focus">Notas de logro, no molestar mientras te concentras y sonidos de laboratorio</string>
+    <string name="set_pro_benefit_focus">Diario de enfoque, No molestar mientras te concentras y sonidos de laboratorio</string>
     <string name="room_join_free_note">Unirte a una sala es gratis; crear una requiere Pro.</string>
     <string name="set_league_leave_title">¿Salir de las ligas?</string>
     <string name="set_league_leave_text">Dejarás tu grupo y ya no aparecerás en su clasificación. Puedes volver a unirte cuando quieras.</string>
@@ -311,7 +311,7 @@
     <string name="set_league_stay">Quedarme</string>
     <string name="set_league_sign_in_failed">No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="pro_active">Activo</string>
-    <string name="pro_group_focus">Concentración</string>
+    <string name="pro_group_focus">Enfoque</string>
     <string name="pro_group_together">Con amigos y en el reloj</string>
     <string name="pro_group_look">Tu laboratorio a tu gusto</string>
     <string name="pro_group_data">Tus datos</string>
