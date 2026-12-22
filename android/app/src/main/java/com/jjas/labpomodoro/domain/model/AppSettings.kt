@@ -115,6 +115,8 @@ data class AppSettings(
     val focusVolume: Float = 0.5f,
     /** Pro, opcional: guardar dónde se hace cada plan (ubicación aproximada, solo en el teléfono). */
     val placesEnabled: Boolean = false,
+    /** Con sesión iniciada: subir el respaldo a la nube al terminar cada plan. */
+    val autoBackup: Boolean = true,
     /** Etiqueta elegida para el próximo plan (null = sin etiqueta). */
     val selectedTagId: Long? = null,
     /** Ya se mostró la celebración por completar la tabla periódica. */

@@ -160,6 +160,8 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setPlacesEnabled(enabled: Boolean) = dataStore.edit { it[Keys.PLACES] = enabled }
 
+    suspend fun setAutoBackup(enabled: Boolean) = dataStore.edit { it[Keys.AUTO_BACKUP] = enabled }
+
     suspend fun setSelectedTag(tagId: Long?) = dataStore.edit {
         if (tagId == null) it.remove(Keys.SELECTED_TAG) else it[Keys.SELECTED_TAG] = tagId
     }
@@ -250,6 +252,7 @@ class SettingsRepository @Inject constructor(
             focusSound = this[Keys.FOCUS_SOUND]?.let { name -> FocusSound.entries.firstOrNull { it.name == name } } ?: defaults.focusSound,
             focusVolume = this[Keys.FOCUS_VOLUME] ?: defaults.focusVolume,
             placesEnabled = this[Keys.PLACES] ?: defaults.placesEnabled,
+            autoBackup = this[Keys.AUTO_BACKUP] ?: defaults.autoBackup,
             selectedTagId = this[Keys.SELECTED_TAG],
             tableCelebrated = this[Keys.TABLE_CELEBRATED] ?: defaults.tableCelebrated,
             masteryCelebrated = this[Keys.MASTERY_CELEBRATED] ?: defaults.masteryCelebrated,
@@ -312,6 +315,7 @@ class SettingsRepository @Inject constructor(
         val FOCUS_SOUND = stringPreferencesKey("focus_sound")
         val FOCUS_VOLUME = floatPreferencesKey("focus_volume")
         val PLACES = booleanPreferencesKey("places_enabled")
+        val AUTO_BACKUP = booleanPreferencesKey("auto_backup")
         val SELECTED_TAG = longPreferencesKey("selected_tag")
         val TABLE_CELEBRATED = booleanPreferencesKey("table_celebrated")
         val MASTERY_CELEBRATED = intPreferencesKey("mastery_celebrated")

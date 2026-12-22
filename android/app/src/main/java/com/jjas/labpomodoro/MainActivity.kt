@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -126,6 +127,10 @@ class MainActivity : ComponentActivity() {
         // Versión gratis: consentimiento de privacidad y anuncios. En Pro no se carga nada de esto
         lifecycleScope.launch {
             // Después de dibujar la primera pantalla: el consentimiento y AdMob no la necesitan
+            if (settingsRepository.settings.first().isPro) return@launch
+            // En una instalación nueva, Pro llega de Google Play un momento después: se espera a
+            // que responda (con tope) para no mostrarle el formulario ni cargar AdMob a quien pagó
+            withTimeoutOrNull(PRO_CHECK_TIMEOUT_MILLIS) { billing.get().purchasesChecked.first { it } }
             if (!settingsRepository.settings.first().isPro) runWhenIdle { ads.gatherConsent(this@MainActivity) }
         }
         // Anuncio de pantalla completa al terminar el plan, nunca durante una sesión
@@ -262,5 +267,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val END_AD_DELAY_MILLIS = 2_500L
+        const val PRO_CHECK_TIMEOUT_MILLIS = 4_000L
     }
 }

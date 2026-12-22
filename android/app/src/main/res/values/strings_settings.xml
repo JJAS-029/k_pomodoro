@@ -88,7 +88,7 @@
         <item quantity="other">%1$d sessions</item>
     </plurals>
     <string name="set_backup_none">No backup yet.</string>
-    <string name="set_backup_auto">Backs up automatically when you finish each plan.</string>
+    <string name="set_backup_auto_switch">Back up when each plan ends</string>
     <string name="set_backup_now">Back up now</string>
     <string name="set_restore">Restore</string>
     <string name="set_cancel">Cancel</string>

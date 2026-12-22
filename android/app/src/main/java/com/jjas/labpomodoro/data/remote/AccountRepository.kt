@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.jjas.labpomodoro.data.backup.BackupRepository
 import com.jjas.labpomodoro.data.league.LeagueRepository
+import com.jjas.labpomodoro.data.room.StudyRoomRepository
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,12 +21,16 @@ class AccountRepository @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
     private val league: LeagueRepository,
+    private val studyRooms: StudyRoomRepository,
     private val backup: BackupRepository,
 ) {
 
     suspend fun deleteAccount(activityContext: Context) {
         val uid = firebaseAuth.currentUser?.uid ?: return
-        // Primero los datos (las reglas exigen la sesión del dueño) y al final la cuenta
+        // Primero confirmar quién es: si cancela aquí no se ha borrado nada
+        auth.reauthenticate(activityContext)
+        // Luego los datos (las reglas exigen la sesión del dueño) y al final la cuenta
+        studyRooms.leaveForAccountDeletion()
         try {
             league.leave()
         } catch (e: FirebaseFirestoreException) {

@@ -51,14 +51,22 @@ class AuthRepository @Inject constructor(
         checkNotNull(auth.signInWithCredential(googleCredential(activityContext)).await().user)
 
     /**
-     * Borra la cuenta de Firebase. Si el inicio de sesión ya es viejo, Firebase lo exige reciente:
-     * se vuelve a elegir la cuenta de Google y se reintenta.
+     * Vuelve a elegir la cuenta de Google. Firebase exige un inicio de sesión reciente para borrar
+     * la cuenta; se pide antes de tocar nada para que, si la persona cancela, no se pierdan sus datos
+     * con la cuenta aún viva. Con otra cuenta de Google falla (el usuario no coincide).
      */
+    suspend fun reauthenticate(activityContext: Context) {
+        val user = auth.currentUser ?: return
+        user.reauthenticate(googleCredential(activityContext)).await()
+    }
+
+    /** Borra la cuenta de Firebase; llamar justo después de [reauthenticate]. */
     suspend fun deleteUser(activityContext: Context) {
         val user = auth.currentUser ?: return
         try {
             user.delete().await()
         } catch (_: FirebaseAuthRecentLoginRequiredException) {
+            // Solo si pasaron minutos desde la reautenticación
             user.reauthenticate(googleCredential(activityContext)).await()
             user.delete().await()
         }

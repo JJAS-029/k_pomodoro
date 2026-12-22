@@ -59,9 +59,9 @@ class MainViewModel @Inject constructor(
         _uiState.update { it.copy(isBusy = true, message = null) }
         viewModelScope.launch {
             val message = try {
-                val user = authRepository.signInWithGoogle(activityContext)
+                authRepository.signInWithGoogle(activityContext)
                 analytics.logLogin()
-                userProfileRepository.upsertProfile(user)
+                runCatching { userProfileRepository.forgetLegacyProfile() }
                 afterSignIn()
             } catch (e: CancellationException) {
                 throw e

@@ -1,0 +1,7 @@
+{
+  "name": "prueba-reglas",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "firebase emulators:exec --only firestore --project demo-lab \"node test.mjs\"" },
+  "devDependencies": { "firebase-tools": "^14", "@firebase/rules-unit-testing": "^4", "firebase": "^11" }
+}

@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.service
 
+import android.app.ActivityManager
 import kotlinx.coroutines.CoroutineStart
 import android.Manifest
 import android.annotation.SuppressLint
@@ -83,7 +84,9 @@ class PlaceTracker @Inject constructor(
                         saved.edit { clear() }
                         val seed = (engine.state.value as? TimerState.Active)?.planSeed
                         val prefs = settings.settings.first()
-                        if (prefs.isPro && prefs.placesEnabled && hasPermission()) {
+                        // Solo con la app a la vista: si el plan empezó desde el widget, el mosaico o
+                        // el reloj, ese plan se queda sin lugar (como promete el permiso)
+                        if (prefs.isPro && prefs.placesEnabled && hasPermission() && appVisible()) {
                             // En paralelo: obtener la ubicación puede tardar unos segundos
                             launch {
                                 val id = locate() ?: return@launch
@@ -148,7 +151,15 @@ class PlaceTracker @Inject constructor(
                 }
             }
         }
-        return address?.let { it.subLocality ?: it.thoroughfare ?: it.locality }
+        // Colonia o ciudad, nunca la calle: este nombre sí viaja en el respaldo en la nube
+        return address?.let { it.subLocality ?: it.locality }
+    }
+
+    private fun appVisible(): Boolean {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        // Ojo: con el servicio del timer la importancia es FOREGROUND_SERVICE (125), no FOREGROUND
+        return info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
     private companion object {

@@ -14,6 +14,7 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.jjas.labpomodoro.BuildConfig
 import com.jjas.labpomodoro.core.di.ApplicationScope
+import com.jjas.labpomodoro.data.remote.AnalyticsConsent
 import com.jjas.labpomodoro.ui.promo.Podcast
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -36,9 +37,13 @@ import javax.inject.Singleton
 class AdsManager @Inject constructor(
     @ApplicationContext private val context: Context,
     @ApplicationScope private val scope: CoroutineScope,
+    private val analyticsConsent: AnalyticsConsent,
 ) {
     private val consent: ConsentInformation = UserMessagingPlatform.getConsentInformation(context)
     private val initialized = AtomicBoolean(false)
+
+    /** El SDK de AdMob ya terminó de arrancar (no se puede apagar; solo se deja de pedir anuncios). */
+    @Volatile private var sdkStarted = false
 
     private val _ready = MutableStateFlow(false)
 
@@ -72,16 +77,37 @@ class AdsManager @Inject constructor(
             activity,
             params,
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { startIfAllowed() }
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { onConsentChanged(dropLoadedAd = false) }
             },
-            { startIfAllowed() }, // Sin red: si ya había consentimiento de antes, sirve
+            { onConsentChanged(dropLoadedAd = false) }, // Sin red: si ya había consentimiento de antes, sirve
         )
         // Si en una sesión anterior ya se dio, no hace falta esperar a la actualización
         startIfAllowed()
     }
 
     fun showPrivacyOptions(activity: Activity) {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { startIfAllowed() }
+        // El anuncio ya cargado se pidió con la decisión anterior: se descarta
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { onConsentChanged(dropLoadedAd = true) }
+    }
+
+    /**
+     * Tras cada respuesta del formulario: si ya no se permiten anuncios se dejan de pedir (también
+     * el banner, que sigue a [ready]) y se tira el de pantalla completa que estaba esperando.
+     */
+    private fun onConsentChanged(dropLoadedAd: Boolean) {
+        analyticsConsent.refresh()
+        if (!consent.canRequestAds()) {
+            _ready.value = false
+            interstitial = null
+            return
+        }
+        if (dropLoadedAd) interstitial = null
+        if (sdkStarted) {
+            _ready.value = true
+            preloadInterstitial()
+        } else {
+            startIfAllowed()
+        }
     }
 
     private fun startIfAllowed() {
@@ -89,6 +115,8 @@ class AdsManager @Inject constructor(
         // La inicialización tarda; fuera del hilo principal
         scope.launch(Dispatchers.IO) {
             MobileAds.initialize(context) {
+                sdkStarted = true
+                if (!consent.canRequestAds()) return@initialize
                 _ready.value = true
                 scope.launch(Dispatchers.Main) { preloadInterstitial() }
             }
@@ -97,7 +125,7 @@ class AdsManager @Inject constructor(
 
     /** Deja listo el anuncio del final del plan para que aparezca sin esperas. */
     fun preloadInterstitial() {
-        if (!_ready.value || interstitial != null || loadingInterstitial) return
+        if (!_ready.value || !consent.canRequestAds() || interstitial != null || loadingInterstitial) return
         loadingInterstitial = true
         InterstitialAd.load(
             context,
@@ -105,7 +133,8 @@ class AdsManager @Inject constructor(
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitial = ad
+                    // Si el consentimiento se retiró mientras cargaba, no se guarda
+                    if (consent.canRequestAds()) interstitial = ad
                     loadingInterstitial = false
                 }
 

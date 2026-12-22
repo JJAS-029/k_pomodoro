@@ -1,0 +1,1 @@
+{ "firestore": { "rules": "../../../../android/firebase/firestore.rules" }, "emulators": { "firestore": { "port": 8089 }, "ui": { "enabled": false } } }

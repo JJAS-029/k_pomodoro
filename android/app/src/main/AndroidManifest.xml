@@ -20,7 +20,7 @@
 
     <application
         android:name=".LabPomodoroApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -30,6 +30,13 @@
         android:theme="@style/Theme.LabPomodoro">
 
         <!-- AdMob: el ID sale de build.gradle.kts (de prueba hasta tener cuenta) -->
+        <!-- Analytics no usa el ID de publicidad ni sirve para anuncios; mide solo con consentimiento
+             (AnalyticsConsent lo concede según la región o el formulario de privacidad) -->
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_analytics_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />

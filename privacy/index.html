@@ -28,7 +28,7 @@
 <body>
 <main>
   <div class="brand"><img src="icon.png" alt="" width="56" height="56"><h1>Lab Pomodoro</h1></div>
-  <p class="muted">Política de privacidad · Privacy policy — 12 de noviembre de 2026 / November 12, 2026</p>
+  <p class="muted">Política de privacidad · Privacy policy — 22 de diciembre de 2026 / December 22, 2026</p>
   <nav><a href="#es">Español</a> · <a href="#en">English</a> · <a href="delete-account.html">Borrar mi cuenta / Delete my account</a> · <a href="terms.html">Condiciones / Terms</a></nav>
 
   <section id="es" lang="es">
@@ -38,25 +38,25 @@
     <h3>Lo que se queda en tu teléfono</h3>
     <ul>
       <li>Tu historial de sesiones de enfoque, tus elementos, medallas y ajustes.</li>
-      <li>Si eres Pro y activas <strong>Lugares</strong>: tu ubicación aproximada al iniciar un plan, para mostrarte dónde te concentras mejor. Las coordenadas nunca se suben a nuestros servidores. Para sugerir un nombre al lugar, Android puede consultar su servicio de direcciones.</li>
+      <li>Si eres Pro y activas <strong>Lugares</strong>: tu ubicación aproximada al iniciar un plan, para mostrarte dónde te concentras mejor. Las coordenadas nunca salen del teléfono: no se suben a nuestros servidores ni a las copias de seguridad de Android. Para sugerir un nombre al lugar (tu colonia o ciudad, nunca la calle), Android puede consultar su servicio de direcciones. Solo se ubica con la app abierta.</li>
     </ul>
 
     <h3>Si inicias sesión con Google (opcional)</h3>
     <ul>
-      <li><strong>Cuenta:</strong> usamos Firebase Authentication de Google. Guardamos tu nombre, tu correo y un identificador de usuario.</li>
-      <li><strong>Respaldo en la nube:</strong> una copia de tu historial, elementos, ajustes y los nombres de tus lugares (sin coordenadas), en Cloud Firestore de Google. Solo tú puedes leerla.</li>
-      <li><strong>Ligas (opcional):</strong> el apodo y el elemento que eliges como avatar, y tus minutos de enfoque de la semana. Las demás personas de tu grupo ven tu apodo, tu avatar y tus minutos.</li>
-      <li><strong>Salas de estudio (opcional):</strong> tu apodo, tu avatar y tu estado (esperando, enfocado, en pausa o fuera de la app), y el plan y la hora de inicio de la sala. Las personas de la sala ven tu apodo, tu avatar y tu estado. Al salir de la sala se borran tus datos de ella, y al salir quien la creó se borra la sala completa.</li>
+      <li><strong>Cuenta:</strong> usamos Firebase Authentication de Google. Firebase guarda tu nombre, tu correo y un identificador de usuario. No los copiamos a otro lado.</li>
+      <li><strong>Respaldo en la nube:</strong> una copia de tu historial (con tus notas y etiquetas), elementos, ajustes (como cuentas regresivas y plantillas), los nombres de tus lugares (sin coordenadas) y el modelo de tu teléfono, en Cloud Firestore de Google. Solo tú puedes leerla. Se actualiza sola al terminar cada plan; puedes apagarlo en <strong>Configuración › Respaldo en la nube</strong>.</li>
+      <li><strong>Ligas (opcional):</strong> el apodo y el elemento que eliges como avatar, y tus minutos de enfoque de la semana. Solo las demás personas de tu grupo ven tu apodo, tu avatar y tus minutos. Tu fila de cada semana se borra sola a las cuatro semanas.</li>
+      <li><strong>Salas de estudio (opcional):</strong> tu apodo (de entrada, tu primer nombre de Google; puedes cambiarlo), tu avatar y tu estado (esperando, enfocado, en descanso, en pausa, fuera de la app o terminado), y el plan y la hora de inicio de la sala. Las personas que tienen el código de la sala ven tu apodo, tu avatar y tu estado. Al salir de la sala se borran tus datos de ella, y al salir quien la creó se borra la sala completa. Las salas que nadie cierra se borran solas a los dos días.</li>
     </ul>
 
     <h3>Reloj (Wear OS)</h3>
     <p>Si usas la app del reloj, el teléfono y el reloj se pasan el estado del temporizador, el plan y los pomodoros que completaste en el reloj, directamente por Bluetooth o a través del servicio de Google que conecta tu reloj con tu teléfono. Esta información no pasa por nuestros servidores.</p>
 
     <h3>Estadísticas de uso</h3>
-    <p>Usamos Google Analytics para Firebase para saber cómo se usa la app (por ejemplo, cuándo se completa un pomodoro y su duración). Recopila un identificador de la instalación y datos del dispositivo. No incluye tu nombre ni tu correo.</p>
+    <p>Usamos Google Analytics para Firebase para saber cómo se usa la app (por ejemplo, cuándo se completa un pomodoro y su duración). Recopila un identificador de la instalación, datos del dispositivo y esos eventos. No incluye tu nombre, tu correo ni el identificador de publicidad, y no se usa para anuncios. Donde la ley pide consentimiento (como en la Unión Europea, el Reino Unido o Suiza), solo guarda identificadores si lo aceptas en el formulario de privacidad.</p>
 
     <h3>Anuncios (versión gratis)</h3>
-    <p>La versión gratis muestra anuncios de Google AdMob. AdMob puede usar el identificador de publicidad de tu dispositivo, tu dirección IP (ubicación aproximada) e información de uso para mostrar y medir anuncios. Donde la ley lo pide, te preguntamos antes si aceptas anuncios personalizados, y puedes cambiar tu decisión en Configuración. Con Pro no se muestran anuncios ni se carga AdMob.</p>
+    <p>La versión gratis muestra anuncios de Google AdMob. AdMob puede usar el identificador de publicidad de tu dispositivo, tu dirección IP (ubicación aproximada), información de uso y datos de diagnóstico y fallos para mostrar y medir anuncios y prevenir fraudes. Donde la ley lo pide, te preguntamos antes si aceptas anuncios personalizados, y puedes cambiar tu decisión en Configuración. Con Pro no se muestran anuncios ni se carga AdMob.</p>
 
     <h3>Compras</h3>
     <p>Las compras y suscripciones se hacen con Google Play. Nosotros solo recibimos si tu compra está activa; no vemos tus datos de pago.</p>
@@ -66,15 +66,15 @@
 
     <h3>Cuánto tiempo se guardan y cómo borrarlos</h3>
     <ul>
-      <li>Tu cuenta, tu respaldo y tu lugar en las ligas se guardan hasta que borras tu cuenta. Puedes hacerlo en la app: <strong>Configuración › Respaldo en la nube › Borrar mi cuenta</strong>, o pedirlo por correo (<a href="delete-account.html">ver cómo</a>).</li>
-      <li>Lo que está en tu teléfono se borra al desinstalar la app o al borrar sus datos en los ajustes de Android.</li>
+      <li>Tu cuenta, tu respaldo, tu lugar en las ligas y tu presencia en una sala se guardan hasta que borras tu cuenta (o antes, como se explica arriba). Las estadísticas de uso se guardan según el plazo de Google Analytics, como máximo 14 meses. Puedes hacerlo en la app: <strong>Configuración › Respaldo en la nube › Borrar mi cuenta</strong>, o pedirlo por correo (<a href="delete-account.html">ver cómo</a>).</li>
+      <li>Lo que está en tu teléfono se borra al desinstalar la app o al borrar sus datos en los ajustes de Android. Android no hace copia de seguridad de la app; para pasar tu progreso a otro teléfono usa el respaldo en la nube o el archivo de respaldo.</li>
     </ul>
 
     <h3>Niños</h3>
-    <p>Lab Pomodoro no está dirigida a menores de 13 años.</p>
+    <p>Lab Pomodoro no está dirigida a menores de 13 años, ni a menores de la edad en que tu país permite dar consentimiento por internet (hasta 16 años en el Espacio Económico Europeo).</p>
 
     <h3>Contacto</h3>
-    <p>Para dudas sobre privacidad: <a href="mailto:ciencia.koala@gmail.com">ciencia.koala@gmail.com</a>. Si cambiamos esta política, actualizaremos la fecha de arriba.</p>
+    <p>El responsable de tus datos es el desarrollador de Lab Pomodoro. Puedes escribir a <a href="mailto:ciencia.koala@gmail.com">ciencia.koala@gmail.com</a> para dudas sobre privacidad o para pedir acceso, corrección o borrado de tus datos, oponerte a su uso o retirar tu consentimiento. También puedes reclamar ante la autoridad de protección de datos de tu país. Si cambiamos esta política, actualizaremos la fecha de arriba.</p>
   </section>
 
   <section id="en" lang="en">
@@ -84,25 +84,25 @@
     <h3>What stays on your phone</h3>
     <ul>
       <li>Your history of focus sessions, your elements, medals and settings.</li>
-      <li>If you're Pro and turn on <strong>Places</strong>: your approximate location when you start a plan, to show you where you focus best. The coordinates are never uploaded to our servers. To suggest a name for the place, Android may query its address service.</li>
+      <li>If you're Pro and turn on <strong>Places</strong>: your approximate location when you start a plan, to show you where you focus best. The coordinates never leave your phone: they aren't uploaded to our servers or to Android backups. To suggest a name for the place (your neighborhood or city, never the street), Android may query its address service. Location is only checked while the app is open.</li>
     </ul>
 
     <h3>If you sign in with Google (optional)</h3>
     <ul>
-      <li><strong>Account:</strong> we use Google's Firebase Authentication. We store your name, your email and a user ID.</li>
-      <li><strong>Cloud backup:</strong> a copy of your history, elements, settings and the names of your places (without coordinates), in Google's Cloud Firestore. Only you can read it.</li>
-      <li><strong>Leagues (optional):</strong> the nickname and the element you pick as your avatar, and your focus minutes for the week. Other people in your group see your nickname, avatar and minutes.</li>
-      <li><strong>Study rooms (optional):</strong> your nickname, your avatar and your status (waiting, focusing, paused or away from the app), plus the room's plan and start time. People in the room see your nickname, avatar and status. When you leave a room your data in it is deleted, and when the person who created it leaves, the whole room is deleted.</li>
+      <li><strong>Account:</strong> we use Google's Firebase Authentication. Firebase stores your name, your email and a user ID. We don't copy them anywhere else.</li>
+      <li><strong>Cloud backup:</strong> a copy of your history (with your notes and tags), elements, settings (such as countdowns and templates), the names of your places (without coordinates) and your phone model, in Google's Cloud Firestore. Only you can read it. It updates by itself when each plan ends; you can turn that off in <strong>Settings › Cloud backup</strong>.</li>
+      <li><strong>Leagues (optional):</strong> the nickname and the element you pick as your avatar, and your focus minutes for the week. Only the other people in your group see your nickname, avatar and minutes. Your row for each week deletes itself after four weeks.</li>
+      <li><strong>Study rooms (optional):</strong> your nickname (at first, your Google first name; you can change it), your avatar and your status (waiting, focusing, on a break, paused, away from the app or done), plus the room's plan and start time. People who have the room code see your nickname, avatar and status. When you leave a room your data in it is deleted, and when the person who created it leaves, the whole room is deleted. Rooms nobody closes delete themselves after two days.</li>
     </ul>
 
     <h3>Watch (Wear OS)</h3>
     <p>If you use the watch app, your phone and watch exchange the timer status, your plan and the pomodoros you completed on the watch, directly over Bluetooth or through the Google service that connects your watch to your phone. This information doesn't go through our servers.</p>
 
     <h3>Usage statistics</h3>
-    <p>We use Google Analytics for Firebase to understand how the app is used (for example, when a pomodoro is completed and how long it was). It collects an installation ID and device information. It doesn't include your name or email.</p>
+    <p>We use Google Analytics for Firebase to understand how the app is used (for example, when a pomodoro is completed and how long it was). It collects an installation ID, device information and those events. It doesn't include your name, your email or the advertising ID, and it isn't used for ads. Where the law requires consent (such as in the European Union, the UK or Switzerland), it only stores identifiers if you accept in the privacy form.</p>
 
     <h3>Ads (free version)</h3>
-    <p>The free version shows ads from Google AdMob. AdMob may use your device's advertising ID, your IP address (approximate location) and usage information to show and measure ads. Where the law requires it, we ask you first whether you accept personalized ads, and you can change your choice in Settings. With Pro, no ads are shown and AdMob isn't loaded.</p>
+    <p>The free version shows ads from Google AdMob. AdMob may use your device's advertising ID, your IP address (approximate location), usage information and diagnostic and crash data to show and measure ads and to prevent fraud. Where the law requires it, we ask you first whether you accept personalized ads, and you can change your choice in Settings. With Pro, no ads are shown and AdMob isn't loaded.</p>
 
     <h3>Purchases</h3>
     <p>Purchases and subscriptions go through Google Play. We only learn whether your purchase is active; we never see your payment details.</p>
@@ -112,15 +112,15 @@
 
     <h3>How long we keep it and how to delete it</h3>
     <ul>
-      <li>Your account, backup and league spot are kept until you delete your account. You can do it in the app: <strong>Settings › Cloud backup › Delete my account</strong>, or ask us by email (<a href="delete-account.html">see how</a>).</li>
-      <li>What's on your phone is erased when you uninstall the app or clear its data in Android settings.</li>
+      <li>Your account, backup, league spot and presence in a room are kept until you delete your account (or sooner, as explained above). Usage statistics are kept for Google Analytics' retention period, 14 months at most. You can do it in the app: <strong>Settings › Cloud backup › Delete my account</strong>, or ask us by email (<a href="delete-account.html">see how</a>).</li>
+      <li>What's on your phone is erased when you uninstall the app or clear its data in Android settings. Android doesn't back up the app; to move your progress to another phone, use the cloud backup or the backup file.</li>
     </ul>
 
     <h3>Children</h3>
-    <p>Lab Pomodoro is not directed at children under 13.</p>
+    <p>Lab Pomodoro is not directed at children under 13, or under the age at which your country allows consenting online (up to 16 in the European Economic Area).</p>
 
     <h3>Contact</h3>
-    <p>Privacy questions: <a href="mailto:ciencia.koala@gmail.com">ciencia.koala@gmail.com</a>. If we change this policy, we'll update the date at the top.</p>
+    <p>The controller of your data is the developer of Lab Pomodoro. Write to <a href="mailto:ciencia.koala@gmail.com">ciencia.koala@gmail.com</a> with privacy questions or to request access, correction or deletion of your data, object to its use or withdraw your consent. You can also complain to your country's data protection authority. If we change this policy, we'll update the date at the top.</p>
   </section>
 </main>
 </body>

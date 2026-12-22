@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,6 +42,7 @@ import com.jjas.labpomodoro.data.backup.BackupRepository
 import com.jjas.labpomodoro.data.backup.BackupStatus
 import com.jjas.labpomodoro.data.remote.AccountRepository
 import com.jjas.labpomodoro.data.remote.AuthRepository
+import com.jjas.labpomodoro.data.repository.SettingsRepository
 import com.jjas.labpomodoro.ui.main.formattedDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +58,7 @@ class CloudBackupViewModel @Inject constructor(
     private val backup: BackupRepository,
     private val auth: AuthRepository,
     private val account: AccountRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
 
     /** Borrado de la cuenta: null sin hacer, o en curso / terminado / con error. */
@@ -66,6 +69,12 @@ class CloudBackupViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val info: StateFlow<BackupInfo?> = backup.info
     val status: StateFlow<BackupStatus> = backup.status
+    val autoBackup: StateFlow<Boolean> = settings.settings.map { it.autoBackup }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setAutoBackup(enabled: Boolean) {
+        viewModelScope.launch { settings.setAutoBackup(enabled) }
+    }
 
     init {
         viewModelScope.launch {
@@ -93,7 +102,8 @@ class CloudBackupViewModel @Inject constructor(
         _deletion.value = Deletion.Working
         viewModelScope.launch {
             _deletion.value = runCatching { account.deleteAccount(activityContext) }
-                .fold(onSuccess = { Deletion.Done }, onFailure = { Deletion.Failed })
+                // Cancelar el selector de cuenta no es un error: no se borró nada
+                .fold(onSuccess = { Deletion.Done }, onFailure = { if (it is GetCredentialCancellationException) null else Deletion.Failed })
         }
     }
 }
@@ -106,6 +116,7 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val info by viewModel.info.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
+    val autoBackup by viewModel.autoBackup.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val deletion by viewModel.deletion.collectAsStateWithLifecycle()
     var confirmRestore by rememberSaveable { mutableStateOf(false) }
@@ -137,10 +148,10 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     } ?: stringResource(R.string.set_backup_none),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(
-                    stringResource(R.string.set_backup_auto),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                SwitchRow(
+                    label = stringResource(R.string.set_backup_auto_switch),
+                    checked = autoBackup,
+                    onCheckedChange = viewModel::setAutoBackup,
                 )
                 val working = status is BackupStatus.Working
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {

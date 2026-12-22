@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.data.room
 
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,10 +26,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import java.security.SecureRandom
 import java.time.Clock
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
+import kotlin.random.asKotlinRandom
 
 /** Qué está haciendo cada quien en la sala. */
 enum class MemberStatus { WAITING, FOCUS, BREAK, PAUSED, AWAY, DONE, OFFLINE }
@@ -136,6 +140,8 @@ class StudyRoomRepository @Inject constructor(
                         "startedAt" to 0L,
                         "pausedAt" to 0L,
                         "pausedTotal" to 0L,
+                        // Firestore la borra sola (política TTL) si nadie la cierra
+                        "expiresAt" to expiresAt(),
                     )
                 ).await()
             }.isSuccess
@@ -180,6 +186,19 @@ class StudyRoomRepository @Inject constructor(
     suspend fun leave(stopTimer: Boolean) {
         lock.withLock { leaveLocked(stopTimer = false) }
         if (stopTimer) engine.reset()
+    }
+
+    /**
+     * Antes de borrar la cuenta: sale de la sala (y la cierra si es tuya) esperando al servidor,
+     * porque después ya no hay sesión con la que borrar. El plan en curso sigue.
+     */
+    suspend fun leaveForAccountDeletion() = lock.withLock {
+        val uid = auth.currentUser?.uid ?: return@withLock
+        val saved = settings.settings.first().studyRoom
+        val current = room
+        leaveLocked(stopTimer = false, awaitServer = true)
+        // La sala guardada pudo no haberse vuelto a abrir (sin red al arrancar)
+        if (saved.isNotBlank() && saved != current?.code) memberDoc(saved, uid).delete().await()
     }
 
     /** Se olvida del aviso de sala cerrada. */
@@ -236,7 +255,10 @@ class StudyRoomRepository @Inject constructor(
         "avatar" to avatarFor(auth.currentUser?.uid.orEmpty()),
         "status" to status.name,
         "updatedAt" to clock.millis(),
+        "expiresAt" to expiresAt(),
     )
+
+    private fun expiresAt() = Timestamp(Date(clock.millis() + ROOM_TTL_MILLIS))
 
     private fun attach(code: String) {
         detach()
@@ -289,9 +311,10 @@ class StudyRoomRepository @Inject constructor(
         _state.value = RoomState(current, shown, uid)
     }
 
-    private suspend fun leaveLocked(stopTimer: Boolean) {
+    private suspend fun leaveLocked(stopTimer: Boolean, awaitServer: Boolean = false) {
         val current = room
         val uid = auth.currentUser?.uid
+        val others = members.map { it.uid }.filter { it != uid }
         detach()
         room = null
         members = emptyList()
@@ -300,14 +323,24 @@ class StudyRoomRepository @Inject constructor(
         if (current != null && uid != null) {
             // Sin esperar al servidor: sin red, detener el plan se quedaría colgado aquí (con el
             // candado tomado). Firestore borra al volver la conexión
-            runCatching { memberDoc(current.code, uid).delete() }
-            if (current.hostUid == uid) runCatching { roomDoc(current.code).delete() }
+            val batch = firestore.batch()
+            batch.delete(memberDoc(current.code, uid))
+            if (current.hostUid == uid) {
+                // Borrar la sala no borra sus filas: el anfitrión se lleva también las de los demás
+                others.forEach { batch.delete(memberDoc(current.code, it)) }
+                batch.delete(roomDoc(current.code))
+            }
+            val commit = batch.commit()
+            // Si la sala ya no existe el lote entero se rechaza: al menos se borra la fila propia
+            if (awaitServer) runCatching { commit.await() }.onFailure { memberDoc(current.code, uid).delete().await() }
         }
         if (stopTimer) engine.reset()
     }
 
     private suspend fun closedByHost() {
-        if (room == null) return
+        val current = room ?: return
+        // Por si el anfitrión no alcanzó a borrar tu fila (versión anterior o sin red)
+        auth.currentUser?.uid?.let { uid -> runCatching { memberDoc(current.code, uid).delete() } }
         detach()
         room = null
         members = emptyList()
@@ -326,7 +359,10 @@ class StudyRoomRepository @Inject constructor(
         if (engine.roomLink === this) engine.roomLink = null
     }
 
-    private fun DocumentSnapshot.toRoom(): StudyRoom? {
+    /** Con tipos raros (escritos por un cliente modificado) la sala se trata como inexistente. */
+    private fun DocumentSnapshot.toRoom(): StudyRoom? = runCatching { parseRoom() }.getOrNull()
+
+    private fun DocumentSnapshot.parseRoom(): StudyRoom? {
         if (!exists()) return null
         val host = getString("host") ?: return null
         val defaults = SessionConfig()
@@ -348,7 +384,9 @@ class StudyRoomRepository @Inject constructor(
         )
     }
 
-    private fun DocumentSnapshot.toMember(): RoomMember? {
+    private fun DocumentSnapshot.toMember(): RoomMember? = runCatching { parseMember() }.getOrNull()
+
+    private fun DocumentSnapshot.parseMember(): RoomMember? {
         val nickname = getString("nickname") ?: return null
         return RoomMember(
             uid = id,
@@ -375,7 +413,11 @@ class StudyRoomRepository @Inject constructor(
         /** Las salas duran un día; después el código ya no sirve para entrar. */
         private const val ROOM_MAX_AGE_MILLIS = 24 * 60 * 60 * 1000L
 
-        fun newCode(random: Random = Random.Default): String = String(CharArray(CODE_LENGTH) { CODE_ALPHABET[random.nextInt(CODE_ALPHABET.length)] })
+        /** Las salas y sus filas abandonadas se borran solas a los dos días. */
+        private const val ROOM_TTL_MILLIS = 2 * ROOM_MAX_AGE_MILLIS
+
+        /** Aleatorio criptográfico: el código es lo único que protege una sala. */
+        fun newCode(random: Random = SecureRandom().asKotlinRandom()): String = String(CharArray(CODE_LENGTH) { CODE_ALPHABET[random.nextInt(CODE_ALPHABET.length)] })
 
         fun cleanNickname(nickname: String): String =
             nickname.trim().replace(Regex("\\s+"), " ").take(MAX_NICKNAME).ifEmpty { "Koala" }

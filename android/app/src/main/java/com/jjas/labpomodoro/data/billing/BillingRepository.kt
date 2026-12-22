@@ -82,6 +82,14 @@ class BillingRepository @Inject constructor(
 
     private val refreshLock = Mutex()
 
+    private val _purchasesChecked = MutableStateFlow(false)
+
+    /**
+     * true cuando Google Play ya respondió (o falló) la primera revisión de compras. En una
+     * instalación nueva de alguien con Pro, hasta entonces la app aún se cree gratis.
+     */
+    val purchasesChecked: StateFlow<Boolean> = _purchasesChecked.asStateFlow()
+
     private val purchasesListener = PurchasesUpdatedListener { result, purchases ->
         when (result.responseCode) {
             BillingResponseCode.OK -> scope.launch { handlePurchases(purchases.orEmpty(), fromCheckout = true) }
@@ -112,6 +120,7 @@ class BillingRepository @Inject constructor(
                     refresh()
                 } else {
                     _state.value = StoreState.Unavailable(unavailableMessage(result))
+                    _purchasesChecked.value = true
                 }
             }
 
@@ -133,12 +142,18 @@ class BillingRepository @Inject constructor(
         lastRefreshElapsed = SystemClock.elapsedRealtime()
         scope.launch {
             refreshLock.withLock {
-                if (!client.isReady) return@withLock
+                if (!client.isReady) {
+                    _purchasesChecked.value = true
+                    return@withLock
+                }
                 // Un fallo de la tienda nunca debe cerrar la app
                 runCatching {
-                    loadOffers()
+                    // Primero las compras: de ellas depende si se cargan anuncios al abrir
                     syncPurchases()
+                    _purchasesChecked.value = true
+                    loadOffers()
                 }.onFailure { _state.value = StoreState.Unavailable(context.getString(R.string.set_billing_no_response)) }
+                _purchasesChecked.value = true
             }
         }
     }

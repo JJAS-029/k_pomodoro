@@ -91,7 +91,7 @@
         <item quantity="other">%1$d sesiones</item>
     </plurals>
     <string name="set_backup_none">Aún no hay respaldo.</string>
-    <string name="set_backup_auto">Se respalda solo al terminar cada plan.</string>
+    <string name="set_backup_auto_switch">Respaldar al terminar cada plan</string>
     <string name="set_backup_now">Respaldar ahora</string>
     <string name="set_restore">Recuperar</string>
     <string name="set_cancel">Cancelar</string>

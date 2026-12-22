@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.data.league
 
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,6 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import java.time.Clock
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,6 +28,8 @@ data class LeagueProfile(
     val week: String?,
     val groupId: String?,
     val lastResult: LeagueResult?,
+    /** Grupo de la semana anterior: se guarda para borrar también esa fila al salir. */
+    val previousGroupId: String? = null,
 )
 
 /** Cómo le fue la semana pasada; [seen] = ya se mostró el aviso. */
@@ -82,6 +86,7 @@ class LeagueRepository @Inject constructor(
             week = data["week"] as? String,
             groupId = data["groupId"] as? String,
             lastResult = result,
+            previousGroupId = data["previousGroupId"] as? String,
         )
     }
 
@@ -97,6 +102,7 @@ class LeagueRepository @Inject constructor(
             week = null,
             groupId = null,
             lastResult = current?.lastResult,
+            previousGroupId = current?.previousGroupId,
         )
         enterWeek(uid, profile, weeklyXp)
     }
@@ -111,7 +117,11 @@ class LeagueRepository @Inject constructor(
         val profile = profile() ?: return@withLock
         val week = LeagueRules.weekId(clock.instant())
         if (profile.week == week) return@withLock
-        var updated = profile
+        // La fila de hace dos semanas ya no la lee nadie: se borra (las demás caducan solas)
+        profile.previousGroupId?.takeIf { it != profile.groupId }?.let { old ->
+            runCatching { group(old).collection("members").document(uid).delete().await() }
+        }
+        var updated = profile.copy(previousGroupId = profile.groupId)
         if (profile.groupId != null && profile.week != null) {
             val real = members(profile.groupId)
             val all = real + LeagueRules.bots(profile.groupId, profile.league, real.size, weekProgress = 1f)
@@ -120,7 +130,7 @@ class LeagueRepository @Inject constructor(
             if (rank > 0) {
                 val outcome = LeagueRules.outcome(profile.league, rank, ranking.size)
                 val to = LeagueRules.nextLeague(profile.league, outcome)
-                updated = profile.copy(
+                updated = updated.copy(
                     league = to,
                     lastResult = LeagueResult(profile.week, rank, ranking.size, outcome, profile.league, to, seen = false),
                 )
@@ -138,6 +148,8 @@ class LeagueRepository @Inject constructor(
                 "avatar" to profile.avatar,
                 "xp" to weeklyXp.coerceIn(0, MAX_XP),
                 "updatedAt" to FieldValue.serverTimestamp(),
+                // Firestore la borra sola (política TTL) aunque la persona desinstale sin salir
+                "expiresAt" to Timestamp(Date.from(clock.instant().plus(MEMBER_TTL))),
             )
         ).await()
         saveProfile(uid, profile.copy(week = week, groupId = groupId))
@@ -146,7 +158,7 @@ class LeagueRepository @Inject constructor(
     /** Busca lugar en el primer grupo con espacio; si todos están llenos, crea el siguiente. */
     private suspend fun claimSeat(week: String, league: League): String {
         var n = 0
-        while (true) {
+        while (n < MAX_GROUPS) {
             val id = "${week}_${league.ordinal}_$n"
             val ref = group(id)
             val claimed = firestore.runTransaction { tx ->
@@ -167,6 +179,7 @@ class LeagueRepository @Inject constructor(
             if (claimed) return id
             n++
         }
+        error("Sin lugar en las ligas de $week")
     }
 
     /** Publica los minutos de la semana en el grupo actual. */
@@ -188,27 +201,33 @@ class LeagueRepository @Inject constructor(
     /** Deja las ligas: se borra del grupo y del perfil. */
     suspend fun leave() = lock.withLock {
         val uid = uid ?: return@withLock
-        profile()?.groupId?.let { group(it).collection("members").document(uid).delete().await() }
+        val profile = profile()
+        listOfNotNull(profile?.groupId, profile?.previousGroupId).distinct().forEach {
+            group(it).collection("members").document(uid).delete().await()
+        }
         userDoc(uid).update("league", FieldValue.delete()).await()
     }
 
     /** Integrantes reales del grupo, en vivo. */
     fun observeMembers(groupId: String): Flow<List<LeagueMember>> = callbackFlow {
         val registration = group(groupId).collection("members").addSnapshotListener { snapshot, _ ->
-            if (snapshot != null) trySend(snapshot.documents.map { it.toMember() })
+            if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toMemberOrNull() })
         }
         awaitClose { registration.remove() }
     }
 
     private suspend fun members(groupId: String): List<LeagueMember> =
-        group(groupId).collection("members").get().await().documents.map { it.toMember() }
+        group(groupId).collection("members").get().await().documents.mapNotNull { it.toMemberOrNull() }
 
-    private fun com.google.firebase.firestore.DocumentSnapshot.toMember() = LeagueMember(
-        id = id,
-        nickname = getString("nickname").orEmpty(),
-        avatar = (getLong("avatar") ?: 1).toInt(),
-        xp = (getLong("xp") ?: 0).toInt(),
-    )
+    /** Una fila con tipos raros (escrita por un cliente modificado) se ignora en vez de cerrar la app. */
+    private fun com.google.firebase.firestore.DocumentSnapshot.toMemberOrNull() = runCatching {
+        LeagueMember(
+            id = id,
+            nickname = getString("nickname").orEmpty(),
+            avatar = (getLong("avatar") ?: 1).toInt(),
+            xp = (getLong("xp") ?: 0).toInt().coerceIn(0, MAX_XP),
+        )
+    }.getOrNull()
 
     private suspend fun saveProfile(uid: String, profile: LeagueProfile) {
         val data = mutableMapOf<String, Any?>(
@@ -217,6 +236,7 @@ class LeagueRepository @Inject constructor(
             "avatar" to profile.avatar,
             "week" to profile.week,
             "groupId" to profile.groupId,
+            "previousGroupId" to profile.previousGroupId,
         )
         profile.lastResult?.let { r ->
             data["lastResult"] = mapOf(
@@ -232,5 +252,11 @@ class LeagueRepository @Inject constructor(
 
         /** Una semana entera de minutos: más que eso no puede ser real. */
         const val MAX_XP = 7 * 24 * 60
+
+        /** Grupos que se prueban por semana y liga antes de rendirse (30 personas cada uno). */
+        private const val MAX_GROUPS = 1_000
+
+        /** Las filas de una semana sirven para cerrarla; después de cuatro ya no hacen falta. */
+        private val MEMBER_TTL = java.time.Duration.ofDays(28)
     }
 }

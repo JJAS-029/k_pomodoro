@@ -5,6 +5,8 @@ import com.jjas.labpomodoro.core.runWhenIdle
 import android.app.Application
 import com.jjas.labpomodoro.core.di.ApplicationScope
 import com.jjas.labpomodoro.data.billing.BillingRepository
+import com.jjas.labpomodoro.data.remote.AnalyticsConsent
+import com.jjas.labpomodoro.data.repository.UserProfileRepository
 import com.jjas.labpomodoro.data.room.StudyRoomRepository
 import com.jjas.labpomodoro.wear.WearSync
 import com.jjas.labpomodoro.service.AutoBackup
@@ -60,10 +62,16 @@ class LabPomodoroApp : Application() {
 
     @Inject lateinit var wearSync: Lazy<WearSync>
 
+    @Inject lateinit var analyticsConsent: AnalyticsConsent
+
+    @Inject lateinit var userProfile: Lazy<UserProfileRepository>
+
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onCreate() {
         super.onCreate()
+        // Antes del primer evento: sin esto Analytics se queda con el "denegado" del manifiesto
+        analyticsConsent.refresh()
         timerEffects.start()
         rewardSync.start()
         focusSound.start()
@@ -84,6 +92,7 @@ class LabPomodoroApp : Application() {
             leagueSync.get().start()
             studyRooms.get().start()
             wearSync.get().start()
+            scope.launch { runCatching { userProfile.get().forgetLegacyProfile() } }
         }
     }
 }
