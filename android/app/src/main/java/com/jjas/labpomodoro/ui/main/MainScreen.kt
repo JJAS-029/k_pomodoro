@@ -1544,6 +1544,7 @@ private fun PlanEditorSheet(
                 stringResource(R.string.plan_trim_note, remainder, config.totalHours),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 6.dp),
             )
         }
         // "Solo para el próximo plan" va junto a lo que afecta (duraciones), no junto a las metas

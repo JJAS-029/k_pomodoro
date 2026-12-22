@@ -387,7 +387,7 @@
     <string name="main_finished_elements">Elementos por ver en el laboratorio</string>
     <string name="plan_start_this">Iniciar este plan</string>
     <string name="plan_done">Listo</string>
-    <string name="plan_trim_note">El último pomodoro dura %1$d min para sumar justo %2$d h</string>
+    <string name="plan_trim_note">El último pomodoro dura %1$d min para sumar justo %2$d h.</string>
     <string name="a11y_time_left_single">Quedan %1$s</string>
     <string name="a11y_first_pomodoro">Primer pomodoro: %1$s</string>
     <string name="a11y_and">%1$s y %2$s</string>

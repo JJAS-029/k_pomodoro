@@ -1,6 +1,5 @@
 package com.jjas.labpomodoro.ui.guide
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.HorizontalDivider
@@ -21,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -97,7 +97,7 @@ private val LongColor = LiquidPalette.liquid(SessionType.LONG_BREAK, SEED, 7)
 fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideViewModel = hiltViewModel()) {
     val pages: List<@Composable () -> Unit> = if (intro) {
         listOf(
-            { WelcomePage() },
+            { WelcomePage(intro = true) },
             { LabPage() },
             // Versión corta: solo los botones, para que quepa sin desplazarse
             {
@@ -131,7 +131,13 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
                 .readableWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.prog_guide_skip), finish, navigation = false)
+            if (intro) {
+                ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.prog_guide_skip), finish, navigation = false)
+            } else {
+                // Abierta desde el menú: se regresa con la flecha, como en las demás pantallas
+                // (desplazada para que la flecha quede donde está en ellas)
+                ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.nav_back), finish, Modifier.offset(x = (-16).dp))
+            }
 
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
                 Column(
@@ -206,6 +212,7 @@ private fun LegendRow(symbol: @Composable () -> Unit, text: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) { symbol() }
+        Spacer(Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -218,22 +225,18 @@ private fun LegendIcon(icon: Int, tint: Color) {
 @Composable
 private fun LabPage() {
     PageTitle(stringResource(R.string.prog_guide_lab_title))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            // Mínimo, no fijo: con letra grande el nombre de abajo no se encima
-            .heightIn(min = 220.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-    ) {
+    // Alto fijo en el dibujo (no weight: dentro del desplazamiento no hay alto que repartir) y el
+    // nombre debajo, así con letra grande no se encima
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            VesselView(VesselShape.ERLENMEYER, 0.6f, WorkColor, Color.Transparent, LiquidEffect.VAPOR, animate = true, modifier = Modifier.weight(1f).width(130.dp))
+            VesselView(VesselShape.ERLENMEYER, 0.6f, WorkColor, Color.Transparent, LiquidEffect.VAPOR, animate = true, modifier = Modifier.size(130.dp, 190.dp))
             Text(stringResource(R.string.prog_guide_work), color = WorkColor, style = MaterialTheme.typography.titleMedium)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             VesselView(
                 VesselShape.ROUND_FLASK, 0.4f, ShortColor,
                 LiquidPalette.bubble(SessionType.SHORT_BREAK, SEED, 1), LiquidEffect.BUBBLES, animate = true,
-                modifier = Modifier.weight(1f).width(130.dp),
+                modifier = Modifier.size(130.dp, 190.dp),
             )
             Text(stringResource(R.string.prog_guide_break), color = ShortColor, style = MaterialTheme.typography.titleMedium)
         }
@@ -269,6 +272,7 @@ private fun SymbolsPage() {
     LegendRow({ PlanDotView(PlanDot(DotState.CURRENT, WorkColor, false), 12.dp) }, stringResource(R.string.prog_guide_legend_current))
     LegendRow({ PlanDotView(PlanDot(DotState.PENDING, WorkColor, false), 12.dp) }, stringResource(R.string.prog_guide_legend_pending))
     LegendRow({ PlanDotView(PlanDot(DotState.SKIPPED, WorkColor, false), 12.dp) }, stringResource(R.string.prog_guide_legend_skipped))
+    Spacer(Modifier.height(8.dp))
     Body(stringResource(R.string.prog_guide_symbols_gap))
 }
 
@@ -425,15 +429,17 @@ private fun LeagueChip(league: League) {
 
 /** Saludo para quien abre la app por primera vez. */
 @Composable
-private fun WelcomePage() {
+private fun WelcomePage(intro: Boolean = false) {
     KoalaAvatar()
     Spacer(Modifier.height(20.dp))
     PageTitle(stringResource(R.string.prog_guide_welcome_title))
     Body(stringResource(R.string.prog_guide_welcome_body1))
     Spacer(Modifier.height(12.dp))
     Body(stringResource(R.string.prog_guide_welcome_body2))
-    Spacer(Modifier.height(12.dp))
-    Body(stringResource(R.string.prog_guide_welcome_body3))
+    if (intro) {
+        Spacer(Modifier.height(12.dp))
+        Body(stringResource(R.string.prog_guide_welcome_body3))
+    }
 }
 
 /** Una entrada del menú en la guía: su ícono, su nombre y lo que hace. */

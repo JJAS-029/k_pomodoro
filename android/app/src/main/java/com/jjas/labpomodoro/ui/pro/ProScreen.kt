@@ -158,6 +158,8 @@ private fun ProActiveBadge() {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
     }
+    // La barra deja 16 dp al final (pensados para íconos); el contenido va a 24
+    Spacer(Modifier.width(8.dp))
 }
 
 @Composable

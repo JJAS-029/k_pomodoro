@@ -369,7 +369,7 @@
     <string name="main_finished_elements">Elements to look at in the lab</string>
     <string name="plan_start_this">Start this plan</string>
     <string name="plan_done">Done</string>
-    <string name="plan_trim_note">The last pomodoro lasts %1$d min so the plan adds up to exactly %2$d h</string>
+    <string name="plan_trim_note">The last pomodoro lasts %1$d min so the plan adds up to exactly %2$d h.</string>
     <string name="a11y_time_left_single">%1$s left</string>
     <string name="a11y_first_pomodoro">First pomodoro: %1$s</string>
     <string name="a11y_and">%1$s and %2$s</string>
