@@ -19,14 +19,11 @@
     <string name="main_session_of">Sesión %1$d de %2$d</string>
     <string name="main_session_description_next">Sesión %1$d de %2$d. Después: %3$s</string>
     <string name="main_session_description_last">Sesión %1$d de %2$d. Última sesión</string>
-    <string name="main_label_with_element">%1$s · %2$s</string>
     <string name="main_pip_done">¡Listo!</string>
 
     <!-- Pantalla principal -->
     <string name="main_focus_sound_title">Sonido de concentración</string>
     <string name="main_dock_settings">Ajustes</string>
-    <string name="main_dock_achievements">Logros</string>
-    <string name="main_dock_progress">Progreso</string>
     <string name="main_dock_pro">Pro</string>
     <string name="main_dock_guide">Guía</string>
     <string name="main_dock_ambient">Ambiente</string>
@@ -187,13 +184,6 @@
     <string name="main_menu_plan_desc">Alargar, sumar o quitar pomodoros</string>
     <string name="main_menu_ambient_desc">Solo el recipiente y el reloj, atenuados</string>
     <string name="main_menu_sound_desc">Ruido, lluvia u olas mientras trabajas</string>
-    <string name="main_menu_achievements_desc">Tabla periódica, sintetizador y liga</string>
-    <string name="main_menu_progress_desc">Estadísticas y medallas</string>
-    <string name="main_menu_settings_desc">Plan, avisos, idioma y respaldo</string>
-    <string name="main_menu_guide_desc">Cómo funciona Lab Pomodoro</string>
-    <string name="main_menu_pro_desc">Sin anuncios y más funciones</string>
-    <string name="main_menu_sign_in_desc">Respaldo en la nube y ligas</string>
-    <string name="main_menu_sign_out_desc">Cerrar sesión de tu cuenta de Google</string>
     <string name="tag_question">¿En qué vas a trabajar?</string>
     <string name="tag_none">Sin etiqueta</string>
     <string name="tag_add">+ Etiqueta</string>
@@ -209,7 +199,7 @@
     <string name="main_plan_customized">Plan ajustado · Editar</string>
     <string name="main_edit_plan">Ajustar este plan</string>
     <string name="main_plan_editor_title">Este plan</string>
-    <string name="main_plan_editor_hint">Estos cambios son solo para el próximo plan. Tu plan de siempre sigue en Configuración.</string>
+    <string name="main_plan_editor_hint">Estos cambios son solo para el próximo plan. Tu plan de siempre sigue en Ajustes.</string>
     <string name="main_plan_reset">Usar mi plan de siempre</string>
     <string name="main_plan_save_default">Guardar como mi plan de siempre</string>
     <string name="main_menu_section_lab">Laboratorio</string>
@@ -357,7 +347,6 @@
     <string name="bubble_dismiss">Descartar</string>
     <string name="tag_edit_a11y">Editar etiqueta</string>
     <string name="tag_change_a11y">Cambiar etiqueta</string>
-    <string name="tag_color_a11y">Color %1$d</string>
     <plurals name="a11y_minutes">
         <item quantity="one">%d minuto</item>
         <item quantity="many">%d minutos</item>
@@ -368,7 +357,6 @@
         <item quantity="many">%d segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
-    <string name="a11y_time_left">Quedan %1$s y %2$s</string>
     <string name="goals_section">Metas · se guardan para todos tus planes</string>
     <string name="main_menu_glassware_desc">Recipientes y mecheros para tu laboratorio</string>
     <string name="goal_ring_today">Hoy</string>
@@ -376,4 +364,34 @@
     <string name="ambient_back_a11y">Volver al temporizador</string>
     <string name="tag_delete_confirm_title">¿Borrar «%1$s»?</string>
     <string name="tag_delete_confirm_text">Las sesiones pasadas conservan su tiempo, solo que sin esta etiqueta.</string>
+    <string name="plan_long_press_hint">Mantén presionada una plantilla o etiqueta para editarla o borrarla</string>
+    <string name="template_delete_a11y">Borrar plantilla</string>
+    <string name="field_tag_name">Nombre de la etiqueta</string>
+    <string name="field_template_name">Nombre de la plantilla</string>
+    <string name="field_note">Lo que lograste</string>
+    <string name="field_place_name">Nombre del lugar</string>
+    <string name="field_countdown_name">Evento</string>
+    <string name="field_nickname">Apodo</string>
+    <string name="field_code">Código</string>
+    <string name="main_session_ends">Sesión %1$d de %2$d · Termina %3$s</string>
+    <string name="main_reagent_a11y">Reactivo: %1$s. Abrir su ficha</string>
+    <plurals name="main_finished_today">
+        <item quantity="one">Hoy: %1$d pomodoro</item>
+        <item quantity="many">Hoy: %1$d pomodoros</item>
+        <item quantity="other">Hoy: %1$d pomodoros</item>
+    </plurals>
+    <plurals name="main_finished_streak">
+        <item quantity="one">racha de %1$d día con meta</item>
+        <item quantity="many">racha de %1$d días con meta</item>
+        <item quantity="other">racha de %1$d días con meta</item>
+    </plurals>
+    <string name="main_finished_elements">Elementos por ver en el laboratorio</string>
+    <string name="plan_start_this">Iniciar este plan</string>
+    <string name="plan_done">Listo</string>
+    <string name="plan_trim_note">El último pomodoro dura %1$d min para sumar justo %2$d h</string>
+    <string name="a11y_time_left_single">Quedan %1$s</string>
+    <string name="a11y_first_pomodoro">Primer pomodoro: %1$s</string>
+    <string name="a11y_and">%1$s y %2$s</string>
+    <string name="a11y_count_of">%1$d de %2$d</string>
+    <string name="a11y_completed">Completado</string>
 </resources>

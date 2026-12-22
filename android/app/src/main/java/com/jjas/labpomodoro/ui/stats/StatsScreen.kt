@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import com.jjas.labpomodoro.ui.components.STAT_CARD_MIN_HEIGHT
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.border
 import com.jjas.labpomodoro.ui.components.wavyAmplitude
@@ -174,20 +176,16 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        // Estado vacío con salida: volver al temporizador
+                        FilledTonalButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
+                            Text(stringResource(R.string.prog_empty_start))
+                        }
                     } else {
                         Charts(current.stats)
                     }
-                    Section(
-                        stringResource(R.string.heat_section),
-                        pluralStringResource(R.plurals.heat_subtitle, current.activeDays, current.activeDays),
-                    )
-                    YearHeatmapView(current.year)
+                    // Primero todo lo que sigue al filtro (7 días / 30 días / todo)...
                     Section(stringResource(R.string.tag_stats_section), stringResource(R.string.tag_stats_subtitle))
                     Tags(current.tags)
-                    if (current.notes.isNotEmpty()) {
-                        Section(stringResource(R.string.note_section), stringResource(R.string.note_section_subtitle))
-                        Notes(current.notes)
-                    }
                     Section(stringResource(R.string.prog_places_section))
                     Places(
                         ui = current.places,
@@ -196,6 +194,22 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
                         onDisable = { viewModel.setPlacesEnabled(false) },
                         onRename = viewModel::renamePlace,
                     )
+                    // ...y al final lo que no depende de él: el año y el diario
+                    Section(
+                        stringResource(R.string.heat_section),
+                        pluralStringResource(R.plurals.heat_subtitle, current.activeDays, current.activeDays),
+                    )
+                    YearHeatmapView(current.year)
+                    Section(stringResource(R.string.note_section), stringResource(R.string.note_section_subtitle))
+                    if (current.notes.isNotEmpty()) {
+                        Notes(current.notes)
+                    } else {
+                        Text(
+                            stringResource(R.string.note_section_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -256,7 +270,8 @@ private fun Medals(medals: List<MedalProgress>) {
 private fun Tile(value: String, label: String, modifier: Modifier = Modifier) {
     // TalkBack lee la cifra y su etiqueta juntas
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.semantics(mergeDescendants = true) {}) {
-        Column(Modifier.padding(vertical = 14.dp, horizontal = 12.dp)) {
+        // Todas las tarjetas de cifras del mismo alto, aunque una etiqueta ocupe dos líneas
+        Column(Modifier.heightIn(min = STAT_CARD_MIN_HEIGHT).padding(vertical = 14.dp, horizontal = 12.dp)) {
             Text(value, style = MaterialTheme.typography.titleLarge)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -293,6 +308,7 @@ private fun Charts(stats: FocusStats) {
 
     val timeline = stats.timeline
     val monthly = stats.range == StatsRange.ALL
+    val todayLabel = stringResource(R.string.goal_ring_today)
     Section(
         stringResource(if (monthly) R.string.prog_by_month else R.string.prog_by_day),
         stringResource(R.string.prog_tap_bar),
@@ -302,6 +318,8 @@ private fun Charts(stats: FocusStats) {
         labels = timeline.mapIndexed { i, b ->
             when {
                 monthly -> b.start.month.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
+                // En 7 días la última barra se llama "Hoy"
+                timeline.size <= 7 && i == timeline.lastIndex -> todayLabel
                 timeline.size <= 7 -> weekdayShort(b.start.dayOfWeek, locale)
                 // En 30 días, una etiqueta por semana
                 (timeline.size - 1 - i) % 7 == 0 -> b.start.dayOfMonth.toString()
@@ -312,6 +330,8 @@ private fun Charts(stats: FocusStats) {
             val b = timeline[i]
             value(if (monthly) month.format(b.start) else day.format(b.start), b.seconds)
         },
+        todayIndex = timeline.lastIndex.takeIf { it >= 0 },
+        maxLabel = timeline.maxOfOrNull { it.seconds }?.takeIf { it > 0 }?.let { formatFocus(it, resources) },
     )
 
     // En "7 días" sería la misma gráfica de arriba en otro orden: solo con 30 días o todo
@@ -466,6 +486,7 @@ private fun PlaceRow(place: PlaceTotal, maxSeconds: Long, onRename: (Long, Strin
                     value = name,
                     onValueChange = { name = it.take(30) },
                     singleLine = true,
+                    label = { Text(stringResource(R.string.field_place_name)) },
                     placeholder = { Text(stringResource(R.string.prog_place_hint), textAlign = TextAlign.Start) },
                 )
             },
@@ -629,7 +650,13 @@ private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int, prize
     Section(stringResource(R.string.challenge_section), pluralStringResource(R.plurals.challenge_days_left, daysLeft, daysLeft))
     challenges.forEach { challenge ->
         val target = challenge.kind.target
-        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        val countSpoken = if (challenge.done) {
+            stringResource(R.string.a11y_completed)
+        } else {
+            stringResource(R.string.a11y_count_of, challenge.current.coerceAtMost(target), target)
+        }
+        // Cada reto se lee de una vez: título, avance, barra y premio
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     pluralStringResource(challenge.kind.titleRes(), target, target),
@@ -640,6 +667,7 @@ private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int, prize
                     if (challenge.done) "✓" else "${challenge.current.coerceAtMost(target)}/$target",
                     style = MaterialTheme.typography.titleSmall,
                     color = if (challenge.done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { contentDescription = countSpoken },
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -648,7 +676,7 @@ private fun Challenges(challenges: List<ChallengeProgress>, daysLeft: Int, prize
             if (challenge.done && prize != null) {
                 // Qué elemento dio el reto, con su ficha
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    ElementTile(prize, discovered = true, size = 28.dp)
+                    ElementTile(prize, discovered = true, size = 28.dp, decorative = true)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.challenge_done_prize, prize.localizedName()),

@@ -173,9 +173,6 @@
     <string name="prog_guide_open_menu">Open the menu</string>
     <string name="prog_guide_in_menu">In the menu</string>
     <string name="prog_guide_menu_settings">Settings: your usual plan, alerts, appearance and data</string>
-    <string name="prog_guide_menu_achievements">Lab: periodic table and synthesizer</string>
-    <string name="prog_guide_menu_progress">Your progress: statistics, medals and league</string>
-    <string name="prog_guide_menu_ambient">Instant ambient mode (Pro)</string>
     <string name="prog_guide_menu_help">See this guide again</string>
     <string name="prog_guide_controls_notification">The same controls show up in the notification.</string>
 
@@ -259,4 +256,8 @@
     <string name="challenge_done_prize">Done! You got: %1$s</string>
     <string name="prog_medal_cell_earned">%1$s. Earned, %2$s</string>
     <string name="prog_medal_cell_progress">%1$s. In progress, %2$d%%</string>
+    <string name="prog_guide_done">Done</string>
+    <string name="chart_max">Max %1$s</string>
+    <string name="prog_empty_start">Start a pomodoro</string>
+    <string name="note_section_empty">When a pomodoro ends, jot down what you got done and it will show up here.</string>
 </resources>

@@ -17,3 +17,6 @@ val READABLE_WIDTH = 640.dp
  */
 fun Modifier.readableWidth(max: Dp = READABLE_WIDTH): Modifier =
     fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = max)
+
+/** Alto mínimo de las tarjetas de cifras (laboratorio y estadísticas), para que una fila quede pareja. */
+val STAT_CARD_MIN_HEIGHT = 84.dp

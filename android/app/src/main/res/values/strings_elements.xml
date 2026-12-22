@@ -32,7 +32,6 @@
 
     <!-- Casilla de la tabla (accesibilidad) -->
     <string name="el_tile_undiscovered">%1$s, not discovered</string>
-    <string name="el_tile_quantity">%1$s, %2$d</string>
     <string name="el_legend_hint">Tap a family to highlight it in the table</string>
 
     <!-- Pantalla de logros -->
@@ -202,4 +201,7 @@
     <string name="el_list_undiscovered">%1$s · not discovered yet</string>
     <string name="el_zoom_hint">Swipe sideways to see the whole table.</string>
     <string name="el_synth_keep_note">If an element reaches 0 it stays discovered and keeps its mastery.</string>
+    <string name="el_tile_have">you have %1$d</string>
+    <string name="el_tile_mastery">%1$s mastery</string>
+    <string name="el_search_clear">Clear search</string>
 </resources>

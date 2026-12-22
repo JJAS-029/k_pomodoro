@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
@@ -48,6 +51,10 @@ fun BarChart(
     describe: (Int) -> String,
     modifier: Modifier = Modifier,
     height: Dp = 140.dp,
+    // Barra de hoy (o del mes en curso): su etiqueta va resaltada
+    todayIndex: Int? = null,
+    // Valor de la barra más alta, junto a una línea guía arriba
+    maxLabel: String? = null,
 ) {
     val peak = values.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }?.index
     var selected by remember(values) { mutableStateOf<Int?>(null) }
@@ -82,12 +89,22 @@ fun BarChart(
         },
     ) {
         // Lo que dice la barra destacada (la más alta o la que se tocó)
-        Text(
-            text = focus?.let { describe(it) } ?: noDataPeriod,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = focus?.let { describe(it) } ?: noDataPeriod,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            if (maxLabel != null && peak != null) {
+                Text(
+                    stringResource(R.string.chart_max, maxLabel),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
+        }
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -124,17 +141,25 @@ fun BarChart(
                 }
                 drawPath(path, if (i == focus) accent else muted)
             }
-            // Línea base fina
+            // Línea base fina y, punteada, la del máximo
             drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            if (maxLabel != null && peak != null) {
+                drawLine(
+                    grid, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
+                )
+            }
         }
         // Las letras del eje ya van en la descripción de la gráfica: TalkBack no las lee sueltas
         Row(Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {}) {
-            labels.forEach { label ->
+            labels.forEachIndexed { i, label ->
+                val today = i == todayIndex
                 Box(Modifier.weight(1f)) {
                     Text(
                         label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (today) FontWeight.Bold else null,
+                        color = if (today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         modifier = Modifier.fillMaxWidth(),

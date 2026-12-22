@@ -109,7 +109,13 @@ fun PodcastBanner(podcast: Podcast, modifier: Modifier = Modifier) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            TextButton(onClick = { context.openUrl(podcast.spotifyUrl) }) { Text(stringResource(R.string.main_podcast_listen)) }
+            // Toda la tarjeta abre el podcast: "Escuchar" es solo la indicación, sin un segundo botón
+            Text(
+                stringResource(R.string.main_podcast_listen),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
         }
     }
 }

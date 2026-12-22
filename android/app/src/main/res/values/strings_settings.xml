@@ -302,4 +302,5 @@
     <string name="set_league_leave_text">You\'ll leave your group and won\'t appear in its ranking anymore. You can join again whenever you want.</string>
     <string name="set_league_leave_yes">Leave</string>
     <string name="set_league_stay">Stay</string>
+    <string name="set_league_sign_in_failed">Could not sign in. Check your connection and try again.</string>
 </resources>

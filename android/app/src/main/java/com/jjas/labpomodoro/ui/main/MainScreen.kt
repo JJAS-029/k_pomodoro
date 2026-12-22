@@ -2,6 +2,15 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import android.view.accessibility.AccessibilityManager
+import com.jjas.labpomodoro.ui.components.spokenTimeLeft
+import com.jjas.labpomodoro.ui.components.spokenDuration
+import com.jjas.labpomodoro.domain.model.PlanRounding
+import com.jjas.labpomodoro.domain.model.Element
+import androidx.compose.material3.minimumInteractiveComponentSize
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import com.jjas.labpomodoro.ui.components.edgeToEdgeScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.jjas.labpomodoro.ui.components.LocalReduceMotion
@@ -183,6 +192,7 @@ fun MainScreen(
     onOpenSettings: () -> Unit,
     onOpenAchievements: () -> Unit,
     onOpenPro: () -> Unit,
+    onOpenElement: (Int) -> Unit = { onOpenAchievements() },
     onOpenGuide: () -> Unit,
     onOpenGuideIntro: () -> Unit = onOpenGuide,
     onOpenStats: () -> Unit = {},
@@ -294,8 +304,12 @@ fun MainScreen(
     var ambient by remember { mutableStateOf(false) }
     var lastTouch by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     val ambientDelay = timer.ambientDelayMillis
-    LaunchedEffect(ambientDelay, lastTouch) {
-        if (ambientDelay != null) {
+    // Con TalkBack (exploración táctil) no se entra solo: no se "toca" la pantalla como de costumbre
+    val touchExploration = remember(context) {
+        context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+    }
+    LaunchedEffect(ambientDelay, lastTouch, touchExploration) {
+        if (ambientDelay != null && !touchExploration) {
             delay(ambientDelay)
             ambient = true
         }
@@ -375,6 +389,11 @@ fun MainScreen(
                 onGoalChange = goalViewModel::setGoal,
                 weekGoal = goal.weekGoal,
                 onWeekGoalChange = goalViewModel::setWeeklyGoal,
+                onDone = { planEditor = false },
+                onStart = {
+                    planEditor = false
+                    onStart()
+                },
             )
         }
     } else if (planEditor) {
@@ -479,6 +498,7 @@ fun MainScreen(
                     onDismissSummary = timerViewModel::dismissSummary,
                     onOpenSettings = onOpenSettings,
                     onOpenAchievements = onOpenAchievements,
+                    onOpenElement = onOpenElement,
                     onOpenPro = onOpenPro,
                     onOpenGuide = onOpenGuide,
                     onOpenStats = onOpenStats,
@@ -515,6 +535,7 @@ data class MainActions(
     val onDismissSummary: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     val onOpenAchievements: () -> Unit = {},
+    val onOpenElement: (Int) -> Unit = {},
     val onOpenPro: () -> Unit = {},
     val onOpenGuide: () -> Unit = {},
     val onOpenStats: () -> Unit = {},
@@ -611,8 +632,8 @@ private fun MainContent(
                 when (timer) {
                     null -> LoadingIndicator()
                     is TimerUi.Idle -> IdlePanel(timer, clockColor, tags, tagActions, actions.onOpenPlanEditor)
-                    is TimerUi.Active -> ActivePanel(timer, clockColor, tags, actions.onOpenTags)
-                    is TimerUi.Finished -> FinishedPanel(timer)
+                    is TimerUi.Active -> ActivePanel(timer, clockColor, tags, actions.onOpenTags, actions.onOpenElement)
+                    is TimerUi.Finished -> FinishedPanel(timer, goal, discoveries, actions.onOpenAchievements)
                 }
                 if (!wide && timer is TimerUi.Active) {
                     Spacer(Modifier.height(16.dp))
@@ -648,7 +669,9 @@ private fun MainContent(
                             .weight(1f - WIDE_VESSEL_WEIGHT)
                             .fillMaxHeight()
                             .padding(bottom = 84.dp)
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(rememberScrollState())
+                            // Margen para que las fichas que se deslizan lleguen al borde
+                            .padding(horizontal = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                         content = panelBlock,
@@ -787,7 +810,18 @@ private const val WIDE_VESSEL_WEIGHT = 0.45f
 @Composable
 private fun Celebrations(timer: TimerUi?, discoveries: List<Discovery>, medals: List<Medal>, goal: Celebration? = null) {
     var celebration by remember { mutableStateOf<Celebration?>(null) }
-    LaunchedEffect(goal) { if (goal != null) celebration = goal }
+    // Una sola ráfaga por evento: al terminar un pomodoro pueden llegar juntos el aviso, el
+    // elemento, la medalla y el fin del plan; dentro de la misma ventana solo gana el más importante
+    var lastAt by remember { mutableLongStateOf(0L) }
+    var lastPriority by remember { mutableIntStateOf(-1) }
+    fun celebrate(next: Celebration, priority: Int) {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastAt < CELEBRATION_WINDOW_MS && priority <= lastPriority) return
+        lastAt = now
+        lastPriority = priority
+        celebration = next
+    }
+    LaunchedEffect(goal) { if (goal != null) celebrate(goal, priority = 3) }
 
     val active = timer as? TimerUi.Active
     // Se recuerda al girar la pantalla para no repetir la ráfaga
@@ -798,7 +832,7 @@ private fun Celebrations(timer: TimerUi?, discoveries: List<Discovery>, medals: 
         lastCompleted = now
         if (before != null && now > before) {
             val color = active.dots.lastOrNull { it.state == DotState.DONE }?.color ?: active.vessel.liquid
-            celebration = Celebration(System.nanoTime(), listOf(color, lerp(color, Color.White, 0.5f)), originY = 0.35f)
+            celebrate(Celebration(System.nanoTime(), listOf(color, lerp(color, Color.White, 0.5f)), originY = 0.35f), priority = 0)
         }
     }
 
@@ -809,7 +843,7 @@ private fun Celebrations(timer: TimerUi?, discoveries: List<Discovery>, medals: 
             finishedCelebrated = false
         } else if (!finishedCelebrated && finished.workSessions > 0) {
             finishedCelebrated = true
-            celebration = Celebration(System.nanoTime(), ConfettiPalette, big = true, originY = 0.45f)
+            celebrate(Celebration(System.nanoTime(), ConfettiPalette, big = true, originY = 0.45f), priority = 3)
         }
     }
 
@@ -819,7 +853,7 @@ private fun Celebrations(timer: TimerUi?, discoveries: List<Discovery>, medals: 
         val before = lastRewards
         lastRewards = rewards.size
         if (before >= 0 && rewards.size > before) {
-            celebration = Celebration(System.nanoTime(), rewards.map { it.element.look().color }, originY = 0.12f)
+            celebrate(Celebration(System.nanoTime(), rewards.map { it.element.look().color }, originY = 0.12f), priority = 1)
         }
     }
 
@@ -828,12 +862,15 @@ private fun Celebrations(timer: TimerUi?, discoveries: List<Discovery>, medals: 
         val before = lastMedals
         lastMedals = medals.size
         if (before >= 0 && medals.size > before) {
-            celebration = Celebration(System.nanoTime(), medals.flatMap { it.tier.colors() }, originY = 0.2f)
+            celebrate(Celebration(System.nanoTime(), medals.flatMap { it.tier.colors() }, originY = 0.2f), priority = 2)
         }
     }
 
     ConfettiBurst(celebration, Modifier.fillMaxSize())
 }
+
+private const val CELEBRATION_WINDOW_MS = 1_500L
+private const val MAX_FINISHED_ELEMENTS = 5
 
 private val ConfettiPalette = listOf(
     Color(0xFF39FF14), Color(0xFFFFC107), Color(0xFF29B6F6), Color(0xFFF06292), Color(0xFFB388FF), Color(0xFFFF7043),
@@ -1082,14 +1119,9 @@ private fun PlayerButton(icon: Int, description: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ClockText(millis: Long, color: Color = MaterialTheme.colorScheme.onBackground) {
-    // TalkBack: "Quedan 24 minutos y 41 segundos" en vez de "24 dos puntos 41"
-    val totalSeconds = ((millis + 999) / 1000).toInt()
-    val spoken = stringResource(
-        R.string.a11y_time_left,
-        pluralStringResource(R.plurals.a11y_minutes, totalSeconds / 60, totalSeconds / 60),
-        pluralStringResource(R.plurals.a11y_seconds, totalSeconds % 60, totalSeconds % 60),
-    )
+private fun ClockText(millis: Long, color: Color = MaterialTheme.colorScheme.onBackground, idle: Boolean = false) {
+    // TalkBack: "Quedan 24 minutos y 41 segundos"; en reposo, "Primer pomodoro: 25 minutos"
+    val spoken = if (idle) stringResource(R.string.a11y_first_pomodoro, spokenDuration(millis)) else spokenTimeLeft(millis)
     Text(
         text = formatMinutesSeconds(millis),
         style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
@@ -1133,7 +1165,7 @@ private fun IdlePanel(
                 .clickable(onClickLabel = stringResource(R.string.main_edit_plan), onClick = onEditPlan)
                 .padding(horizontal = 16.dp),
         ) {
-            ClockText(idle.firstSessionMillis, clockColor)
+            ClockText(idle.firstSessionMillis, clockColor, idle = true)
             Text(
                 text = pluralStringResource(R.plurals.main_plan_summary, idle.pomodoros, idle.pomodoros, formatDuration(idle.workMinutes)),
                 style = MaterialTheme.typography.bodyLarge,
@@ -1173,29 +1205,46 @@ private fun IdlePanel(
 }
 
 @Composable
-private fun ActivePanel(active: TimerUi.Active, clockColor: Color, tags: TagsUi = TagsUi(), onOpenTags: () -> Unit = {}) {
+private fun ActivePanel(
+    active: TimerUi.Active,
+    clockColor: Color,
+    tags: TagsUi = TagsUi(),
+    onOpenTags: () -> Unit = {},
+    onOpenElement: (Int) -> Unit = {},
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val element = active.vessel.element
-            val typeLabel = stringResource(active.type.labelRes())
-            Text(
-                text = if (element != null) stringResource(R.string.main_label_with_element, typeLabel, element.localizedName()) else typeLabel,
-                style = MaterialTheme.typography.titleLarge,
-                // Al cambiar de sesión (trabajo/descanso) TalkBack lo anuncia sin que haya que buscarlo
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                // El color del líquido, ajustado lo justo para leerse sobre el fondo (4.5:1)
-                color = active.vessel.liquid.readableOn(MaterialTheme.colorScheme.background),
-            )
-            // El elemento que hay en el recipiente
-            if (element != null) {
-                Spacer(Modifier.width(8.dp))
-                ElementTile(element, discovered = true, size = 26.dp)
-            }
-        }
+        // La fase sola, en el color del texto; el reactivo va aparte, para que no parezca el premio
+        Text(
+            text = stringResource(active.type.labelRes()),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            // Al cambiar de sesión (trabajo/descanso) TalkBack lo anuncia sin que haya que buscarlo
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        active.vessel.element?.let { element -> ReagentChip(element, onClick = { onOpenElement(element.atomicNumber) }) }
         ClockText(active.remainingMillis, color = if (active.isPaused) MaterialTheme.colorScheme.onSurfaceVariant else clockColor)
         if (active.isPaused) {
-            Text(stringResource(R.string.main_paused), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.main_paused),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
+        // Lo que se busca de un vistazo: en qué sesión vas y a qué hora termina el plan
+        val endsAt = remember(active.planRemainingMillis / 60_000, active.isPaused) {
+            LocalTime.now().plusSeconds(active.planRemainingMillis / 1000).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+        }
+        Text(
+            // En pausa la hora de fin se va recorriendo: solo el número de sesión
+            if (active.isPaused) {
+                stringResource(R.string.main_session_of, active.sessionNumber, active.totalSessions)
+            } else {
+                stringResource(R.string.main_session_ends, active.sessionNumber, active.totalSessions, endsAt)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(Modifier.height(4.dp))
         ActiveIndicator(active)
         // Solo si ya usa etiquetas: quien no las usa no ve nada nuevo mientras trabaja
@@ -1224,8 +1273,14 @@ private fun BreakTip(type: SessionType, sessionNumber: Int) {
 }
 
 @Composable
-private fun FinishedPanel(finished: TimerUi.Finished) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun FinishedPanel(
+    finished: TimerUi.Finished,
+    goal: GoalUi = GoalUi(),
+    discoveries: List<Discovery> = emptyList(),
+    onOpenLab: () -> Unit = {},
+) {
+    // TalkBack avisa solo que terminó el plan
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         Text(
             text = stringResource(R.string.main_experiment_complete),
             style = MaterialTheme.typography.headlineSmall,
@@ -1242,6 +1297,29 @@ private fun FinishedPanel(finished: TimerUi.Finished) {
             ),
             style = MaterialTheme.typography.bodyLarge,
         )
+        // El día: pomodoros de hoy y, si hay meta, la racha
+        val today = buildList {
+            add(pluralStringResource(R.plurals.main_finished_today, goal.today, goal.today))
+            if (goal.goal > 0 && goal.streak > 0) add(pluralStringResource(R.plurals.main_finished_streak, goal.streak, goal.streak))
+        }.joinToString(" · ")
+        Text(today, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Lo ganado que aún no se ha visto, en una fila que lleva a la tabla
+        val won = discoveries.filter { it.source != DiscoverySource.FUSION }.map { it.element }.distinct()
+        if (won.isNotEmpty()) {
+            val label = stringResource(R.string.main_finished_elements)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = label, onClick = onOpenLab)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                won.take(MAX_FINISHED_ELEMENTS).forEach { ElementTile(it, discovered = true, size = 32.dp) }
+                if (won.size > MAX_FINISHED_ELEMENTS) Text("+${won.size - MAX_FINISHED_ELEMENTS}", style = MaterialTheme.typography.labelLarge)
+            }
+        }
         // Mensaje de ánimo; se elige una vez y no cambia al girar la pantalla
         val seed = rememberSaveable { System.nanoTime() }
         val resources = LocalResources.current
@@ -1263,6 +1341,34 @@ private fun FinishedPanel(finished: TimerUi.Finished) {
                 Text(stringResource(R.string.main_share))
             }
         }
+    }
+}
+
+/** El elemento que tiñe el líquido: chip discreto que abre su ficha. */
+@Composable
+private fun ReagentChip(element: Element, onClick: () -> Unit) {
+    val label = stringResource(R.string.main_reagent_a11y, element.localizedName())
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f))
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                onClick { onClick(); true }
+            }
+            .padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+    ) {
+        ElementTile(element, discovered = true, size = 22.dp, decorative = true)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            element.localizedName(),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
     }
 }
 
@@ -1401,14 +1507,18 @@ private fun PlanEditorSheet(
     onGoalChange: (Int) -> Unit = {},
     weekGoal: Int = 0,
     onWeekGoalChange: (Int) -> Unit = {},
+    onDone: () -> Unit = {},
+    onStart: () -> Unit = {},
 ) {
     val config = idle.config
+    // Los botones quedan fijos al pie; lo demás se desplaza
+    Column(Modifier.navigationBarsPadding()) {
     Column(
         Modifier
-            .navigationBarsPadding()
+            .weight(1f, fill = false)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
-            .padding(bottom = 24.dp)
+            .padding(bottom = 16.dp)
     ) {
         Text(stringResource(R.string.main_plan_editor_title), style = MaterialTheme.typography.titleLarge)
         Text(
@@ -1425,6 +1535,15 @@ private fun PlanEditorSheet(
         StepperRow(stringResource(R.string.set_short_break), config.shortBreakMinutes, SessionConfig.SHORT_BREAK_MINUTES, "min") { v -> onEdit { it.copy(shortBreakMinutes = v) } }
         StepperRow(stringResource(R.string.set_long_break), config.longBreakMinutes, SessionConfig.LONG_BREAK_MINUTES, "min", step = 5) { v -> onEdit { it.copy(longBreakMinutes = v) } }
         StepperRow(stringResource(R.string.set_pomodoros_until_long), config.pomodorosUntilLong, SessionConfig.POMODOROS_UNTIL_LONG, "") { v -> onEdit { it.copy(pomodorosUntilLong = v) } }
+        // Si las horas no salen en pomodoros enteros, se dice cuánto dura el último
+        val remainder = (config.totalHours * 60) % config.workMinutes
+        if (config.rounding == PlanRounding.TRIM_LAST && remainder > 0) {
+            Text(
+                stringResource(R.string.plan_trim_note, remainder, config.totalHours),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         // "Solo para el próximo plan" va junto a lo que afecta (duraciones), no junto a las metas
         Text(
             stringResource(R.string.main_plan_editor_hint),
@@ -1441,6 +1560,12 @@ private fun PlanEditorSheet(
         Text(stringResource(R.string.tag_question), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         TagChips(tags, tags.selected, tagActions)
+        // Los gestos ocultos, dichos
+        Text(
+            stringResource(R.string.plan_long_press_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(Modifier.height(16.dp))
         // Las metas no son de este plan: se guardan para siempre
         Text(stringResource(R.string.goals_section), style = MaterialTheme.typography.titleSmall)
@@ -1451,6 +1576,17 @@ private fun PlanEditorSheet(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    ) {
+        TextButton(onClick = onDone) { Text(stringResource(R.string.plan_done)) }
+        Button(onClick = onStart) { Text(stringResource(R.string.plan_start_this)) }
+    }
     }
 }
 
@@ -1479,16 +1615,21 @@ private fun TemplateRow(
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     Text(stringResource(R.string.template_title), style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(6.dp))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.edgeToEdgeScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         templates.forEach { template ->
             val selected = template.config == current
             Surface(
                 shape = CircleShape,
                 color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .border(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outline, CircleShape)
                     .clip(CircleShape)
-                    .combinedClickable(onClick = { onApply(template) }, onLongClick = { deleting = template.name }),
+                    .combinedClickable(
+                        onClick = { onApply(template) },
+                        onLongClick = { deleting = template.name },
+                        onLongClickLabel = stringResource(R.string.template_delete_a11y),
+                    ),
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                     Text(template.name, style = MaterialTheme.typography.labelLarge)
@@ -1527,6 +1668,7 @@ private fun TemplateRow(
                     value = name,
                     onValueChange = { name = it.take(PlanTemplate.MAX_NAME) },
                     singleLine = true,
+                    label = { Text(stringResource(R.string.field_template_name)) },
                     placeholder = { Text(stringResource(R.string.template_name_hint)) },
                 )
             },
@@ -1644,6 +1786,7 @@ private fun NoteCard(onSave: (String) -> Unit, onSkip: () -> Unit) {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(NoteViewModel.MAX_NOTE) },
+                label = { Text(stringResource(R.string.field_note)) },
                 placeholder = { Text(stringResource(R.string.note_hint)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -1659,11 +1802,8 @@ private fun NoteCard(onSave: (String) -> Unit, onSkip: () -> Unit) {
 /** Recipiente en reposo: verde neón, o el color principal del sistema si se usa Material You (Pro). */
 @Composable
 internal fun restingVessel(): VesselUi =
-    if (LocalLabTheme.current.dynamicColor) {
-        VesselUi.Resting.copy(liquid = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-    } else {
-        VesselUi.Resting
-    }
+    // En reposo el líquido toma el verde del tema (tonal o del sistema), no el neón fijo
+    VesselUi.Resting.copy(liquid = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
 
 /** Aviso de la sala en curso: código y cuántos hay; lleva a la sala. */
 @Composable

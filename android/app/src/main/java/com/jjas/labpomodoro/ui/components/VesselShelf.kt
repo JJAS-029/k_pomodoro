@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -68,7 +72,9 @@ fun VesselShelf(items: List<ShelfItemUi>, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ItemHeight + 6.dp)
-                .padding(bottom = 4.dp),
+                .padding(bottom = 4.dp)
+                // Si hay más recipientes a un lado, se desvanecen en vez de cortarse en seco
+                .fadingEdges(listState.canScrollBackward, listState.canScrollForward),
         ) {
             itemsIndexed(items) { _, item -> ShelfVessel(item) }
         }
@@ -130,3 +136,24 @@ private fun ShelfVessel(item: ShelfItemUi) {
         )
     }
 }
+
+private val FadeWidth = 24.dp
+
+private fun Modifier.fadingEdges(start: Boolean, end: Boolean): Modifier =
+    if (!start && !end) {
+        this
+    } else {
+        graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+            drawContent()
+            val fade = FadeWidth.toPx().coerceAtMost(size.width / 2)
+            if (start) {
+                drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade), blendMode = BlendMode.DstIn)
+            }
+            if (end) {
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
+    }

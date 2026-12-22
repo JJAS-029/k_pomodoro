@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.sound
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -88,6 +89,7 @@ fun FocusSoundPanel(
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .selectable(
                             selected = current.focusSound == sound,
                             enabled = enabled,

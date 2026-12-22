@@ -220,7 +220,9 @@ private fun InRoom(room: RoomState, state: StudyRoomUi, onStart: () -> Unit, onL
                 TextButton(onClick = {
                     confirmLeave = false
                     onLeave()
-                }) { Text(stringResource(if (room.isHost) R.string.room_close else R.string.room_leave)) }
+                }) {
+                    Text(stringResource(if (room.isHost) R.string.room_close else R.string.room_leave), color = MaterialTheme.colorScheme.error)
+                }
             },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.room_cancel)) } },
         )
@@ -230,7 +232,7 @@ private fun InRoom(room: RoomState, state: StudyRoomUi, onStart: () -> Unit, onL
 @Composable
 private fun MemberRow(member: RoomMember, isMe: Boolean, isHost: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 40.dp)
+        ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 40.dp, decorative = true)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(

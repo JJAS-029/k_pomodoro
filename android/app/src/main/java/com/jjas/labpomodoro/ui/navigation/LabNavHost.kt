@@ -24,7 +24,7 @@ object Routes {
     const val STATS = "stats"
     const val STUDY_ROOM = "study_room"
 
-    fun lab(tab: Int) = "$ACHIEVEMENTS?tab=$tab"
+    fun lab(tab: Int, element: Int = 0) = "$ACHIEVEMENTS?tab=$tab&element=$element"
     fun progress(tab: Int) = "$STATS?tab=$tab"
 }
 
@@ -45,6 +45,7 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
             MainScreen(
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenAchievements = { navController.navigate(Routes.lab(LAB_TABLE)) },
+                onOpenElement = { navController.navigate(Routes.lab(LAB_TABLE, it)) },
                 onOpenSynthesizer = { navController.navigate(Routes.lab(LAB_SYNTHESIZER)) },
                 onOpenGlassware = { navController.navigate(Routes.lab(LAB_GLASSWARE)) },
                 onOpenPro = { navController.navigate(Routes.PRO) },
@@ -64,10 +65,18 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
         }
         // Laboratorio (tabla y sintetizador) y Tu progreso (estadísticas, medallas y liga), cada uno con su pestaña inicial
         composable(
-            "${Routes.ACHIEVEMENTS}?tab={tab}",
-            arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = LAB_TABLE }),
+            "${Routes.ACHIEVEMENTS}?tab={tab}&element={element}",
+            arguments = listOf(
+                navArgument("tab") { type = NavType.IntType; defaultValue = LAB_TABLE },
+                // Número atómico de la ficha que se abre al entrar (0: ninguna)
+                navArgument("element") { type = NavType.IntType; defaultValue = 0 },
+            ),
         ) { entry ->
-            LabScreen(onBack = navController::popBackStack, initialTab = entry.arguments?.getInt("tab") ?: LAB_TABLE)
+            LabScreen(
+                onBack = navController::popBackStack,
+                initialTab = entry.arguments?.getInt("tab") ?: LAB_TABLE,
+                initialElement = entry.arguments?.getInt("element")?.takeIf { it > 0 },
+            )
         }
         composable(
             "${Routes.STATS}?tab={tab}",

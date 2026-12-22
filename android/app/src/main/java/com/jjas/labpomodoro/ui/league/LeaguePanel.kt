@@ -2,6 +2,11 @@
 
 package com.jjas.labpomodoro.ui.league
 
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.jjas.labpomodoro.ui.theme.readableOn
@@ -147,7 +152,18 @@ class LeagueViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LeagueUi.Loading)
 
     fun signIn(activityContext: Context) {
-        viewModelScope.launch { runCatching { auth.signInWithGoogle(activityContext) } }
+        viewModelScope.launch {
+            _error.value = null
+            try {
+                auth.signInWithGoogle(activityContext)
+            } catch (_: GetCredentialCancellationException) {
+                // La persona cerró el selector de cuentas: no es un error
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                Log.w(TAG, "No se pudo iniciar sesión", error)
+                _error.value = R.string.set_league_sign_in_failed
+            }
+        }
     }
 
     fun join(nickname: String, avatar: Int) {
@@ -202,7 +218,7 @@ fun LeaguePanel(modifier: Modifier = Modifier, viewModel: LeagueViewModel = hilt
                 s.profile.lastResult?.takeIf { !it.seen }?.let { ResultDialog(it, onDismiss = viewModel::resultSeen) }
             }
         }
-        error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 }
 
@@ -236,6 +252,7 @@ private fun JoinForm(avatars: List<Element>, onJoin: (String, Int) -> Unit) {
         value = nickname,
         onValueChange = { nickname = it.take(LeagueRepository.MAX_NICKNAME) },
         singleLine = true,
+        label = { Text(stringResource(R.string.field_nickname)) },
         supportingText = { Text(stringResource(R.string.set_league_nickname_hint)) },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -245,9 +262,9 @@ private fun JoinForm(avatars: List<Element>, onJoin: (String, Int) -> Unit) {
             ElementTile(
                 element,
                 discovered = true,
-                size = 44.dp,
+                size = 48.dp,
                 highlighted = element.atomicNumber == avatar,
-                modifier = Modifier.clickable { avatar = element.atomicNumber },
+                modifier = Modifier.selectable(selected = element.atomicNumber == avatar, role = Role.RadioButton) { avatar = element.atomicNumber },
             )
         }
     }
@@ -352,7 +369,7 @@ private fun MemberRow(rank: Int, member: LeagueMember, isMe: Boolean, zone: Colo
             modifier = Modifier.width(36.dp).semantics { contentDescription = spokenRank },
             color = zone?.readableOn(MaterialTheme.colorScheme.surface) ?: MaterialTheme.colorScheme.onSurface,
         )
-        ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 30.dp)
+        ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 30.dp, decorative = true)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             // Los bots se llaman "Asistente X" en el modelo; aquí se traduce el prefijo

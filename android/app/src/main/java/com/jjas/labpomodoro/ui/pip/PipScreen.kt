@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.pip
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.jjas.labpomodoro.ui.components.spokenTimeLeft
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +48,7 @@ fun PipScreen(viewModel: TimerViewModel = hiltViewModel()) {
                     .weight(1f)
                     .fillMaxWidth(),
             )
+            val spoken = (timer as? TimerUi.Active)?.let { spokenTimeLeft(it.remainingMillis) }
             Text(
                 text = when (timer) {
                     is TimerUi.Active -> formatMinutesSeconds(timer.remainingMillis)
@@ -52,6 +56,7 @@ fun PipScreen(viewModel: TimerViewModel = hiltViewModel()) {
                     else -> ""
                 },
                 color = (timer as? TimerUi.Active)?.vessel?.liquid ?: MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { (timer as? TimerUi.Active)?.let { contentDescription = spoken.orEmpty() } },
                 fontFamily = JetBrainsMono,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,

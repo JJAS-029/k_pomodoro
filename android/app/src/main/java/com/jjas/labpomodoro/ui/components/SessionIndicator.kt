@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import com.jjas.labpomodoro.ui.theme.readableOn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
@@ -109,7 +111,11 @@ fun PlanDotView(dot: PlanDot, size: Dp = 9.dp) {
                 when (dot.state) {
                     DotState.DONE -> Modifier.background(color, CircleShape)
                     DotState.CURRENT -> Modifier.border(2.dp, color, CircleShape)
-                    DotState.SKIPPED -> Modifier.border(1.dp, dim, CircleShape)
+                    // Saltado: aro con una diagonal, distinto de los demás también sin color
+                    DotState.SKIPPED -> Modifier.border(1.dp, dim, CircleShape).drawBehind {
+                        val inset = this.size.width * 0.22f
+                        drawLine(dim, Offset(inset, this.size.height - inset), Offset(this.size.width - inset, inset), strokeWidth = 1.dp.toPx())
+                    }
                     // Pendiente: más chico que uno hecho, para no distinguirlos solo por color
                     DotState.PENDING -> Modifier.padding(size * 0.25f).background(dim, CircleShape)
                 }

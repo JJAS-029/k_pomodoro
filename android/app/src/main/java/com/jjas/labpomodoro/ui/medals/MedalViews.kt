@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.medals
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
@@ -407,7 +409,8 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                                 )
                                 .padding(vertical = 4.dp),
                         ) {
-                            MedalBadge(progress, 64.dp)
+                            // El porcentaje va bajo el nombre, sin tapar al koala
+                            MedalBadge(progress, 64.dp, showPercent = false)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 stringResource(progress.medal.titleRes),
@@ -418,6 +421,21 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
                                 overflow = TextOverflow.Ellipsis,
                                 color = if (progress.earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            // El metal también por número de puntos (bronce 1, plata 2, oro 3), no solo por color
+                            if (progress.earned) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(top = 3.dp)) {
+                                    repeat(progress.medal.tier.ordinal + 1) {
+                                        Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
+                                    }
+                                }
+                            } else if (progress.fraction > 0f) {
+                                Text(
+                                    "${(progress.fraction * 100).roundToInt()} %",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.tertiary.readableOn(MaterialTheme.colorScheme.surface),
+                                )
+                            }
                         }
                     }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
@@ -494,7 +512,7 @@ fun MedalDialog(progress: MedalProgress, onDismiss: () -> Unit) {
 fun MedalBanner(medals: List<Medal>, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     if (medals.isEmpty()) return
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),

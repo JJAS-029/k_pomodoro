@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -118,7 +121,7 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
                 )
                 FilledTonalButton(onClick = { viewModel.signIn(context) }) { Text(stringResource(R.string.set_sign_in_google)) }
                 if (deletion == Deletion.Done) {
-                    Text(stringResource(R.string.set_delete_account_done), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.set_delete_account_done), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
             true -> {
@@ -147,8 +150,8 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
                 when (val s = status) {
-                    is BackupStatus.Done -> Text(stringResource(s.messageRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    is BackupStatus.Failed -> Text(stringResource(s.messageRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    is BackupStatus.Done -> Text(stringResource(s.messageRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    is BackupStatus.Failed -> Text(stringResource(s.messageRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     else -> Unit
                 }
                 // Lo exige Google Play: borrar la cuenta y lo que hay en la nube
@@ -159,7 +162,7 @@ fun CloudBackupSection(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     if (deletion == Deletion.Working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
                 if (deletion == Deletion.Failed) {
-                    Text(stringResource(R.string.set_delete_account_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.set_delete_account_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         }

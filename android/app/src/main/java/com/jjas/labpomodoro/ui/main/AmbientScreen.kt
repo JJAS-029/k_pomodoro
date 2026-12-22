@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.jjas.labpomodoro.ui.components.spokenTimeLeft
 import com.jjas.labpomodoro.R
 import androidx.compose.ui.res.stringResource
 import android.provider.Settings
@@ -91,9 +94,11 @@ fun AmbientScreen(active: TimerUi.Active, onWake: () -> Unit, dynamicColor: Bool
                 // El modo ambiente ya es Pro
                 refraction = true,
             )
+            val spoken = spokenTimeLeft(active.remainingMillis)
             Text(
                 text = formatMinutesSeconds(active.remainingMillis),
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
+                modifier = Modifier.semantics { contentDescription = spoken },
                 // Con Material You el reloj conserva el color del sistema, atenuado
                 color = if (dynamicColor) MaterialTheme.colorScheme.primary else Color(0xFF9E9E9E),
             )

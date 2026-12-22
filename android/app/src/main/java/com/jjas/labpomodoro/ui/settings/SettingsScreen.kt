@@ -2,6 +2,13 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import com.jjas.labpomodoro.domain.usecase.DailyGoal
+import com.jjas.labpomodoro.ui.main.GoalViewModel
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.heightIn
+import com.jjas.labpomodoro.ui.components.edgeToEdgeScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
@@ -360,6 +367,8 @@ private fun SettingsContent(
             modifier = Modifier.padding(top = 6.dp),
         )
 
+        // Las metas también aquí, no solo en el editor del plan
+        GoalsSection()
         SectionTitle(stringResource(R.string.countdown_section))
         CountdownSetting(settings.countdownName, settings.countdownDay, onCountdownChange)
 
@@ -417,6 +426,7 @@ private fun SettingsContent(
             checked = settings.ambientActive,
             onCheckedChange = onAmbientChange,
             enabled = settings.isPro,
+            onLockedClick = onOpenPro,
         )
         Text(
             text = stringResource(if (settings.isPro) R.string.set_ambient_desc else R.string.set_available_in_pro),
@@ -463,6 +473,7 @@ private fun SettingsContent(
             checked = settings.dynamicColorActive,
             onCheckedChange = onDynamicColorChange,
             enabled = settings.isPro && dynamicAvailable,
+            onLockedClick = if (dynamicAvailable && !settings.isPro) onOpenPro else null,
         )
         Text(
             text = when {
@@ -562,7 +573,7 @@ private fun SettingsContent(
         SectionTitle(stringResource(R.string.set_section_backup))
         backupSection()
 
-        SectionTitle(proTitle(R.string.set_section_data, settings.isPro))
+        SectionTitle(stringResource(R.string.set_section_data))
         dataSection()
 
         SectionTitle(stringResource(R.string.set_section_about))
@@ -620,6 +631,7 @@ private fun LanguageSection() {
     Column(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable {
                 context.startActivity(
                     Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
@@ -634,6 +646,19 @@ private fun LanguageSection() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun GoalsSection(viewModel: GoalViewModel = hiltViewModel()) {
+    val goal by viewModel.state.collectAsStateWithLifecycle()
+    SectionTitle(stringResource(R.string.goals_section))
+    StepperRow(stringResource(R.string.goal_label), goal.goal, DailyGoal.GOAL_RANGE, "") { viewModel.setGoal(it) }
+    StepperRow(stringResource(R.string.goal_week_label), goal.weekGoal, DailyGoal.WEEKLY_RANGE, "", step = 5) { viewModel.setWeeklyGoal(it) }
+    Text(
+        stringResource(R.string.goal_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -673,7 +698,7 @@ internal fun StepperRow(
             onClick = { onValueChange((value - step).coerceIn(range)) },
             enabled = value > range.first,
             modifier = Modifier.semantics { contentDescription = less },
-        ) { Text("−") }
+        ) { Text("−", Modifier.clearAndSetSemantics {}) }
         Text(
             text = if (unit.isEmpty()) "$value" else "$value $unit",
             style = MaterialTheme.typography.titleMedium.copy(fontFamily = MaterialTheme.typography.displaySmall.fontFamily),
@@ -685,17 +710,32 @@ internal fun StepperRow(
             onClick = { onValueChange((value + step).coerceIn(range)) },
             enabled = value < range.last,
             modifier = Modifier.semantics { contentDescription = more },
-        ) { Text("+") }
+        ) { Text("+", Modifier.clearAndSetSemantics {}) }
     }
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+private fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    // Si está apagado por falta de Pro, tocar la fila lleva a Pro en vez de no hacer nada
+    onLockedClick: (() -> Unit)? = null,
+) {
     // Toda la fila es el interruptor: se toca en cualquier parte y TalkBack lo anuncia como tal
+    val locked = !enabled && onLockedClick != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .then(
+                if (locked) {
+                    Modifier.clickable(onClickLabel = stringResource(R.string.main_dock_pro), onClick = onLockedClick)
+                } else {
+                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                },
+            )
+            .heightIn(min = 48.dp)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -722,7 +762,8 @@ private fun AboutSection(onRedeemReviewCode: (String) -> Boolean) {
         stringResource(R.string.set_about_credits, BuildConfig.VERSION_NAME),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { askReviewCode = true }),
+        // Gesto oculto sin anunciarse como botón
+        modifier = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { askReviewCode = true }) },
     )
     if (askReviewCode) ReviewCodeDialog(onRedeem = onRedeemReviewCode, onDismiss = { askReviewCode = false })
     Spacer(Modifier.height(8.dp))
@@ -791,6 +832,7 @@ private fun ReviewCodeDialog(onRedeem: (String) -> Boolean, onDismiss: () -> Uni
                         wrong = false
                     },
                     singleLine = true,
+                    label = { Text(stringResource(R.string.field_code)) },
                     isError = wrong,
                     supportingText = if (wrong) {
                         { Text(stringResource(R.string.set_review_wrong)) }
@@ -813,9 +855,11 @@ private fun PaletteChooser(selected: LabPalette, isPro: Boolean, onSelect: (LabP
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.edgeToEdgeScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LabPalette.entries.filterNot { it.seasonal }.forEach { palette ->
             FilterChip(
+                // Píldora, como las etiquetas y plantillas
+                shape = CircleShape,
                 selected = palette == selected,
                 onClick = { if (isPro) onSelect(palette) else onOpenPro() },
                 label = { Text(stringResource(palette.labelRes)) },
@@ -849,9 +893,11 @@ private fun <T> SwatchChooser(
         Text(stringResource(R.string.set_available_in_pro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.edgeToEdgeScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
             FilterChip(
+                // Píldora, como las etiquetas y plantillas
+                shape = CircleShape,
                 selected = option == selected,
                 onClick = { if (isPro) onSelect(option) else onOpenPro() },
                 label = { Text(label(option)) },
@@ -877,6 +923,7 @@ private fun CountdownSetting(name: String, day: Long?, onChange: (String, Long?)
         value = text,
         onValueChange = { text = it.take(Countdown.MAX_NAME) },
         singleLine = true,
+        label = { Text(stringResource(R.string.field_countdown_name)) },
         placeholder = { Text(stringResource(R.string.countdown_name_hint)) },
         modifier = Modifier.fillMaxWidth(),
     )

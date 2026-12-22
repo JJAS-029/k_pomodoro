@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import com.jjas.labpomodoro.ui.components.STAT_CARD_MIN_HEIGHT
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import com.jjas.labpomodoro.ui.components.wavyAmplitude
 import com.jjas.labpomodoro.ui.components.ScreenHeader
@@ -159,7 +162,7 @@ import com.jjas.labpomodoro.ui.theme.isLight
 
 /** Logros: tabla periódica con lo descubierto, avance de recompensas y sintetizador. */
 @Composable
-fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, viewModel: LabViewModel = hiltViewModel()) {
+fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, initialElement: Int? = null, viewModel: LabViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val newOnes by viewModel.newAtomicNumbers.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -200,7 +203,7 @@ fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, viewModel: LabViewModel =
                 if (current == null) {
                     LoadingIndicator(Modifier.align(Alignment.Center))
                 } else {
-                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab)
+                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab, initialElement)
                 }
                 // Ráfaga con los colores del elemento recién fabricado, una por fusión
                 val burst = remember(fused) {
@@ -227,9 +230,10 @@ private fun LabContent(
     onBuy: (ShopItem) -> Unit,
     onUseBurner: (BurnerStyle) -> Unit,
     initialTab: Int = 0,
+    initialElement: Int? = null,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
-    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selected by rememberSaveable { mutableStateOf(initialElement) }
     var target by rememberSaveable { mutableStateOf<Int?>(null) }
     // Familia resaltada desde la leyenda; null = todas
     var focus by rememberSaveable { mutableStateOf<ElementCategory?>(null) }
@@ -304,7 +308,8 @@ private fun LabContent(
                             state.items,
                             newOnes,
                             onSelect = { selected = it },
-                            modifier = Modifier.padding(horizontal = 12.dp),
+                            // Ampliada: se desliza de borde a borde, con el margen dentro
+                            modifier = if (view == TableView.ZOOM) Modifier else Modifier.padding(horizontal = 12.dp),
                             mastery = state::mastery,
                             focus = focus,
                             zoomed = view == TableView.ZOOM,
@@ -395,7 +400,10 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(vertical = 12.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.heightIn(min = STAT_CARD_MIN_HEIGHT).padding(vertical = 12.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(value, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(
                 label,
@@ -420,7 +428,8 @@ private fun RewardProgress(totalWorkSeconds: Long, modifier: Modifier = Modifier
 @Composable
 private fun RewardBar(label: String, totalWorkSeconds: Long, every: Long, color: Color) {
     val doneMinutes = totalWorkSeconds % every / 60
-    Column {
+    // TalkBack lo lee de una vez: qué es, cuánto lleva y la barra
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Row {
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(
@@ -480,7 +489,19 @@ private fun ElementList(items: List<InventoryItem>, onSelect: (Int) -> Unit, mod
             value = query,
             onValueChange = { query = it },
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.el_search_hint)) },
+            label = { Text(stringResource(R.string.el_search_hint)) },
+            // Que se vea como buscador: lupa y botón para borrar
+            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.el_search_clear))
+                    }
+                }
+            } else {
+                null
+            },
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         )
         Spacer(Modifier.height(8.dp))
@@ -489,7 +510,7 @@ private fun ElementList(items: List<InventoryItem>, onSelect: (Int) -> Unit, mod
                 stringResource(R.string.el_search_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         shown.forEach { item ->
@@ -537,7 +558,7 @@ private fun PeriodicTableGrid(
         val cell: Dp = if (zoomed) ZOOM_CELL else (maxWidth - gap * (TABLE_COLUMNS - 1)) / TABLE_COLUMNS
         Column(
             verticalArrangement = Arrangement.spacedBy(gap),
-            modifier = if (zoomed) Modifier.horizontalScroll(rememberScrollState()) else Modifier,
+            modifier = if (zoomed) Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp) else Modifier,
         ) {
             for (row in 1..10) {
                 if (row == 8) {
@@ -608,10 +629,8 @@ private fun Legend(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        // Cada ficha ocupa 48 dp de alto para tocarla, aunque se vea más delgada
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ElementCategory.entries.forEach { category ->
                 val glass = category.glass(light)
                 val selected = focus == category
@@ -619,6 +638,7 @@ private fun Legend(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .clip(shape)
                         .background(
                             if (selected) glass.orb.copy(alpha = if (light) 0.22f else 0.20f)
@@ -1136,7 +1156,7 @@ private fun FusionFlash(element: Element?, modifier: Modifier = Modifier) {
             shadowElevation = 12.dp,
         ) {
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                ElementTile(e, discovered = true, size = 96.dp)
+                ElementTile(e, discovered = true, size = 96.dp, decorative = true)
                 Spacer(Modifier.height(12.dp))
                 val locale = LocalConfiguration.current.locales[0]
                 Text(stringResource(R.string.el_fused, e.localizedName().lowercase(locale)), fontSize = 18.sp, fontWeight = FontWeight.Medium)

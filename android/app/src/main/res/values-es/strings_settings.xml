@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Configuración -->
-    <string name="set_title">Configuración</string>
+    <string name="set_title">Ajustes</string>
     <string name="set_done">Listo</string>
     <string name="set_pro_suffix">%1$s · Pro</string>
     <string name="set_available_in_pro">Disponible en la versión Pro.</string>
@@ -303,11 +303,12 @@
     <string name="set_reduce_motion">Reducir movimiento</string>
     <string name="set_reduce_motion_desc">El líquido, las burbujas, el confeti, la nieve y las fichas que giran se quedan quietos. También se activa solo si quitas las animaciones en la accesibilidad de Android.</string>
     <string name="set_pro_benefit_rooms">Crear salas para estudiar con amigos (unirse es gratis)</string>
-    <string name="set_pro_benefit_watch">Reloj: el plan corre sin el teléfono, con tile y complicación</string>
+    <string name="set_pro_benefit_watch">Reloj: el plan corre sin el teléfono, con tarjeta y acceso rápido en la carátula</string>
     <string name="set_pro_benefit_focus">Notas de logro, no molestar mientras te concentras y sonidos de laboratorio</string>
     <string name="room_join_free_note">Unirte a una sala es gratis; crear una requiere Pro.</string>
     <string name="set_league_leave_title">¿Salir de las ligas?</string>
     <string name="set_league_leave_text">Dejarás tu grupo y ya no aparecerás en su clasificación. Puedes volver a unirte cuando quieras.</string>
     <string name="set_league_leave_yes">Salir</string>
     <string name="set_league_stay">Quedarme</string>
+    <string name="set_league_sign_in_failed">No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

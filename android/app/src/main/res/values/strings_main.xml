@@ -19,14 +19,11 @@
     <string name="main_session_of">Session %1$d of %2$d</string>
     <string name="main_session_description_next">Session %1$d of %2$d. Next: %3$s</string>
     <string name="main_session_description_last">Session %1$d of %2$d. Last session</string>
-    <string name="main_label_with_element">%1$s · %2$s</string>
     <string name="main_pip_done">Done!</string>
 
     <!-- Pantalla principal -->
     <string name="main_focus_sound_title">Focus sound</string>
     <string name="main_dock_settings">Settings</string>
-    <string name="main_dock_achievements">Achievements</string>
-    <string name="main_dock_progress">Progress</string>
     <string name="main_dock_pro">Pro</string>
     <string name="main_dock_guide">Guide</string>
     <string name="main_dock_ambient">Ambient</string>
@@ -181,13 +178,6 @@
     <string name="main_menu_plan_desc">Extend, add or remove pomodoros</string>
     <string name="main_menu_ambient_desc">Just the vessel and the clock, dimmed</string>
     <string name="main_menu_sound_desc">Noise, rain or waves while you work</string>
-    <string name="main_menu_achievements_desc">Periodic table, synthesizer and league</string>
-    <string name="main_menu_progress_desc">Stats and medals</string>
-    <string name="main_menu_settings_desc">Plan, alerts, language and backup</string>
-    <string name="main_menu_guide_desc">How Lab Pomodoro works</string>
-    <string name="main_menu_pro_desc">No ads and more features</string>
-    <string name="main_menu_sign_in_desc">Cloud backup and leagues</string>
-    <string name="main_menu_sign_out_desc">Sign out of your Google account</string>
     <string name="tag_question">What are you working on?</string>
     <string name="tag_none">No tag</string>
     <string name="tag_add">+ Tag</string>
@@ -343,7 +333,6 @@
     <string name="bubble_dismiss">Dismiss</string>
     <string name="tag_edit_a11y">Edit tag</string>
     <string name="tag_change_a11y">Change tag</string>
-    <string name="tag_color_a11y">Color %1$d</string>
     <plurals name="a11y_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
@@ -352,7 +341,6 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
-    <string name="a11y_time_left">%1$s and %2$s left</string>
     <string name="goals_section">Goals · kept for all your plans</string>
     <string name="main_menu_glassware_desc">Vessels and burners for your lab</string>
     <string name="goal_ring_today">Today</string>
@@ -360,4 +348,32 @@
     <string name="ambient_back_a11y">Back to the timer</string>
     <string name="tag_delete_confirm_title">Delete “%1$s”?</string>
     <string name="tag_delete_confirm_text">Past sessions keep their time, just without this tag.</string>
+    <string name="plan_long_press_hint">Touch and hold a template or tag to edit or delete it</string>
+    <string name="template_delete_a11y">Delete template</string>
+    <string name="field_tag_name">Tag name</string>
+    <string name="field_template_name">Template name</string>
+    <string name="field_note">What you got done</string>
+    <string name="field_place_name">Place name</string>
+    <string name="field_countdown_name">Event</string>
+    <string name="field_nickname">Nickname</string>
+    <string name="field_code">Code</string>
+    <string name="main_session_ends">Session %1$d of %2$d · Ends %3$s</string>
+    <string name="main_reagent_a11y">Reagent: %1$s. Open its card</string>
+    <plurals name="main_finished_today">
+        <item quantity="one">Today: %1$d pomodoro</item>
+        <item quantity="other">Today: %1$d pomodoros</item>
+    </plurals>
+    <plurals name="main_finished_streak">
+        <item quantity="one">%1$d-day goal streak</item>
+        <item quantity="other">%1$d-day goal streak</item>
+    </plurals>
+    <string name="main_finished_elements">Elements to look at in the lab</string>
+    <string name="plan_start_this">Start this plan</string>
+    <string name="plan_done">Done</string>
+    <string name="plan_trim_note">The last pomodoro lasts %1$d min so the plan adds up to exactly %2$d h</string>
+    <string name="a11y_time_left_single">%1$s left</string>
+    <string name="a11y_first_pomodoro">First pomodoro: %1$s</string>
+    <string name="a11y_and">%1$s and %2$s</string>
+    <string name="a11y_count_of">%1$d of %2$d</string>
+    <string name="a11y_completed">Completed</string>
 </resources>

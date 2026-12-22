@@ -180,9 +180,6 @@
     <string name="prog_guide_open_menu">Abrir el menú</string>
     <string name="prog_guide_in_menu">En el menú</string>
     <string name="prog_guide_menu_settings">Ajustes: plan de siempre, avisos, apariencia y datos</string>
-    <string name="prog_guide_menu_achievements">Laboratorio: tabla periódica y sintetizador</string>
-    <string name="prog_guide_menu_progress">Tu progreso: estadísticas, medallas y liga</string>
-    <string name="prog_guide_menu_ambient">Modo ambiente al instante (Pro)</string>
     <string name="prog_guide_menu_help">Volver a ver esta guía</string>
     <string name="prog_guide_controls_notification">Los mismos controles aparecen en la notificación.</string>
 
@@ -275,4 +272,8 @@
     <string name="challenge_done_prize">¡Cumplido! Te dio: %1$s</string>
     <string name="prog_medal_cell_earned">%1$s. Ganada, %2$s</string>
     <string name="prog_medal_cell_progress">%1$s. En curso, %2$d %%</string>
+    <string name="prog_guide_done">Listo</string>
+    <string name="chart_max">Máx. %1$s</string>
+    <string name="prog_empty_start">Iniciar un pomodoro</string>
+    <string name="note_section_empty">Al terminar un pomodoro, anota lo que lograste y aparecerá aquí.</string>
 </resources>

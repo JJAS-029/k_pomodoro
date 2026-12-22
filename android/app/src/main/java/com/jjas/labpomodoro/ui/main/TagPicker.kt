@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import com.jjas.labpomodoro.ui.components.edgeToEdgeScroll
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -70,7 +74,7 @@ fun TagChips(ui: TagsUi, selected: Long?, actions: TagActions, modifier: Modifie
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
+        modifier.edgeToEdgeScroll().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -183,6 +187,7 @@ private fun TagDialog(
                     value = name,
                     onValueChange = { name = it.take(TagColors.MAX_NAME) },
                     singleLine = true,
+                    label = { Text(stringResource(R.string.field_tag_name)) },
                     placeholder = { Text(stringResource(R.string.tag_name_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -192,7 +197,7 @@ private fun TagDialog(
                     TagColors.all.forEachIndexed { index, argb ->
                         val chosen = index == color
                         // Círculo de 32 dp dentro de un área táctil de 48 dp
-                        val colorLabel = stringResource(R.string.tag_color_a11y, index + 1)
+                        val colorLabel = stringArrayResource(R.array.tag_color_names).getOrElse(index) { (index + 1).toString() }
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
@@ -230,12 +235,14 @@ private fun TagDialog(
 /** La etiqueta del plan en curso, bajo el reloj; tocarla deja cambiarla. */
 @Composable
 fun CurrentTag(tag: TagUi?, onClick: () -> Unit) {
+    // Chip discreto con borde y lápiz: se nota que se puede tocar
     Row(
         Modifier
-            .heightIn(min = 48.dp)
+            .minimumInteractiveComponentSize()
             .clip(CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
             .clickable(onClickLabel = stringResource(R.string.tag_change_a11y), onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(8.dp).background(tag?.swatch() ?: MaterialTheme.colorScheme.outline, CircleShape))
@@ -245,5 +252,7 @@ fun CurrentTag(tag: TagUi?, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.width(6.dp))
+        Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nombres de los colores de etiqueta, en el orden de TagColors.all (TalkBack) -->
+    <string-array name="tag_color_names">
+        <item>Azul</item>
+        <item>Verde</item>
+        <item>Naranja</item>
+        <item>Rosa</item>
+        <item>Morado</item>
+        <item>Turquesa</item>
+        <item>Rojo</item>
+        <item>Lima</item>
+    </string-array>
+</resources>

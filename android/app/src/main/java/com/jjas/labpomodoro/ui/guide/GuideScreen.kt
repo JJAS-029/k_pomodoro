@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.guide
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.HorizontalDivider
 import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.ui.semantics.contentDescription
@@ -95,8 +98,9 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
         listOf(
             { WelcomePage() },
             { LabPage() },
+            // Versión corta: solo los botones, para que quepa sin desplazarse
             {
-                ControlsPage()
+                ControlsPage(compact = true)
                 Spacer(Modifier.height(16.dp))
                 Body(stringResource(R.string.prog_guide_more_in_menu))
             },
@@ -139,6 +143,8 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
             }
 
             // Anterior · indicador de página · Siguiente
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (pager.currentPage > 0) {
                     TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
@@ -164,7 +170,9 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
                 }
                 val last = pager.currentPage == pages.lastIndex
                 Button(onClick = { if (last) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
-                    Text(stringResource(if (last) R.string.prog_guide_start else R.string.prog_guide_next))
+                    // La primera vez se "empieza"; abierta desde el menú, solo se termina de leer
+                    val lastLabel = if (intro) R.string.prog_guide_start else R.string.prog_guide_done
+                    Text(stringResource(if (last) lastLabel else R.string.prog_guide_next))
                 }
             }
         }
@@ -262,13 +270,14 @@ private fun SymbolsPage() {
     Body(stringResource(R.string.prog_guide_symbols_gap))
 }
 
+/** Los botones como se ven en el dock: pausa en píldora llena, los demás tonales. */
 @Composable
 private fun ControlButton(icon: Int, highlighted: Boolean = false) {
     Box(
         Modifier
-            .size(44.dp)
+            .size(width = if (highlighted) 56.dp else 44.dp, height = 44.dp)
             .background(
-                if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
                 CircleShape,
             ),
         contentAlignment = Alignment.Center,
@@ -276,31 +285,47 @@ private fun ControlButton(icon: Int, highlighted: Boolean = false) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            tint = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
 
 @Composable
-private fun ControlsPage() {
+private fun ControlsPage(compact: Boolean = false) {
     PageTitle(stringResource(R.string.prog_guide_controls_title))
     LegendRow({ ControlButton(R.drawable.ic_pause, highlighted = true) }, stringResource(R.string.prog_guide_pause))
     LegendRow({ ControlButton(R.drawable.ic_skip) }, stringResource(R.string.prog_guide_skip_session))
     LegendRow({ ControlButton(R.drawable.ic_stop) }, stringResource(R.string.prog_guide_stop))
     LegendRow({ ControlButton(R.drawable.ic_menu) }, stringResource(R.string.prog_guide_open_menu))
+    if (compact) return
     Spacer(Modifier.height(12.dp))
     Text(stringResource(R.string.prog_guide_in_menu), style = MaterialTheme.typography.titleMedium)
-    Spacer(Modifier.height(4.dp))
-    // Las mismas entradas (íconos y nombres) que tiene hoy el menú
-    MenuLegend(R.drawable.ic_grid, R.string.main_menu_table, R.string.main_menu_table_desc)
-    MenuLegend(R.drawable.ic_flask, R.string.main_menu_synth, R.string.main_menu_synth_desc)
-    MenuLegend(R.drawable.ic_chart, R.string.main_menu_stats, R.string.main_menu_stats_desc)
-    MenuLegend(R.drawable.ic_medal, R.string.main_menu_medals, R.string.main_menu_medals_desc)
+    // Los mismos bloques, íconos y nombres que el menú
+    MenuGroup(R.string.main_menu_section_plan)
     MenuLegend(R.drawable.ic_group, R.string.room_title, R.string.room_menu_desc)
     MenuLegend(R.drawable.ic_headphones, R.string.main_dock_sound, R.string.main_menu_sound_desc)
+    MenuGroup(R.string.main_menu_section_lab)
+    MenuLegend(R.drawable.ic_grid, R.string.main_menu_table, R.string.main_menu_table_desc)
+    MenuLegend(R.drawable.ic_flask, R.string.main_menu_synth, R.string.main_menu_synth_desc)
+    MenuLegend(R.drawable.ic_beaker, R.string.el_lab_tab_glassware, R.string.main_menu_glassware_desc)
+    MenuGroup(R.string.main_menu_section_progress)
+    MenuLegend(R.drawable.ic_chart, R.string.main_menu_stats, R.string.main_menu_stats_desc)
+    MenuLegend(R.drawable.ic_medal, R.string.main_menu_medals, R.string.main_menu_medals_desc)
+    MenuLegend(R.drawable.ic_trophy, R.string.main_menu_league, R.string.main_menu_league_desc)
+    MenuGroup(R.string.main_menu_section_app)
     LegendRow({ LegendIcon(R.drawable.ic_tune, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_settings))
     LegendRow({ LegendIcon(R.drawable.ic_help, MaterialTheme.colorScheme.onSurface) }, stringResource(R.string.prog_guide_menu_help))
     Body(stringResource(R.string.prog_guide_controls_notification))
+}
+
+@Composable
+private fun MenuGroup(title: Int) {
+    Text(
+        stringResource(title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp).semantics { heading() },
+    )
 }
 
 @Composable

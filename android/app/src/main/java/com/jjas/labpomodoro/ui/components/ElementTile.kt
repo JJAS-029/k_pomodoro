@@ -1,5 +1,11 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import com.jjas.labpomodoro.domain.model.labelRes
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,6 +104,8 @@ fun ElementTile(
     mastery: Mastery = Mastery.NONE,
     progress: Float? = null,
     specular: (() -> Float)? = null,
+    // Junto a un texto que ya dice el nombre: TalkBack la salta
+    decorative: Boolean = false,
 ) {
     val light = MaterialTheme.colorScheme.isLight
     val palette = element.glass(light)
@@ -131,16 +139,23 @@ fun ElementTile(
     val phaseOffset = ((element.group ?: 3) + element.period) * 0.035f
 
     val name = element.localizedName()
-    val description = when {
-        !discovered -> stringResource(R.string.el_tile_undiscovered, name)
-        quantity > 0 -> stringResource(R.string.el_tile_quantity, name, quantity)
-        else -> name
+    // TalkBack: nombre, familia, cuántos hay y maestría ("Hierro, metal de transición, tienes 3, maestría de plata")
+    val locale = LocalConfiguration.current.locales[0]
+    val description = if (!discovered) {
+        stringResource(R.string.el_tile_undiscovered, name)
+    } else {
+        listOfNotNull(
+            name,
+            stringResource(element.category.labelRes()).lowercase(locale),
+            if (quantity > 0) stringResource(R.string.el_tile_have, quantity) else null,
+            if (mastery >= Mastery.BRONZE) stringResource(R.string.el_tile_mastery, stringResource(mastery.labelRes).lowercase(locale)) else null,
+        ).joinToString(", ")
     }
     val density = LocalDensity.current
     Box(
         modifier = modifier
             .size(size)
-            .semantics { contentDescription = description }
+            .clearAndSetSemantics { if (!decorative) contentDescription = description }
             .drawWithCache {
                 val w = this.size.width
                 val h = this.size.height
@@ -290,6 +305,18 @@ fun ElementTile(
                             .padding(end = size * 0.05f, bottom = size * 0.04f),
                     )
                 }
+            }
+        }
+        // Maestría también por forma: 1, 2 o 3 puntos arriba a la derecha (bronce, plata, oro)
+        if (discovered && !compact && mastery >= Mastery.BRONZE) {
+            val dots = mastery.ordinal - Mastery.BRONZE.ordinal + 1
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(size * 0.025f),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = size * 0.08f, top = size * 0.08f),
+            ) {
+                repeat(dots) { Box(Modifier.size(size * 0.06f).background(palette.symbol.copy(alpha = 0.85f), CircleShape)) }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import com.jjas.labpomodoro.ui.components.LocalReduceMotion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.customActions
@@ -147,7 +149,10 @@ fun ElementBubble(
                     .size(bubble)
                     .clip(CircleShape)
                     .clickable(onClickLabel = stringResource(R.string.bubble_open), onClick = onOpen)
-                    .semantics { customActions = listOf(CustomAccessibilityAction(dismissLabel) { onDismiss(); true }) },
+                    .semantics {
+                        customActions = listOf(CustomAccessibilityAction(dismissLabel) { onDismiss(); true })
+                        liveRegion = LiveRegionMode.Polite
+                    },
             ) {
                 GlassOrb(first.element.category.glass(MaterialTheme.colorScheme.isLight).orb)
                 ElementTile(first.element, discovered = true, size = 44.dp)
