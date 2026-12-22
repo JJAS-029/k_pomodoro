@@ -1,0 +1,7 @@
+Novedades de la 1.12:
+• Salas para estudiar con amigos, con el mismo plan al mismo tiempo.
+• App para Wear OS: mira y controla tu plan desde el reloj.
+• Cristalería: cambia tus repetidos por recipientes y mecheros nuevos.
+• Retos semanales, «Tu año», plantillas, etiquetas, metas y cuenta regresiva.
+• Nuevo en Pro: diario de enfoque, No molestar y sonidos de laboratorio.
+• Textos más claros y mejor soporte para letra grande y tabletas.

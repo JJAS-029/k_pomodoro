@@ -4,7 +4,7 @@ Todo lo que hace falta para la ficha está en esta carpeta. Los pasos que siguen
 
 | Archivo | Para qué |
 |---|---|
-| `listing/es-419/`, `listing/en-US/` | Título, descripción corta y completa, imagen destacada (1024×500) y 8 capturas (1080×1920, con título y el teléfono enmarcado; se arman con `componer_capturas.py`) por idioma: temporizador, plan, tabla, ficha, sintetizador, estadísticas, tu año y medallas |
+| `listing/es-419/`, `listing/en-US/` | Título, descripción corta y completa, novedades de la versión (`release_notes.txt`), imagen destacada (1024×500, se arma con `componer_destacada.py`) y 8 capturas (1080×1920, con título y el teléfono enmarcado; se arman con `componer_capturas.py`) por idioma: temporizador, tabla, plan, ficha del elemento, sintetizador, cristalería, tu año y retos con medallas |
 | `icon-512.png` | Ícono de la ficha |
 | `listing/*/wear-screenshots/` | 3 capturas del reloj por idioma (454×454): app, tile y complicación |
 | `../privacy/index.html` | Política de privacidad (se publica con GitHub Pages) |
@@ -62,7 +62,7 @@ Publica también las reglas de `android/firebase/firestore.rules`.
 - App gratuita (con compras dentro de la app).
 
 ### Ficha de Play Store
-Copia los textos y sube las imágenes de `listing/`. Categoría: **Productividad**. Correo de contacto: `ciencia.koala@gmail.com`.
+Copia los textos y sube las imágenes de `listing/`. Las novedades de cada versión están en `listing/*/release_notes.txt`. Categoría: **Productividad**. Correo de contacto: `ciencia.koala@gmail.com`.
 
 ### Productos (Monetizar)
 - Suscripción `pro_subscription` con planes base `monthly` y `yearly` (opcional: prueba gratis de 3 días).
@@ -75,12 +75,12 @@ Copia los textos y sube las imágenes de `listing/`. Categoría: **Productividad
 | Política de privacidad | La URL de arriba |
 | Anuncios | Sí, contiene anuncios |
 | Acceso a la app | Todas las funciones están disponibles sin acceso especial. El inicio de sesión es opcional y es con cualquier cuenta de Google (no hace falta darles credenciales) |
-| Clasificación del contenido | Utilidad/productividad; sin violencia, sexo, lenguaje, drogas ni apuestas. Interacción entre usuarios: solo se ven apodos en las ligas (sin chat). Compras digitales: sí |
+| Clasificación del contenido | Utilidad/productividad; sin violencia, sexo, lenguaje, drogas ni apuestas. Interacción entre usuarios: solo se ven apodos, avatares y minutos en las ligas, y apodo, avatar y estado en las salas de estudio (sin chat ni mensajes). Compras digitales: sí |
 | Público objetivo | 13 años o más (no está dirigida a niños) |
 | ID de publicidad | Sí: anuncios y estadísticas |
-| Borrar la cuenta | En la app: Configuración › Respaldo en la nube › Borrar mi cuenta. Web: la URL de `delete-account.html` |
+| Borrar la cuenta | En la app: Ajustes › Cuenta y datos › Respaldo en la nube › Borrar mi cuenta. Web: la URL de `delete-account.html` |
 | Servicio en primer plano (`specialUse`) | "Temporizador Pomodoro iniciado por el usuario: mantiene la cuenta regresiva y sus controles en la notificación mientras el plan está en curso, y se detiene al terminar o al detenerlo." Puede pedir un video corto: inicia un plan y muestra la notificación |
-| Alarmas exactas | La app ya **no** usa `USE_EXACT_ALARM` (es solo para despertadores y calendarios). Usa `SCHEDULE_EXACT_ALARM`, que en Android 14+ el usuario concede: la app lo pide una vez al primer plan y deja la opción en Configuración › General. Si Play pregunta por alarmas exactas, la respuesta es que no se usa `USE_EXACT_ALARM` |
+| Alarmas exactas | La app ya **no** usa `USE_EXACT_ALARM` (es solo para despertadores y calendarios). Usa `SCHEDULE_EXACT_ALARM`, que en Android 14+ el usuario concede: la app lo pide una vez al primer plan y deja la opción en Ajustes › Cuenta y datos › Alarmas y recordatorios. Si Play pregunta por alarmas exactas, la respuesta es que no se usa `USE_EXACT_ALARM` |
 
 ### Seguridad de los datos
 Pantalla por pantalla, con cada opción a marcar: [seguridad-de-los-datos.md](seguridad-de-los-datos.md).

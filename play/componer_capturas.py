@@ -1,6 +1,6 @@
 # Capturas para Google Play: título, subtítulo y el teléfono enmarcado sobre el azul del ícono.
 # Uso: python play/componer_capturas.py <carpeta con es/ y en/ de capturas 1080x2400 del emulador>
-# Nombres de entrada: 1_timer, 3_plan, 4_table, 5_element, 6_synth, 7_stats, 8_year, 9_medals.
+# Nombres de entrada: 1_timer, 3_plan, 4_table, 5_element, 6_synth, 7_glass, 8_year, 9_medals.
 # Sale en play/listing/{es-419,en-US}/screenshots/ a 1080x1920 (16:9, lo que Play acepta).
 import os
 import sys
@@ -16,29 +16,29 @@ TITULO, SUBTITULO = (245, 247, 255), (170, 240, 150)
 
 TEXTOS = {
     'es-419': [
-        ('1_timer', 'Tu enfoque se vuelve química', 'Cada pomodoro te da un elemento'),
-        ('3_plan', 'Arma tu plan en segundos', 'Horas, descansos, etiquetas y metas'),
+        ('1_timer', 'Tu enfoque se vuelve química', 'Cada 25 min de enfoque ganas un elemento'),
         ('4_table', 'Completa la tabla periódica', '118 elementos por descubrir'),
-        ('5_element', 'Aprende de cada elemento', 'Qué es, para qué sirve y quién lo descubrió'),
+        ('3_plan', 'Arma tu plan en segundos', 'Plantillas, horas, descansos y etiquetas'),
+        ('5_element', 'Conoce cada elemento', 'Datos reales y cómo se ve en tu recipiente'),
         ('6_synth', 'Fusiona y crea sintéticos', 'Suma números atómicos en el sintetizador'),
-        ('7_stats', 'Mira cómo vas', 'Enfoque, racha y tus mejores días'),
-        ('8_year', 'Tu año de estudio', 'Cada día con enfoque, de un vistazo'),
-        ('9_medals', 'Gana medallas y retos', 'Constancia que se nota'),
+        ('7_glass', 'Equipa tu laboratorio', 'Cambia repetidos por recipientes y mecheros'),
+        ('8_year', 'Tu año de enfoque', 'Cada día de un vistazo, y tu diario'),
+        ('9_medals', 'Retos semanales y medallas', 'Cumple retos y gana elementos raros'),
     ],
     'en-US': [
-        ('1_timer', 'Turn focus into chemistry', 'Every pomodoro earns you an element'),
-        ('3_plan', 'Plan your session in seconds', 'Hours, breaks, tags and goals'),
+        ('1_timer', 'Turn focus into chemistry', 'Every 25 min of focus earns an element'),
         ('4_table', 'Complete the periodic table', '118 elements to discover'),
-        ('5_element', 'Learn about every element', "What it is, what it's for, who found it"),
+        ('3_plan', 'Plan your session in seconds', 'Templates, hours, breaks and tags'),
+        ('5_element', 'Get to know every element', 'Real data and how it looks in your vessel'),
         ('6_synth', 'Fuse elements, make new ones', 'Add atomic numbers in the synthesizer'),
-        ('7_stats', 'See how you are doing', 'Focus time, streaks and your best days'),
-        ('8_year', 'Your year of focus', 'Every focused day at a glance'),
-        ('9_medals', 'Earn medals and challenges', 'Consistency you can see'),
+        ('7_glass', 'Upgrade your lab', 'Trade duplicates for vessels and burners'),
+        ('8_year', 'Your year of focus', 'Every day at a glance, plus your journal'),
+        ('9_medals', 'Weekly challenges & medals', 'Complete challenges, earn rare elements'),
     ],
 }
 # Nombre final en la ficha (orden de Play)
-SALIDA = {'1_timer': '1_timer', '3_plan': '2_plan', '4_table': '3_table', '5_element': '4_element',
-          '6_synth': '5_synth', '7_stats': '6_stats', '8_year': '7_year', '9_medals': '8_medals'}
+SALIDA = {'1_timer': '1_timer', '4_table': '2_table', '3_plan': '3_plan', '5_element': '4_element',
+          '6_synth': '5_synth', '7_glass': '6_glass', '8_year': '7_year', '9_medals': '8_medals'}
 
 
 def fuente(tam, peso):

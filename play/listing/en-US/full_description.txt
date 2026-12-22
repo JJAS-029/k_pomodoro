@@ -1,35 +1,41 @@
-Lab Pomodoro turns your focus sessions into lab experiments. While you work, the liquid in your flask evaporates; when you rest, it fills back up. And every minute you focus brings you closer to a new element of the periodic table.
+Lab Pomodoro turns your focus and study sessions into lab experiments. While you work, the liquid in your flask evaporates; when you take a break, it fills back up. And every minute you focus brings you closer to a new element of the periodic table.
 
-🧪 A POMODORO TIMER THAT LOOKS AND FEELS DIFFERENT
-• Tell it how many hours you want to work and get the whole plan: pomodoros, short and long breaks.
-• Every session uses its own vessel and color: flasks, beakers and test tubes.
-• Follow the time from the notification, a floating window, the widget or the Quick Settings tile.
+A Pomodoro timer for studying and working
+• Tell it how many hours you want to focus and get the whole plan: pomodoros, short and long breaks.
+• Ready-made templates (Quick, Study, Deep work) or your own, tags for what you're working on, daily and weekly goals, and a countdown to your exam.
+• Follow the timer from the notification, a floating window, the widget, the Quick Settings tile or app shortcuts.
+• Wear OS app: see and control your plan from your watch.
 • If Android closes the app or you restart your phone, your plan picks up where it left off.
 
-⚛️ COLLECT THE PERIODIC TABLE
-• Every 25 minutes of focus earns you a basic element, and every 60 minutes a rare one.
+Collect the periodic table
+• Every 25 minutes of focus earns a basic element, and every 60 minutes a rare one.
 • Fuse elements in the synthesizer: their atomic numbers add up (H + U → Np). It's the only way to get the synthetic ones.
 • Your elements fill your vessels and behave like the real thing: sodium fizzes, neon glows, mercury shines like metal.
-• Tap any element to learn what it is, what it's used for, who discovered it and where.
-• Level up each element's mastery to bronze, silver and gold.
+• Trade duplicates for new glassware (Büchner flask, crucible, separatory funnel…) and burners, without losing your table or your mastery.
+• Tap any element to see its real properties (PubChem data), its history and what it's used for, and raise its mastery to bronze, silver and gold.
 
-🏅 MEDALS, STREAKS AND LEAGUES
-• 17 medals: daily streaks, focus hours, early mornings, marathons, fusions and more.
+Rooms, challenges, medals and leagues
+• Study rooms with friends: the same plan at the same time, and you can see who's still focused (no chat).
+• Weekly challenges with a rare element as the prize, and 17 medals: streaks, focus hours, early mornings, marathons, fusions and more.
 • Optional weekly leagues: compete with up to 30 people on focus minutes and climb from Hydrogen to Platinum.
 • Optional reminder so you don't break your streak.
 
-📊 LEARN HOW YOU FOCUS
-• Stats by day, month, weekday and hour: find out when you do your best work.
-• Free cloud backup with your Google account, so you can switch phones without losing anything.
+Learn how you focus
+• Stats by day, month, weekday, hour and tag, plus "Your year": the last 12 months at a glance.
+• Optional cloud backup with your Google account, or to a file, so you can switch phones without losing anything.
 
-✨ LAB POMODORO PRO
+Lab Pomodoro Pro (monthly, yearly or one-time purchase)
 • No ads.
-• Ambient mode: just the vessel and the clock, dimmed, when you're not touching the screen.
+• Create study rooms with friends (joining doesn't require Pro).
+• Watch: your plan runs on the watch without your phone, with a tile and a watch face shortcut.
+• Focus journal, Do Not Disturb while you focus, and lab sounds.
 • Focus sounds: white, pink and brown noise, rain and waves.
-• Material You colors and realistic glass that bends the liquid like a lens.
-• Places: find out where you focus best (your location stays on your phone).
+• Ambient mode: just the vessel and the clock, dimmed, when you're not touching the screen.
+• Palettes for the liquid, glass and flame colors, a light widget and a clean screen.
+• Material You colors (Android 12+) and realistic glass that bends the liquid like a lens (Android 13+).
+• Places: find out where you focus best (coordinates stay on your phone; only the place name goes to your backup).
 • Export your history to CSV.
 
-The app works offline and without an account. Available in English and Spanish.
+The timer, the table, the glassware and your stats work offline and without an account. Only cloud backup, leagues and rooms use your Google account. Available in English and Spanish.
 
 Ideas or suggestions? Write to us at ciencia.koala@gmail.com.

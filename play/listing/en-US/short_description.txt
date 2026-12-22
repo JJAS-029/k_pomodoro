@@ -1,1 +1,1 @@
-Pomodoro timer where your focus time earns elements of the periodic table.
+Pomodoro study timer: every focus session earns periodic table elements.

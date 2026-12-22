@@ -1,0 +1,7 @@
+New in 1.12:
+• Study rooms with friends: the same plan at the same time.
+• Wear OS app: see and control your plan from your watch.
+• Glassware: trade your duplicates for new vessels and burners.
+• Weekly challenges, "Your year", templates, tags, goals and countdowns.
+• New in Pro: focus journal, Do Not Disturb and lab sounds.
+• Clearer text and better support for large fonts and tablets.
