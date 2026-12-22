@@ -37,7 +37,6 @@
     <!-- Pantalla de logros -->
     <string name="el_lab_title">Laboratorio</string>
     <string name="el_lab_share_progress">Compartir mi progreso</string>
-    <string name="el_lab_done">Listo</string>
     <string name="el_lab_tab_table">Tabla periódica</string>
     <string name="el_lab_tab_synthesizer">Sintetizador</string>
     <string name="el_lab_tab_league">Liga</string>
@@ -211,4 +210,5 @@
     <string name="el_tile_have">tienes %1$d</string>
     <string name="el_tile_mastery">maestría de %1$s</string>
     <string name="el_search_clear">Borrar búsqueda</string>
+    <string name="shop_confirm_spend">Se descuentan: %1$s</string>
 </resources>

@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.pro
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.shape.CircleShape
 import com.jjas.labpomodoro.ui.components.ScreenHeader
 import com.jjas.labpomodoro.ui.components.readableWidth
 import androidx.compose.foundation.layout.size
@@ -117,19 +120,45 @@ class ProViewModel @Inject constructor(
     }
 }
 
-/** Lo que trae Pro, con íconos vectoriales (los emojis se leían en voz alta y con poco contraste). */
-private val BENEFITS = listOf(
-    R.drawable.ic_block to R.string.set_pro_benefit_no_ads,
-    R.drawable.ic_group to R.string.set_pro_benefit_rooms,
-    R.drawable.ic_watch to R.string.set_pro_benefit_watch,
-    R.drawable.ic_headphones to R.string.set_pro_benefit_sounds,
-    R.drawable.ic_moon to R.string.set_pro_benefit_ambient,
-    R.drawable.ic_palette to R.string.set_pro_benefit_colors,
-    R.drawable.ic_search to R.string.set_pro_benefit_glass,
-    R.drawable.ic_sparkles to R.string.set_pro_benefit_clean,
-    R.drawable.ic_flask to R.string.set_pro_benefit_focus,
-    R.drawable.ic_description to R.string.set_pro_benefit_export,
+/**
+ * Lo que trae Pro, en grupos, con íconos vectoriales (los emojis se leían en voz alta y con poco
+ * contraste).
+ */
+private val BENEFITS: List<Pair<Int, List<Pair<Int, Int>>>> = listOf(
+    R.string.pro_group_focus to listOf(
+        R.drawable.ic_block to R.string.set_pro_benefit_no_ads,
+        R.drawable.ic_flask to R.string.set_pro_benefit_focus,
+        R.drawable.ic_headphones to R.string.set_pro_benefit_sounds,
+        R.drawable.ic_moon to R.string.set_pro_benefit_ambient,
+        R.drawable.ic_sparkles to R.string.set_pro_benefit_clean,
+    ),
+    R.string.pro_group_together to listOf(
+        R.drawable.ic_group to R.string.set_pro_benefit_rooms,
+        R.drawable.ic_watch to R.string.set_pro_benefit_watch,
+    ),
+    R.string.pro_group_look to listOf(
+        R.drawable.ic_palette to R.string.set_pro_benefit_colors,
+        R.drawable.ic_beaker to R.string.set_pro_benefit_palettes,
+        R.drawable.ic_search to R.string.set_pro_benefit_glass,
+    ),
+    R.string.pro_group_data to listOf(
+        R.drawable.ic_chart to R.string.set_pro_benefit_places,
+        R.drawable.ic_description to R.string.set_pro_benefit_export,
+    ),
 )
+
+/** Insignia "Activo" junto al título cuando ya se tiene Pro. */
+@Composable
+private fun ProActiveBadge() {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+        Text(
+            stringResource(R.string.pro_active),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
 
 @Composable
 fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
@@ -143,65 +172,84 @@ fun ProScreen(onBack: () -> Unit, viewModel: ProViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { viewModel.clearMessage() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .safeDrawingPadding()
-                .readableWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-        ) {
-            ScreenHeader(if (prefs?.isPro == true) "Lab Pomodoro Pro ✓" else "Lab Pomodoro Pro", stringResource(R.string.set_done), onBack)
-            Spacer(Modifier.height(12.dp))
-            BENEFITS.forEach { (icon, text) ->
-                Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
-                }
+        // La barra queda fija arriba; lo demás se desplaza
+        Column(Modifier.safeDrawingPadding().readableWidth()) {
+            ScreenHeader("Lab Pomodoro Pro", stringResource(R.string.nav_back), onBack, Modifier.padding(start = 8.dp, end = 16.dp)) {
+                // Pro activo: insignia en vez de una palomita en el título
+                if (prefs?.isPro == true) ProActiveBadge()
             }
-            Spacer(Modifier.height(20.dp))
-
-            message?.let {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(12.dp))
-            }
-
-            if (purchased) {
-                Text(stringResource(R.string.set_pro_owned), style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = {
-                    // Las suscripciones se administran (cancelar, cambiar de plan) en Google Play
-                    val uri = "https://play.google.com/store/account/subscriptions?package=${context.packageName}".toUri()
-                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                }) { Text(stringResource(R.string.set_pro_manage)) }
-            } else {
-                when (val s = store) {
-                    StoreState.Connecting -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.padding(end = 12.dp))
-                        Text(stringResource(R.string.set_pro_connecting))
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+            ) {
+                Spacer(Modifier.height(4.dp))
+                // Los beneficios en una tarjeta, por grupos
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Column(Modifier.padding(16.dp)) {
+                        BENEFITS.forEachIndexed { i, (group, items) ->
+                            if (i > 0) Spacer(Modifier.height(12.dp))
+                            Text(
+                                stringResource(group),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            items.forEach { (icon, text) ->
+                                Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                                    Spacer(Modifier.width(14.dp))
+                                    Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+                                }
+                            }
+                        }
                     }
-                    StoreState.NoProducts -> Note(stringResource(R.string.set_pro_not_published))
-                    is StoreState.Unavailable -> Note(s.message)
-                    is StoreState.Ready -> Offers(s.offers, onBuy = { offer -> activity?.let { viewModel.buy(it, offer) } })
                 }
-            }
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = viewModel::restore) { Text(stringResource(R.string.set_pro_restore)) }
+                Spacer(Modifier.height(20.dp))
 
-            // Solo en compilaciones de prueba, para probar las funciones Pro sin comprar
-            if (BuildConfig.DEBUG) {
-                Spacer(Modifier.height(24.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.set_pro_debug_toggle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(checked = prefs?.proTesting == true, onCheckedChange = viewModel::setPro)
+                message?.let {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(12.dp))
                 }
-                TextButton(onClick = viewModel::addTestFocusHour) { Text(stringResource(R.string.set_pro_debug_hour)) }
-                TextButton(onClick = viewModel::completeTable) { Text(stringResource(R.string.set_pro_debug_table)) }
-                TextButton(onClick = viewModel::addFiveOfEach) { Text(stringResource(R.string.set_pro_debug_five)) }
+
+                if (purchased) {
+                    Text(stringResource(R.string.set_pro_owned), style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = {
+                        // Las suscripciones se administran (cancelar, cambiar de plan) en Google Play
+                        val uri = "https://play.google.com/store/account/subscriptions?package=${context.packageName}".toUri()
+                        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    }) { Text(stringResource(R.string.set_pro_manage)) }
+                } else {
+                    when (val s = store) {
+                        StoreState.Connecting -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.padding(end = 12.dp))
+                            Text(stringResource(R.string.set_pro_connecting))
+                        }
+                        StoreState.NoProducts -> Note(stringResource(R.string.set_pro_not_published))
+                        is StoreState.Unavailable -> Note(s.message)
+                        is StoreState.Ready -> Offers(s.offers, onBuy = { offer -> activity?.let { viewModel.buy(it, offer) } })
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = viewModel::restore) { Text(stringResource(R.string.set_pro_restore)) }
+
+                // Solo en compilaciones de prueba, para probar las funciones Pro sin comprar
+                if (BuildConfig.DEBUG) {
+                    Spacer(Modifier.height(24.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.set_pro_debug_toggle),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = prefs?.proTesting == true, onCheckedChange = viewModel::setPro)
+                    }
+                    TextButton(onClick = viewModel::addTestFocusHour) { Text(stringResource(R.string.set_pro_debug_hour)) }
+                    TextButton(onClick = viewModel::completeTable) { Text(stringResource(R.string.set_pro_debug_table)) }
+                    TextButton(onClick = viewModel::addFiveOfEach) { Text(stringResource(R.string.set_pro_debug_five)) }
+                }
             }
         }
     }
@@ -255,7 +303,7 @@ private fun OfferCard(
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(if (highlighted) 2.dp else 1.dp, if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {

@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.settings
 
+import androidx.compose.runtime.key
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import com.jjas.labpomodoro.domain.usecase.DailyGoal
@@ -302,284 +303,292 @@ private fun SettingsContent(
     val session = settings.session
     var group by rememberSaveable { mutableStateOf<SettingsGroup?>(null) }
     BackHandler(enabled = group != null) { group = null }
-    Column(
-        modifier = modifier
-            .safeDrawingPadding()
-            .readableWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-    ) {
-        // Dentro de un grupo, "Atrás" vuelve a la lista de grupos; en la lista, "Listo" sale
+    // La barra queda fija arriba; lo demás se desplaza
+    Column(modifier.safeDrawingPadding().readableWidth()) {
+        // Dentro de un grupo, la flecha vuelve a la lista de grupos; en la lista, sale
         ScreenHeader(
             stringResource(group?.titleRes ?: R.string.set_title),
-            stringResource(if (group != null) R.string.set_back else R.string.set_done),
+            stringResource(R.string.nav_back),
             onAction = { if (group != null) group = null else onBack() },
+            modifier = Modifier.padding(start = 8.dp, end = 16.dp),
         )
+        // Cada grupo empieza desde arriba
+        val scroll = key(group) { rememberScrollState() }
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+        ) {
 
-        // Tres grupos en vez de once secciones seguidas
-        if (group == null) {
-            Spacer(Modifier.height(8.dp))
-            SettingsGroup.entries.forEach { g ->
-                ListItem(
-                    onClick = { group = g },
-                    supportingContent = { Text(stringResource(g.descriptionRes)) },
-                    leadingContent = { Icon(painterResource(g.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) { Text(stringResource(g.titleRes)) }
+            // Tres grupos en vez de once secciones seguidas
+            if (group == null) {
+                Spacer(Modifier.height(8.dp))
+                SettingsGroup.entries.forEach { g ->
+                    // Tarjeta tonal con ">" para que se note que abre otra página
+                    ListItem(
+                        onClick = { group = g },
+                        supportingContent = { Text(stringResource(g.descriptionRes)) },
+                        leadingContent = { Icon(painterResource(g.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        modifier = Modifier.padding(vertical = 4.dp).clip(MaterialTheme.shapes.medium),
+                    ) { Text(stringResource(g.titleRes)) }
+                }
             }
-        }
 
-        if (group == SettingsGroup.ACCOUNT) LanguageSection()
+            if (group == SettingsGroup.ACCOUNT) LanguageSection()
 
-        if (group == SettingsGroup.TIMER) {
-        SectionTitle(stringResource(R.string.set_section_plan))
-        StepperRow(stringResource(R.string.set_total_hours), session.totalHours, SessionConfig.TOTAL_HOURS, "h") { v ->
-            onSessionChange { it.copy(totalHours = v) }
-        }
-        StepperRow(stringResource(R.string.set_pomodoro), session.workMinutes, SessionConfig.WORK_MINUTES, "min", step = 5) { v ->
-            onSessionChange { it.copy(workMinutes = v) }
-        }
-        StepperRow(stringResource(R.string.set_short_break), session.shortBreakMinutes, SessionConfig.SHORT_BREAK_MINUTES, "min") { v ->
-            onSessionChange { it.copy(shortBreakMinutes = v) }
-        }
-        StepperRow(stringResource(R.string.set_long_break), session.longBreakMinutes, SessionConfig.LONG_BREAK_MINUTES, "min", step = 5) { v ->
-            onSessionChange { it.copy(longBreakMinutes = v) }
-        }
-        StepperRow(stringResource(R.string.set_pomodoros_until_long), session.pomodorosUntilLong, SessionConfig.POMODOROS_UNTIL_LONG, "") { v ->
-            onSessionChange { it.copy(pomodorosUntilLong = v) }
-        }
+            if (group == SettingsGroup.TIMER) {
+            SectionTitle(stringResource(R.string.set_section_plan))
+            StepperRow(stringResource(R.string.set_total_hours), session.totalHours, SessionConfig.TOTAL_HOURS, "h") { v ->
+                onSessionChange { it.copy(totalHours = v) }
+            }
+            StepperRow(stringResource(R.string.set_pomodoro), session.workMinutes, SessionConfig.WORK_MINUTES, "min", step = 5) { v ->
+                onSessionChange { it.copy(workMinutes = v) }
+            }
+            StepperRow(stringResource(R.string.set_short_break), session.shortBreakMinutes, SessionConfig.SHORT_BREAK_MINUTES, "min") { v ->
+                onSessionChange { it.copy(shortBreakMinutes = v) }
+            }
+            StepperRow(stringResource(R.string.set_long_break), session.longBreakMinutes, SessionConfig.LONG_BREAK_MINUTES, "min", step = 5) { v ->
+                onSessionChange { it.copy(longBreakMinutes = v) }
+            }
+            StepperRow(stringResource(R.string.set_pomodoros_until_long), session.pomodorosUntilLong, SessionConfig.POMODOROS_UNTIL_LONG, "") { v ->
+                onSessionChange { it.copy(pomodorosUntilLong = v) }
+            }
 
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.set_rounding_title), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(8.dp))
-        val options = listOf(
-            PlanRounding.TRIM_LAST to stringResource(R.string.set_rounding_trim),
-            PlanRounding.WHOLE_POMODOROS to stringResource(R.string.set_rounding_whole),
-        )
-        ConnectedChoice(options, session.rounding, onSelect = { mode -> onSessionChange { it.copy(rounding = mode) } })
-        Text(
-            text = when (session.rounding) {
-                PlanRounding.TRIM_LAST -> stringResource(R.string.set_rounding_trim_desc)
-                PlanRounding.WHOLE_POMODOROS -> stringResource(R.string.set_rounding_whole_desc)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        // Las metas también aquí, no solo en el editor del plan
-        GoalsSection()
-        SectionTitle(stringResource(R.string.countdown_section))
-        CountdownSetting(settings.countdownName, settings.countdownDay, onCountdownChange)
-
-        SectionTitle(stringResource(R.string.set_section_alerts))
-        SwitchRow(stringResource(R.string.set_sounds), settings.soundEnabled, onSoundChange)
-        if (settings.soundEnabled) {
-            SwitchRow(
-                proTitle(R.string.set_lab_sounds, settings.isPro),
-                settings.isPro && settings.labSounds,
-                onCheckedChange = { if (settings.isPro) onLabSoundsChange(it) else onOpenPro() },
-            )
-            Text(
-                stringResource(R.string.set_lab_sounds_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        SwitchRow(stringResource(R.string.set_vibration), settings.vibrationEnabled, onVibrationChange)
-        SwitchRow(stringResource(R.string.set_keep_screen_on), settings.keepScreenOn, onKeepScreenOnChange)
-        SwitchRow(
-            proTitle(R.string.set_focus_dnd, settings.isPro),
-            settings.isPro && settings.focusDnd,
-            onCheckedChange = { if (settings.isPro) onFocusDndChange(it) else onOpenPro() },
-        )
-        Text(
-            stringResource(R.string.set_focus_dnd_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SwitchRow(
-            proTitle(R.string.set_notes, settings.isPro),
-            settings.isPro && settings.achievementNotes,
-            onCheckedChange = { if (settings.isPro) onAchievementNotesChange(it) else onOpenPro() },
-        )
-        Text(
-            stringResource(R.string.set_notes_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SwitchRow(stringResource(R.string.set_streak_reminder), settings.reminderEnabled, onReminderChange)
-        Text(
-            stringResource(R.string.set_streak_reminder_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (settings.reminderEnabled) {
-            Spacer(Modifier.height(8.dp))
-            val hours = AppSettings.REMINDER_HOURS
-            ConnectedChoice(hours.map { it to "$it:00" }, settings.reminderHour, onReminderHourChange)
-        }
-
-        SectionTitle(proTitle(R.string.set_section_ambient, settings.isPro))
-        SwitchRow(
-            label = stringResource(R.string.set_ambient_switch),
-            checked = settings.ambientActive,
-            onCheckedChange = onAmbientChange,
-            enabled = settings.isPro,
-            onLockedClick = onOpenPro,
-        )
-        Text(
-            text = stringResource(if (settings.isPro) R.string.set_ambient_desc else R.string.set_available_in_pro),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (settings.ambientActive) {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.set_ambient_after), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.set_rounding_title), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
-            val delays = AppSettings.AMBIENT_DELAYS
-            ConnectedChoice(delays.map { it to "$it min" }, settings.ambientDelayMinutes, onAmbientDelayChange)
-        }
-
-        }
-        if (group == SettingsGroup.LOOK) {
-        // Material You existe desde Android 12
-        val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        SectionTitle(stringResource(R.string.set_section_appearance))
-        // Cada descripción debajo de su interruptor
-        SwitchRow(stringResource(R.string.set_pure_black), settings.pureBlack, onPureBlackChange)
-        Text(
-            stringResource(R.string.set_pure_black_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwitchRow(stringResource(R.string.set_reduce_motion), settings.reduceMotion, onReduceMotionChange)
-        Text(
-            stringResource(R.string.set_reduce_motion_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwitchRow(stringResource(R.string.set_seasonal), settings.seasonalThemes, onSeasonalChange)
-        Text(
-            stringResource(R.string.set_seasonal_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwitchRow(
-            label = stringResource(R.string.set_dynamic_color),
-            checked = settings.dynamicColorActive,
-            onCheckedChange = onDynamicColorChange,
-            enabled = settings.isPro && dynamicAvailable,
-            onLockedClick = if (dynamicAvailable && !settings.isPro) onOpenPro else null,
-        )
-        Text(
-            text = when {
-                !dynamicAvailable -> stringResource(R.string.set_requires_android_12)
-                !settings.isPro -> stringResource(R.string.set_available_in_pro)
-                else -> stringResource(R.string.set_dynamic_color_desc)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        PaletteChooser(
-            selected = settings.activePalette,
-            isPro = settings.isPro,
-            onSelect = onPaletteChange,
-            onOpenPro = onOpenPro,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwatchChooser(
-            title = stringResource(R.string.set_glass_tint),
-            options = GlassTint.entries,
-            selected = settings.activeGlassTint,
-            isPro = settings.isPro,
-            label = { stringResource(it.labelRes) },
-            swatch = { it.argb?.let(::Color) },
-            onSelect = onGlassTintChange,
-            onOpenPro = onOpenPro,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwatchChooser(
-            title = stringResource(R.string.set_background),
-            options = LabBackground.entries,
-            selected = settings.activeBackground,
-            isPro = settings.isPro,
-            label = { stringResource(it.labelRes) },
-            swatch = { null },
-            onSelect = onBackgroundChange,
-            onOpenPro = onOpenPro,
-        )
-        Spacer(Modifier.height(12.dp))
-        SwatchChooser(
-            title = stringResource(R.string.set_flame),
-            options = FlameColor.entries,
-            selected = settings.activeFlame,
-            isPro = settings.isPro,
-            label = { stringResource(it.labelRes) },
-            swatch = { Color(it.swatch) },
-            onSelect = onFlameChange,
-            onOpenPro = onOpenPro,
-        )
-
-        SectionTitle(stringResource(R.string.set_section_vessels))
-        val fixed = settings.vesselElement.takeIf { it in 1..PeriodicTable.SIZE }?.let { PeriodicTable[it] }
-        Text(
-            text = if (fixed == null) {
-                stringResource(R.string.set_vessels_varied)
-            } else {
-                val locale = LocalConfiguration.current.locales[0]
-                stringResource(R.string.set_vessels_fixed, fixed.localizedName().lowercase(locale))
-            },
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        if (fixed != null) {
-            TextButton(onClick = onResetVesselElement) { Text(stringResource(R.string.set_vessels_reset)) }
-        } else {
+            val options = listOf(
+                PlanRounding.TRIM_LAST to stringResource(R.string.set_rounding_trim),
+                PlanRounding.WHOLE_POMODOROS to stringResource(R.string.set_rounding_whole),
+            )
+            ConnectedChoice(options, session.rounding, onSelect = { mode -> onSessionChange { it.copy(rounding = mode) } })
             Text(
-                stringResource(R.string.set_vessels_hint),
+                text = when (session.rounding) {
+                    PlanRounding.TRIM_LAST -> stringResource(R.string.set_rounding_trim_desc)
+                    PlanRounding.WHOLE_POMODOROS -> stringResource(R.string.set_rounding_whole_desc)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+
+            // Las metas también aquí, no solo en el editor del plan
+            GoalsSection()
+            SectionTitle(stringResource(R.string.countdown_section))
+            CountdownSetting(settings.countdownName, settings.countdownDay, onCountdownChange)
+
+            SectionTitle(stringResource(R.string.set_section_alerts))
+            SwitchRow(stringResource(R.string.set_sounds), settings.soundEnabled, onSoundChange)
+            if (settings.soundEnabled) {
+                SwitchRow(
+                    proTitle(R.string.set_lab_sounds, settings.isPro),
+                    settings.isPro && settings.labSounds,
+                    onCheckedChange = { if (settings.isPro) onLabSoundsChange(it) else onOpenPro() },
+                )
+                Text(
+                    stringResource(R.string.set_lab_sounds_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            SwitchRow(stringResource(R.string.set_vibration), settings.vibrationEnabled, onVibrationChange)
+            SwitchRow(stringResource(R.string.set_keep_screen_on), settings.keepScreenOn, onKeepScreenOnChange)
+            SwitchRow(
+                proTitle(R.string.set_focus_dnd, settings.isPro),
+                settings.isPro && settings.focusDnd,
+                onCheckedChange = { if (settings.isPro) onFocusDndChange(it) else onOpenPro() },
+            )
+            Text(
+                stringResource(R.string.set_focus_dnd_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
+            SwitchRow(
+                proTitle(R.string.set_notes, settings.isPro),
+                settings.isPro && settings.achievementNotes,
+                onCheckedChange = { if (settings.isPro) onAchievementNotesChange(it) else onOpenPro() },
+            )
+            Text(
+                stringResource(R.string.set_notes_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SwitchRow(stringResource(R.string.set_streak_reminder), settings.reminderEnabled, onReminderChange)
+            Text(
+                stringResource(R.string.set_streak_reminder_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (settings.reminderEnabled) {
+                Spacer(Modifier.height(8.dp))
+                val hours = AppSettings.REMINDER_HOURS
+                ConnectedChoice(hours.map { it to "$it:00" }, settings.reminderHour, onReminderHourChange)
+            }
+
+            SectionTitle(proTitle(R.string.set_section_ambient, settings.isPro))
+            SwitchRow(
+                label = stringResource(R.string.set_ambient_switch),
+                checked = settings.ambientActive,
+                onCheckedChange = onAmbientChange,
+                enabled = settings.isPro,
+                onLockedClick = onOpenPro,
+            )
+            Text(
+                text = stringResource(if (settings.isPro) R.string.set_ambient_desc else R.string.set_available_in_pro),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (settings.ambientActive) {
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.set_ambient_after), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                val delays = AppSettings.AMBIENT_DELAYS
+                ConnectedChoice(delays.map { it to "$it min" }, settings.ambientDelayMinutes, onAmbientDelayChange)
+            }
+
+            }
+            if (group == SettingsGroup.LOOK) {
+            // Material You existe desde Android 12
+            val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            SectionTitle(stringResource(R.string.set_section_appearance))
+            // Cada descripción debajo de su interruptor
+            SwitchRow(stringResource(R.string.set_pure_black), settings.pureBlack, onPureBlackChange)
+            Text(
+                stringResource(R.string.set_pure_black_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwitchRow(stringResource(R.string.set_reduce_motion), settings.reduceMotion, onReduceMotionChange)
+            Text(
+                stringResource(R.string.set_reduce_motion_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwitchRow(stringResource(R.string.set_seasonal), settings.seasonalThemes, onSeasonalChange)
+            Text(
+                stringResource(R.string.set_seasonal_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwitchRow(
+                label = stringResource(R.string.set_dynamic_color),
+                checked = settings.dynamicColorActive,
+                onCheckedChange = onDynamicColorChange,
+                enabled = settings.isPro && dynamicAvailable,
+                onLockedClick = if (dynamicAvailable && !settings.isPro) onOpenPro else null,
+            )
+            Text(
+                text = when {
+                    !dynamicAvailable -> stringResource(R.string.set_requires_android_12)
+                    !settings.isPro -> stringResource(R.string.set_available_in_pro)
+                    else -> stringResource(R.string.set_dynamic_color_desc)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            PaletteChooser(
+                selected = settings.activePalette,
+                isPro = settings.isPro,
+                onSelect = onPaletteChange,
+                onOpenPro = onOpenPro,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwatchChooser(
+                title = stringResource(R.string.set_glass_tint),
+                options = GlassTint.entries,
+                selected = settings.activeGlassTint,
+                isPro = settings.isPro,
+                label = { stringResource(it.labelRes) },
+                swatch = { it.argb?.let(::Color) },
+                onSelect = onGlassTintChange,
+                onOpenPro = onOpenPro,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwatchChooser(
+                title = stringResource(R.string.set_background),
+                options = LabBackground.entries,
+                selected = settings.activeBackground,
+                isPro = settings.isPro,
+                label = { stringResource(it.labelRes) },
+                swatch = { null },
+                onSelect = onBackgroundChange,
+                onOpenPro = onOpenPro,
+            )
+            Spacer(Modifier.height(12.dp))
+            SwatchChooser(
+                title = stringResource(R.string.set_flame),
+                options = FlameColor.entries,
+                selected = settings.activeFlame,
+                isPro = settings.isPro,
+                label = { stringResource(it.labelRes) },
+                swatch = { Color(it.swatch) },
+                onSelect = onFlameChange,
+                onOpenPro = onOpenPro,
+            )
+
+            SectionTitle(stringResource(R.string.set_section_vessels))
+            val fixed = settings.vesselElement.takeIf { it in 1..PeriodicTable.SIZE }?.let { PeriodicTable[it] }
+            Text(
+                text = if (fixed == null) {
+                    stringResource(R.string.set_vessels_varied)
+                } else {
+                    val locale = LocalConfiguration.current.locales[0]
+                    stringResource(R.string.set_vessels_fixed, fixed.localizedName().lowercase(locale))
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            if (fixed != null) {
+                TextButton(onClick = onResetVesselElement) { Text(stringResource(R.string.set_vessels_reset)) }
+            } else {
+                Text(
+                    stringResource(R.string.set_vessels_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
 
-        SectionTitle(stringResource(R.string.set_section_shortcuts))
-        val context = LocalContext.current
-        Text(
-            stringResource(R.string.set_shortcuts_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedButton(onClick = { context.requestPinTimerWidget() }) { Text(stringResource(R.string.set_add_home_screen)) }
-        // Widget claro: Pro (sin Pro, el widget invita a conocerlo)
-        OutlinedButton(onClick = { context.requestPinTimerWidget(light = true) }) {
-            Text(proTitle(R.string.set_add_home_screen_light, settings.isPro))
-        }
-        // Android 13+ permite agregar el botón de los ajustes rápidos desde la app
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            OutlinedButton(onClick = { context.requestAddTimerTile() }) { Text(stringResource(R.string.set_add_quick_settings)) }
-        }
-        }
-        if (group == SettingsGroup.TIMER) {
-        SectionTitle(proTitle(R.string.set_section_focus_sound, settings.isPro))
-        soundSection()
-        }
+            SectionTitle(stringResource(R.string.set_section_shortcuts))
+            val context = LocalContext.current
+            Text(
+                stringResource(R.string.set_shortcuts_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = { context.requestPinTimerWidget() }) { Text(stringResource(R.string.set_add_home_screen)) }
+            // Widget claro: Pro (sin Pro, el widget invita a conocerlo)
+            OutlinedButton(onClick = { context.requestPinTimerWidget(light = true) }) {
+                Text(proTitle(R.string.set_add_home_screen_light, settings.isPro))
+            }
+            // Android 13+ permite agregar el botón de los ajustes rápidos desde la app
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                OutlinedButton(onClick = { context.requestAddTimerTile() }) { Text(stringResource(R.string.set_add_quick_settings)) }
+            }
+            }
+            if (group == SettingsGroup.TIMER) {
+            SectionTitle(proTitle(R.string.set_section_focus_sound, settings.isPro))
+            soundSection()
+            }
 
-        if (group == SettingsGroup.ACCOUNT) {
-        SectionTitle(stringResource(R.string.set_section_backup))
-        backupSection()
+            if (group == SettingsGroup.ACCOUNT) {
+            SectionTitle(stringResource(R.string.set_section_backup))
+            backupSection()
 
-        SectionTitle(stringResource(R.string.set_section_data))
-        dataSection()
+            SectionTitle(stringResource(R.string.set_section_data))
+            dataSection()
 
-        SectionTitle(stringResource(R.string.set_section_about))
-        AboutSection(onRedeemReviewCode = onRedeemReviewCode)
+            SectionTitle(stringResource(R.string.set_section_about))
+            AboutSection(onRedeemReviewCode = onRedeemReviewCode)
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import android.view.accessibility.AccessibilityManager
 import com.jjas.labpomodoro.ui.components.STAT_CARD_MIN_HEIGHT
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -203,7 +206,7 @@ fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, initialElement: Int? = nu
                 if (current == null) {
                     LoadingIndicator(Modifier.align(Alignment.Center))
                 } else {
-                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab, initialElement)
+                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab, initialElement, viewModel::setLabView)
                 }
                 // Ráfaga con los colores del elemento recién fabricado, una por fusión
                 val burst = remember(fused) {
@@ -231,6 +234,7 @@ private fun LabContent(
     onUseBurner: (BurnerStyle) -> Unit,
     initialTab: Int = 0,
     initialElement: Int? = null,
+    onLabView: (String) -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var selected by rememberSaveable { mutableStateOf(initialElement) }
@@ -240,14 +244,10 @@ private fun LabContent(
     // Un solo reloj para el destello de plata y oro; sin piezas brillantes no hace falta animar nada
     val anyShiny = state.items.any { it.discovered && state.mastery(it.element) >= Mastery.SILVER }
     CompositionLocalProvider(LocalGlassShimmer provides if (anyShiny) rememberGlassShimmer() else null) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 16.dp),
-        ) {
+        // La barra y las pestañas quedan fijas arriba; lo de cada pestaña se desplaza
+        Column(Modifier.fillMaxSize()) {
             val context = LocalContext.current
-            ScreenHeader(stringResource(R.string.el_lab_title), stringResource(R.string.el_lab_done), onBack, Modifier.padding(horizontal = 24.dp)) {
+            ScreenHeader(stringResource(R.string.el_lab_title), stringResource(R.string.nav_back), onBack, Modifier.padding(start = 8.dp, end = 16.dp)) {
                 val resources = LocalResources.current
                 IconButton(onClick = {
                     val counts = state.masteryCounts
@@ -267,72 +267,85 @@ private fun LabContent(
                     Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.el_lab_share_progress))
                 }
             }
-            Stats(state, Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
-            MasterySummary(state, Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp))
-            RewardProgress(state.totalWorkSeconds, Modifier.padding(horizontal = 24.dp))
-            Spacer(Modifier.height(16.dp))
-
             PrimaryTabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.el_lab_tab_table)) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.el_lab_tab_synthesizer)) })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.el_lab_tab_glassware)) })
             }
-            Spacer(Modifier.height(16.dp))
-            when (tab) {
-                0 -> {
-                    // En vertical la tabla completa queda diminuta: se puede ampliar o ver como lista
-                    var view by rememberSaveable { mutableStateOf(TableView.GRID) }
-                    ConnectedChoice(
-                        listOf(
-                            TableView.GRID to stringResource(R.string.el_view_table),
-                            TableView.ZOOM to stringResource(R.string.el_view_zoom),
-                            TableView.LIST to stringResource(R.string.el_view_list),
-                        ),
-                        view,
-                        onSelect = { view = it },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    if (view == TableView.LIST) {
-                        ElementList(state.items, onSelect = { selected = it }, modifier = Modifier.padding(horizontal = 8.dp))
-                    } else {
-                        if (view == TableView.ZOOM) {
-                            Text(
-                                stringResource(R.string.el_zoom_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
-                            )
-                        }
-                        PeriodicTableGrid(
-                            state.items,
-                            newOnes,
-                            onSelect = { selected = it },
-                            // Ampliada: se desliza de borde a borde, con el margen dentro
-                            modifier = if (view == TableView.ZOOM) Modifier else Modifier.padding(horizontal = 12.dp),
-                            mastery = state::mastery,
-                            focus = focus,
-                            zoomed = view == TableView.ZOOM,
-                        )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 16.dp),
+            ) {
+                when (tab) {
+                    0 -> {
+                        // El resumen va con la tabla; así las pestañas quedan justo bajo la barra
+                        Stats(state, Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp))
+                        MasterySummary(state, Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp))
+                        RewardProgress(state.totalWorkSeconds, Modifier.padding(horizontal = 24.dp))
                         Spacer(Modifier.height(16.dp))
-                        Legend(
-                            focus = focus,
-                            onFocus = { focus = if (focus == it) null else it },
+                        // En vertical la tabla completa queda diminuta: se puede ampliar o ver como lista.
+                        // Se recuerda la última; la primera vez, la que convenga a la pantalla
+                        val default = defaultTableView()
+                        var view by rememberSaveable(state.labView) {
+                            mutableStateOf(state.labView?.let { runCatching { TableView.valueOf(it) }.getOrNull() } ?: default)
+                        }
+                        ConnectedChoice(
+                            listOf(
+                                TableView.GRID to stringResource(R.string.el_view_table),
+                                TableView.ZOOM to stringResource(R.string.el_view_zoom),
+                                TableView.LIST to stringResource(R.string.el_view_list),
+                            ),
+                            view,
+                            onSelect = {
+                                view = it
+                                onLabView(it.name)
+                            },
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
+                        Spacer(Modifier.height(12.dp))
+                        if (view == TableView.LIST) {
+                            ElementList(state.items, onSelect = { selected = it }, modifier = Modifier.padding(horizontal = 8.dp))
+                        } else {
+                            if (view == TableView.ZOOM) {
+                                Text(
+                                    stringResource(R.string.el_zoom_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                                )
+                            }
+                            PeriodicTableGrid(
+                                state.items,
+                                newOnes,
+                                onSelect = { selected = it },
+                                // Ampliada: se desliza de borde a borde, con el margen dentro
+                                modifier = if (view == TableView.ZOOM) Modifier else Modifier.padding(horizontal = 12.dp),
+                                mastery = state::mastery,
+                                focus = focus,
+                                zoomed = view == TableView.ZOOM,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Legend(
+                                focus = focus,
+                                onFocus = { focus = if (focus == it) null else it },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
                     }
+                    1 -> Synthesizer(
+                        state = state,
+                        onTarget = { target = it },
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    )
+                    else -> GlassShop(
+                        state = state,
+                        onBuy = onBuy,
+                        onUseBurner = onUseBurner,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    )
                 }
-                1 -> Synthesizer(
-                    state = state,
-                    onTarget = { target = it },
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-                else -> GlassShop(
-                    state = state,
-                    onBuy = onBuy,
-                    onUseBurner = onUseBurner,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
             }
         }
 
@@ -362,13 +375,18 @@ private fun LabContent(
     }
 
     target?.let { z ->
+        // Tras fusionar, la hoja sigue abierta mientras se pueda fabricar otro; si ya no, se cierra
+        var fusedHere by remember(z) { mutableStateOf<Element?>(null) }
+        val canFuseMore = Fusion.recipesFor(z, state.quantities).isNotEmpty()
+        LaunchedEffect(canFuseMore, fusedHere) { if (fusedHere != null && !canFuseMore) target = null }
         ModalBottomSheet(onDismissRequest = { target = null }) {
             RecipesSheetContent(
                 target = PeriodicTable[z],
                 quantities = state.quantities,
+                fused = fusedHere,
                 onFuse = {
                     onFuse(it)
-                    target = null
+                    fusedHere = it.result
                 },
             )
         }
@@ -403,6 +421,7 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
         Column(
             Modifier.heightIn(min = STAT_CARD_MIN_HEIGHT).padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(value, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(
@@ -463,7 +482,8 @@ private val TABLE_POSITIONS: Map<Pair<Int, Int>, Element> = PeriodicTable.elemen
 private const val TABLE_COLUMNS = 18
 
 /** Ancho máximo del laboratorio en tabletas. */
-private val LAB_MAX_WIDTH = 840.dp
+// Ancho para la tabla en tableta horizontal
+private val LAB_MAX_WIDTH = 1120.dp
 
 /** Ancho de las etiquetas de las fichas: igual en todas las tarjetas para que los datos se alineen. */
 private val FACT_LABEL_WIDTH = 150.dp
@@ -472,6 +492,22 @@ private val FACT_LABEL_WIDTH = 150.dp
 private val ZOOM_CELL = 48.dp
 
 private enum class TableView { GRID, ZOOM, LIST }
+
+/** Con TalkBack o letra grande, la lista; en un teléfono angosto, la ampliada; si cabe, la tabla. */
+@Composable
+private fun defaultTableView(): TableView {
+    val context = LocalContext.current
+    val fontScale = LocalDensity.current.fontScale
+    val widthDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val touchExploration = remember(context) {
+        context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+    }
+    return when {
+        touchExploration || fontScale > 1.15f -> TableView.LIST
+        widthDp < 480.dp -> TableView.ZOOM
+        else -> TableView.GRID
+    }
+}
 
 /** Los 118 elementos en filas grandes, con buscador: cómoda con una mano, letra grande y TalkBack. */
 @Composable
@@ -555,7 +591,9 @@ private fun PeriodicTableGrid(
         val gap = 2.dp
         // Normal: cabe completa (casillas compactas, el detalle se ve al tocar). Ampliada: casillas
         // de 48 dp para tocarlas y leerlas bien, y la tabla se desliza de lado
-        val cell: Dp = if (zoomed) ZOOM_CELL else (maxWidth - gap * (TABLE_COLUMNS - 1)) / TABLE_COLUMNS
+        // Ampliada: las casillas crecen con la letra del sistema (hasta 1.5×) para que se lean
+        val zoomScale = LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+        val cell: Dp = if (zoomed) ZOOM_CELL * zoomScale else (maxWidth - gap * (TABLE_COLUMNS - 1)) / TABLE_COLUMNS
         Column(
             verticalArrangement = Arrangement.spacedBy(gap),
             modifier = if (zoomed) Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp) else Modifier,
@@ -731,7 +769,8 @@ private fun ElementDetail(
                 element,
                 discovered = item.discovered,
                 quantity = item.quantity,
-                size = 120.dp,
+                // Crece con la letra del sistema (hasta 1.5×)
+                size = 120.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.5f),
                 mastery = mastery,
                 progress = if (item.discovered) masteryProgress(element, obtained) else null,
                 specular = lean,
@@ -1012,6 +1051,14 @@ private fun PropertiesCard(element: Element) {
 
 @Composable
 private fun FactRow(label: String, value: String, labelWidth: Dp = FACT_LABEL_WIDTH) {
+    // Con letra muy grande la columna de la izquierda no alcanza: dato debajo de su nombre
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(Modifier.padding(vertical = 2.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+        }
+        return
+    }
     Row {
         Text(
             label,
@@ -1091,7 +1138,7 @@ private fun CraftableGroup(title: String, elements: List<Element>, state: LabUi,
 
 /** Hoja con las formas de fabricar [target]. */
 @Composable
-private fun RecipesSheetContent(target: Element, quantities: Map<Int, Int>, onFuse: (Fusion.Recipe) -> Unit) {
+private fun RecipesSheetContent(target: Element, quantities: Map<Int, Int>, onFuse: (Fusion.Recipe) -> Unit, fused: Element? = null) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -1101,6 +1148,15 @@ private fun RecipesSheetContent(target: Element, quantities: Map<Int, Int>, onFu
     ) {
         val locale = LocalConfiguration.current.locales[0]
         Text(stringResource(R.string.el_recipes_title, target.localizedName().lowercase(locale)), style = MaterialTheme.typography.titleLarge)
+        // Lo que se acaba de fabricar, ya que la hoja tapa el destello
+        fused?.let {
+            Text(
+                stringResource(R.string.el_fused, it.localizedName().lowercase(locale)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         Spacer(Modifier.height(8.dp))
         val recipes = Fusion.recipesFor(target.atomicNumber, quantities)
         if (recipes.isEmpty()) {

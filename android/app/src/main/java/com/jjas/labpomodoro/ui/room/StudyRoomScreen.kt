@@ -75,27 +75,29 @@ fun StudyRoomScreen(
     val context = LocalContext.current
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier
-                .safeDrawingPadding()
-                .readableWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            ScreenHeader(stringResource(R.string.room_title), stringResource(R.string.room_done), onBack)
-            val room = state.room
-            when {
-                room != null -> InRoom(room, state, onStart = viewModel::startTogether, onLeave = viewModel::leave, onBack = onBack)
-                !account.isSignedIn -> SignedOut(busy = account.isBusy, onSignIn = { mainViewModel.signIn(context) })
-                else -> Lobby(
-                    state = state,
-                    nickname = nickname,
-                    busy = busy,
-                    onNickname = viewModel::setNickname,
-                    onCreate = { if (state.isPro) viewModel.create(state.config) else onOpenPro() },
-                    onJoin = viewModel::join,
-                )
+        // La barra queda fija arriba; lo demás se desplaza
+        Column(Modifier.safeDrawingPadding().readableWidth()) {
+            ScreenHeader(stringResource(R.string.room_title), stringResource(R.string.nav_back), onBack, Modifier.padding(start = 8.dp, end = 16.dp))
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                val room = state.room
+                when {
+                    room != null -> InRoom(room, state, onStart = viewModel::startTogether, onLeave = viewModel::leave, onBack = onBack)
+                    !account.isSignedIn -> SignedOut(busy = account.isBusy, onSignIn = { mainViewModel.signIn(context) })
+                    else -> Lobby(
+                        state = state,
+                        nickname = nickname,
+                        busy = busy,
+                        onNickname = viewModel::setNickname,
+                        onCreate = { if (state.isPro) viewModel.create(state.config) else onOpenPro() },
+                        onJoin = viewModel::join,
+                    )
+                }
             }
         }
     }
@@ -268,7 +270,7 @@ private fun planSummary(config: SessionConfig): String {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
     }
 }

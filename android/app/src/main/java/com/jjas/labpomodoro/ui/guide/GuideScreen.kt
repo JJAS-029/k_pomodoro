@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.ui.guide
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.HorizontalDivider
@@ -130,7 +131,7 @@ fun GuideScreen(onDone: () -> Unit, intro: Boolean = false, viewModel: GuideView
                 .readableWidth()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.prog_guide_skip), finish)
+            ScreenHeader(stringResource(R.string.prog_guide_title), stringResource(R.string.prog_guide_skip), finish, navigation = false)
 
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
                 Column(
@@ -220,7 +221,8 @@ private fun LabPage() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp),
+            // Mínimo, no fijo: con letra grande el nombre de abajo no se encima
+            .heightIn(min = 220.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

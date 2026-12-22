@@ -64,6 +64,8 @@ data class AppSettings(
     val pureBlack: Boolean = false,
     /** Quieto lo que se mueve solo (líquido, confeti, nieve...). También se activa con las animaciones de Android quitadas. */
     val reduceMotion: Boolean = false,
+    /** Última vista de la tabla periódica ("GRID", "ZOOM", "LIST"); null = la que convenga a la pantalla. */
+    val labView: String? = null,
     /** Elemento que dio cada reto semanal cumplido (clave del reto → número atómico). */
     val challengePrizes: Map<String, Int> = emptyMap(),
     /** Pro comprado en Google Play (suscripción vigente o pago único). Lo actualiza la tienda. */

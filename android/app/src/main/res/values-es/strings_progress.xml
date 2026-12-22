@@ -7,7 +7,6 @@
 
     <!-- Pantalla de progreso -->
     <string name="prog_title">Tu progreso</string>
-    <string name="prog_done">Listo</string>
     <string name="prog_range_week">7 días</string>
     <string name="prog_range_month">30 días</string>
     <string name="prog_range_all">Todo</string>
@@ -276,4 +275,9 @@
     <string name="chart_max">Máx. %1$s</string>
     <string name="prog_empty_start">Iniciar un pomodoro</string>
     <string name="note_section_empty">Al terminar un pomodoro, anota lo que lograste y aparecerá aquí.</string>
+    <string name="heat_prev_day">Día anterior</string>
+    <string name="heat_next_day">Día siguiente</string>
+    <string name="heat_prev_month">Mes anterior</string>
+    <string name="heat_next_month">Mes siguiente</string>
+    <string name="heat_swipe_hint">Desliza a la derecha para ver meses anteriores</string>
 </resources>

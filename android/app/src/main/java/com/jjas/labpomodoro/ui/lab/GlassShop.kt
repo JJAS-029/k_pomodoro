@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.lab
 
+import androidx.compose.ui.res.stringArrayResource
+import com.jjas.labpomodoro.domain.usecase.RepeatSpending
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
@@ -149,7 +151,25 @@ fun GlassShop(
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.shop_confirm_title, name)) },
-            text = { Text(pluralStringResource(R.plurals.shop_confirm_text, item.price, item.price)) },
+            text = {
+                Column {
+                    Text(pluralStringResource(R.plurals.shop_confirm_text, item.price, item.price))
+                    // Exactamente qué se va a gastar, con la misma regla que la compra
+                    val spend = RepeatSpending.plan(state.quantities.mapValues { (it.value - 1).coerceAtLeast(0) }, item.price)
+                    val names = stringArrayResource(R.array.element_names)
+                    if (spend != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            stringResource(
+                                R.string.shop_confirm_spend,
+                                spend.entries.joinToString(", ") { (z, n) -> "${names[z - 1]} ×$n" },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = null
@@ -218,7 +238,7 @@ private fun ShopCard(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

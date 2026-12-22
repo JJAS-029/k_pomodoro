@@ -19,8 +19,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // Distinto al del teléfono en la misma versión: 1_000_000 + el del teléfono
-        versionCode = 1_000_016
-        versionName = "1.11"
+        versionCode = 1_000_017
+        versionName = "1.12"
     }
 
     // La misma llave de subida que el teléfono (android/keystore.properties)

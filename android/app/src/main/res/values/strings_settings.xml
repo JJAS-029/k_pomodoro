@@ -234,7 +234,6 @@
     <string name="set_pure_black">Pure black</string>
     <string name="set_pure_black_desc">In dark mode, the background, cards, menus and dialogs turn deep black. Saves battery on AMOLED screens.</string>
     <string name="set_league_join_denied">The leagues aren\'t available right now. Try again later.</string>
-    <string name="set_back">Back</string>
     <string name="set_group_timer">Timer</string>
     <string name="set_group_timer_desc">Usual plan, alerts, ambient mode and focus sound</string>
     <string name="set_group_look">Appearance</string>
@@ -303,4 +302,11 @@
     <string name="set_league_leave_yes">Leave</string>
     <string name="set_league_stay">Stay</string>
     <string name="set_league_sign_in_failed">Could not sign in. Check your connection and try again.</string>
+    <string name="pro_active">Active</string>
+    <string name="pro_group_focus">Focus</string>
+    <string name="pro_group_together">With friends and on your watch</string>
+    <string name="pro_group_look">Your lab, your way</string>
+    <string name="pro_group_data">Your data</string>
+    <string name="set_pro_benefit_palettes">Palettes for the liquid and colors for the glass and the flame</string>
+    <string name="set_pro_benefit_places">Stats by place: where you focus best</string>
 </resources>

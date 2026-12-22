@@ -241,7 +241,6 @@
     <string name="set_pure_black">Negro puro</string>
     <string name="set_pure_black_desc">En el modo oscuro, el fondo, las tarjetas, los menús y los diálogos se vuelven negro profundo. Ahorra batería en pantallas AMOLED.</string>
     <string name="set_league_join_denied">Las ligas no están disponibles por ahora. Intenta más tarde.</string>
-    <string name="set_back">Atrás</string>
     <string name="set_group_timer">Temporizador</string>
     <string name="set_group_timer_desc">Plan de siempre, avisos, modo ambiente y sonido de concentración</string>
     <string name="set_group_look">Apariencia</string>
@@ -311,4 +310,11 @@
     <string name="set_league_leave_yes">Salir</string>
     <string name="set_league_stay">Quedarme</string>
     <string name="set_league_sign_in_failed">No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="pro_active">Activo</string>
+    <string name="pro_group_focus">Concentración</string>
+    <string name="pro_group_together">Con amigos y en el reloj</string>
+    <string name="pro_group_look">Tu laboratorio a tu gusto</string>
+    <string name="pro_group_data">Tus datos</string>
+    <string name="set_pro_benefit_palettes">Paletas para el líquido y colores del vidrio y la llama</string>
+    <string name="set_pro_benefit_places">Estadísticas por lugar: dónde te concentras mejor</string>
 </resources>

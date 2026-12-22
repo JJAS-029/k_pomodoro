@@ -2,6 +2,14 @@
 
 package com.jjas.labpomodoro.ui.stats
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.platform.LocalDensity
 import com.jjas.labpomodoro.ui.components.STAT_CARD_MIN_HEIGHT
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.heading
@@ -138,80 +146,80 @@ fun StatsScreen(onBack: () -> Unit, onOpenPro: () -> Unit, initialTab: Int = 0, 
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .safeDrawingPadding()
-                    .readableWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-            ) {
-                ScreenHeader(stringResource(R.string.prog_title), stringResource(R.string.prog_done), onBack)
-                Spacer(Modifier.height(8.dp))
-                PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.prog_tab_stats)) })
-                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.prog_tab_medals)) })
-                    Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.el_lab_tab_league)) })
-                }
-                Spacer(Modifier.height(16.dp))
-
-                val current = state
-                if (tab == 2) {
-                    LeaguePanel()
-                } else if (current == null) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LoadingIndicator() }
-                } else if (tab == 1) {
-                    LaunchedEffect(current.medals) { viewModel.markMedalsSeen(current.medals) }
-                    Challenges(current.challenges, current.weekDaysLeft, current.challengePrizes)
-                    Spacer(Modifier.height(8.dp))
-                    Medals(current.medals)
-                } else {
-                    RangeSelector(range, viewModel::setRange)
+            // La barra queda fija arriba; lo demás se desplaza
+            Column(Modifier.weight(1f).safeDrawingPadding().readableWidth()) {
+                ScreenHeader(stringResource(R.string.prog_title), stringResource(R.string.nav_back), onBack, Modifier.padding(start = 8.dp, end = 16.dp))
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                ) {
+                    PrimaryTabRow(selectedTabIndex = tab) {
+                        Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.prog_tab_stats)) })
+                        Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.prog_tab_medals)) })
+                        Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.el_lab_tab_league)) })
+                    }
                     Spacer(Modifier.height(16.dp))
-                    Summary(current.stats, current.streak.current)
-                    if (current.stats.isEmpty) {
-                        Spacer(Modifier.height(24.dp))
-                        Text(
-                            stringResource(R.string.prog_empty_period),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        // Estado vacío con salida: volver al temporizador
-                        FilledTonalButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
-                            Text(stringResource(R.string.prog_empty_start))
+
+                    val current = state
+                    if (tab == 2) {
+                        LeaguePanel()
+                    } else if (current == null) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+                    } else if (tab == 1) {
+                        LaunchedEffect(current.medals) { viewModel.markMedalsSeen(current.medals) }
+                        Challenges(current.challenges, current.weekDaysLeft, current.challengePrizes)
+                        Spacer(Modifier.height(8.dp))
+                        Medals(current.medals)
+                    } else {
+                        RangeSelector(range, viewModel::setRange)
+                        Spacer(Modifier.height(16.dp))
+                        Summary(current.stats, current.streak.current)
+                        if (current.stats.isEmpty) {
+                            Spacer(Modifier.height(24.dp))
+                            Text(
+                                stringResource(R.string.prog_empty_period),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            // Estado vacío con salida: volver al temporizador
+                            FilledTonalButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp)) {
+                                Text(stringResource(R.string.prog_empty_start))
+                            }
+                        } else {
+                            Charts(current.stats)
                         }
-                    } else {
-                        Charts(current.stats)
-                    }
-                    // Primero todo lo que sigue al filtro (7 días / 30 días / todo)...
-                    Section(stringResource(R.string.tag_stats_section), stringResource(R.string.tag_stats_subtitle))
-                    Tags(current.tags)
-                    Section(stringResource(R.string.prog_places_section))
-                    Places(
-                        ui = current.places,
-                        onOpenPro = onOpenPro,
-                        onEnable = { viewModel.setPlacesEnabled(true) },
-                        onDisable = { viewModel.setPlacesEnabled(false) },
-                        onRename = viewModel::renamePlace,
-                    )
-                    // ...y al final lo que no depende de él: el año y el diario
-                    Section(
-                        stringResource(R.string.heat_section),
-                        pluralStringResource(R.plurals.heat_subtitle, current.activeDays, current.activeDays),
-                    )
-                    YearHeatmapView(current.year)
-                    Section(stringResource(R.string.note_section), stringResource(R.string.note_section_subtitle))
-                    if (current.notes.isNotEmpty()) {
-                        Notes(current.notes)
-                    } else {
-                        Text(
-                            stringResource(R.string.note_section_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // Primero todo lo que sigue al filtro (7 días / 30 días / todo)...
+                        Section(stringResource(R.string.tag_stats_section), stringResource(R.string.tag_stats_subtitle))
+                        Tags(current.tags)
+                        Section(stringResource(R.string.prog_places_section))
+                        Places(
+                            ui = current.places,
+                            onOpenPro = onOpenPro,
+                            onEnable = { viewModel.setPlacesEnabled(true) },
+                            onDisable = { viewModel.setPlacesEnabled(false) },
+                            onRename = viewModel::renamePlace,
                         )
+                        // ...y al final lo que no depende de él: el año y el diario
+                        Section(
+                            stringResource(R.string.heat_section),
+                            pluralStringResource(R.plurals.heat_subtitle, current.activeDays, current.activeDays),
+                        )
+                        YearHeatmapView(current.year)
+                        Section(stringResource(R.string.note_section), stringResource(R.string.note_section_subtitle))
+                        if (current.notes.isNotEmpty()) {
+                            Notes(current.notes)
+                        } else {
+                            Text(
+                                stringResource(R.string.note_section_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
+                    Spacer(Modifier.height(24.dp))
                 }
-                Spacer(Modifier.height(24.dp))
             }
             AdBanner(Modifier.navigationBarsPadding())
         }
@@ -271,7 +279,7 @@ private fun Tile(value: String, label: String, modifier: Modifier = Modifier) {
     // TalkBack lee la cifra y su etiqueta juntas
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.semantics(mergeDescendants = true) {}) {
         // Todas las tarjetas de cifras del mismo alto, aunque una etiqueta ocupe dos líneas
-        Column(Modifier.heightIn(min = STAT_CARD_MIN_HEIGHT).padding(vertical = 14.dp, horizontal = 12.dp)) {
+        Column(Modifier.heightIn(min = STAT_CARD_MIN_HEIGHT).padding(vertical = 14.dp, horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
             Text(value, style = MaterialTheme.typography.titleLarge)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -515,8 +523,14 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
     var selected by remember { mutableStateOf<HeatDay?>(null) }
     val scroll = rememberScrollState()
     LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
-    val cell = 13.dp
+    // Solo cambia al cruzar el borde, no en cada cuadro del desplazamiento
+    val scrolledAway by remember { derivedStateOf { scroll.value > 0 } }
     val gap = 3.dp
+    // Alturas a partir de la letra: con letra grande los nombres de mes y día no se enciman
+    val density = LocalDensity.current
+    val labelHeight = with(density) { remember(labelStyle, density.fontScale) { measurer.measure("M", labelStyle).size.height.toDp() } }
+    val header = labelHeight + 4.dp
+    val cell = maxOf(13.dp, labelHeight - gap)
     val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("MMM", locale) }
     // TalkBack: un resumen por mes en vez de 365 casillas sin nombre
     val monthName = remember(locale) { DateTimeFormatter.ofPattern("MMMM yyyy", locale) }
@@ -531,32 +545,74 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
             resources.getString(R.string.heat_month_a11y, monthName.format(month), formatFocus(days.sumOf { it.minutes } * 60L, resources), days.size)
         }
     }
-    Row(Modifier.semantics { contentDescription = summary }) {
+    // TalkBack: el resumen por mes y acciones para recorrer día por día o mes por mes
+    val days = remember(weeks) { weeks.flatten().filterNotNull() }
+    fun moveDay(by: Int) {
+        val i = days.indexOf(selected).takeIf { it >= 0 } ?: days.lastIndex
+        selected = days.getOrNull((i + by).coerceIn(0, days.lastIndex))
+    }
+    fun moveMonth(by: Long) {
+        val from = selected?.date ?: days.last().date
+        val month = java.time.YearMonth.from(from).plusMonths(by)
+        days.firstOrNull { java.time.YearMonth.from(it.date) == month }?.let { selected = it }
+    }
+    val prevDay = stringResource(R.string.heat_prev_day)
+    val nextDay = stringResource(R.string.heat_next_day)
+    val prevMonth = stringResource(R.string.heat_prev_month)
+    val nextMonth = stringResource(R.string.heat_next_month)
+    Row(
+        Modifier.clearAndSetSemantics {
+            contentDescription = summary
+            customActions = listOf(
+                CustomAccessibilityAction(prevDay) { moveDay(-1); true },
+                CustomAccessibilityAction(nextDay) { moveDay(1); true },
+                CustomAccessibilityAction(prevMonth) { moveMonth(-1); true },
+                CustomAccessibilityAction(nextMonth) { moveMonth(1); true },
+            )
+        },
+    ) {
         // Lunes, miércoles y viernes, como referencia
-        Column(Modifier.padding(top = 18.dp, end = 4.dp)) {
+        Column(Modifier.padding(top = header, end = 4.dp)) {
             DayOfWeek.entries.forEachIndexed { i, day ->
                 Box(Modifier.height(cell + gap), contentAlignment = Alignment.CenterStart) {
                     if (i % 2 == 0 && i < 6) Text(day.getDisplayName(TextStyle.NARROW, locale), style = labelStyle)
                 }
             }
         }
-        Box(Modifier.horizontalScroll(scroll)) {
+        // Empieza en la semana actual; si hay meses a la izquierda, el borde se desvanece
+        val fadeColor = MaterialTheme.colorScheme.background
+        Box(
+            Modifier
+                .horizontalScroll(scroll)
+                .drawWithContent {
+                    drawContent()
+                    if (scroll.value > 0) {
+                        val fade = 24.dp.toPx()
+                        val left = scroll.value.toFloat()
+                        drawRect(
+                            Brush.horizontalGradient(listOf(fadeColor, Color.Transparent), startX = left, endX = left + fade),
+                            topLeft = Offset(left, 0f),
+                            size = Size(fade, size.height),
+                        )
+                    }
+                },
+        ) {
             Canvas(
                 Modifier
                     .width((cell + gap) * weeks.size)
-                    .height(18.dp + (cell + gap) * 7)
+                    .height(header + (cell + gap) * 7)
                     .pointerInput(weeks) {
                         detectTapGestures { pos ->
                             val step = (cell + gap).toPx()
                             val w = (pos.x / step).toInt()
-                            val d = ((pos.y - 18.dp.toPx()) / step).toInt()
+                            val d = ((pos.y - header.toPx()) / step).toInt()
                             selected = weeks.getOrNull(w)?.getOrNull(d)
                         }
                     },
             ) {
                 val step = (cell + gap).toPx()
                 val size = cell.toPx()
-                val top = 18.dp.toPx()
+                val top = header.toPx()
                 weeks.forEachIndexed { w, week ->
                     // Nombre del mes en la semana donde empieza
                     val first = week.firstOrNull()?.date
@@ -609,6 +665,9 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
         }
         Text(stringResource(R.string.heat_more), style = MaterialTheme.typography.labelSmall, color = labelColor)
     }
+    if (scrolledAway) {
+        Text(stringResource(R.string.heat_swipe_hint), style = MaterialTheme.typography.labelSmall, color = labelColor, modifier = Modifier.clearAndSetSemantics {})
+    }
     Spacer(Modifier.height(6.dp))
     val day = selected
     Text(
@@ -623,6 +682,8 @@ private fun YearHeatmapView(weeks: List<List<HeatDay?>>) {
         },
         style = MaterialTheme.typography.bodySmall,
         color = labelColor,
+        // Al moverse con las acciones de TalkBack, se anuncia el día elegido
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

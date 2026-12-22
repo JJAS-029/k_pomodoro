@@ -2,6 +2,8 @@
 
 package com.jjas.labpomodoro.ui.league
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
@@ -278,7 +280,7 @@ private fun Joined(state: LeagueUi.Joined, onLeave: () -> Unit) {
     val size = state.ranking.size
     val promote = if (league.next != null) LeagueRules.promoteCount(size) else 0
     val demote = if (league.previous != null) LeagueRules.demoteCount(size) else 0
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
@@ -366,7 +368,7 @@ private fun MemberRow(rank: Int, member: LeagueMember, isMe: Boolean, zone: Colo
         Text(
             "$rank$arrow",
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.width(36.dp).semantics { contentDescription = spokenRank },
+            modifier = Modifier.widthIn(min = 36.dp).semantics { contentDescription = spokenRank },
             color = zone?.readableOn(MaterialTheme.colorScheme.surface) ?: MaterialTheme.colorScheme.onSurface,
         )
         ElementTile(PeriodicTable[member.avatar.coerceIn(1, PeriodicTable.SIZE)], discovered = true, size = 30.dp, decorative = true)
@@ -383,6 +385,7 @@ private fun MemberRow(rank: Int, member: LeagueMember, isMe: Boolean, zone: Colo
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isMe) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (member.isBot) {
                 Text(stringResource(R.string.set_league_bot), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

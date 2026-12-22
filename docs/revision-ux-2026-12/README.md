@@ -90,3 +90,28 @@ tabletas.
 
 Quedan para después: carruseles de borde a borde, objetivos de 48 dp en la leyenda y avatares,
 rediseño de la guía y la línea extra del panel activo.
+
+## Aplicado en la versión 1.12 (resto de la segunda revisión)
+
+Con esta versión queda aplicada toda la segunda revisión, salvo lo que se dejó a propósito (abajo).
+
+| Recomendación | Qué se hizo |
+|---|---|
+| Carruseles de borde a borde | Etiquetas, plantillas y chips de ajustes llegan hasta el borde de la pantalla y respetan el margen al inicio y al final; la tabla ampliada igual |
+| Objetivos de 48 dp | Leyenda de familias, avatares de la liga (ahora botones de opción), sonidos de concentración, idioma, plantillas del plan y la etiqueta actual (ahora chip con lápiz) |
+| Guía | Controles con la misma forma que en la pantalla (pausa como píldora); grupos del menú iguales al menú real; versión compacta en la bienvenida; "Listo" al final |
+| Panel activo | Título de la fase legible; chip del reactivo que abre su ficha; "Sesión X de Y · Termina HH:MM" |
+| TalkBack | Etiqueta en todos los campos de texto; tiempos dichos en palabras; casillas leídas "nombre, familia, tienes N, maestría de plata"; regiones vivas en mensajes, búsqueda y banners; mapa de calor con acciones "día/mes anterior/siguiente"; el modo ambiente no se activa solo con TalkBack |
+| Celebraciones | Una sola celebración a la vez (meta > medalla > premio > pomodoro); panel final con meta del día, racha y elementos ganados |
+| Editor del plan | Pie fijo con "Listo" e "Iniciar este plan"; aviso cuando la última sesión se recorta; pista de pulsación larga |
+| Pulido | Puntos de maestría en las casillas; búsqueda con ícono y botón de borrar; gráfica con línea de máximo y "Hoy"; puntos saltados tachados; nombres de color en las etiquetas; difuminado de la repisa; tarjetas de cifras con alto uniforme; tarjetas tonales (`surfaceContainerHigh/Highest`) en lugar de `surfaceVariant`; botones de salir de sala en rojo |
+| Barra superior fija | `ScreenHeader` como barra con flecha atrás e ícono, fuera del desplazamiento, en ajustes, estadísticas, Pro, salas y laboratorio |
+| Ajustes | Grupos como tarjetas con chevrón; metas diarias dentro de Temporizador; interruptores bloqueados abren Pro; "Ajustes" en todas partes |
+| Estadísticas | Orden: resumen, gráficas, etiquetas, lugares, año, diario; estado vacío con botón para iniciar un pomodoro |
+| Pro | Beneficios agrupados (enfoque, juntos, aspecto, datos) en una tarjeta; insignia "Activo" |
+| Laboratorio | Pestañas fijas arriba; la vista de la tabla se recuerda y la primera vez se elige sola (lista con TalkBack o letra grande, ampliada en teléfonos, tabla en tabletas); el sintetizador sigue abierto tras fusionar; tamaños que crecen con la letra |
+| Tienda de cristalería | Gasta primero los repetidos más abundantes y el diálogo dice cuáles se usarán |
+
+Se dejó a propósito: títulos de sección en el color principal (se prefieren títulos fuertes),
+"¡Experimento completado!" (voz de la marca), "Enfoque" y "Trabajo" como conceptos distintos, y
+deshacer al saltar un descanso.

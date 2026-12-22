@@ -85,7 +85,7 @@ fun Context.openUrl(url: String) {
 fun PodcastBanner(podcast: Podcast, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
             .fillMaxWidth()
             .clickable { context.openUrl(podcast.spotifyUrl) },

@@ -2,6 +2,7 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.foundation.layout.RowScope
 import android.view.accessibility.AccessibilityManager
 import com.jjas.labpomodoro.ui.components.spokenTimeLeft
 import com.jjas.labpomodoro.ui.components.spokenDuration
@@ -1052,8 +1053,9 @@ private fun LabMenu(timer: TimerUi?, account: MainUiState, actions: MainActions,
 }
 
 @Composable
-private fun MenuButton(icon: Int, label: String, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp)) {
+private fun RowScope.MenuButton(icon: Int, label: String, onClick: () -> Unit) {
+    // Cada botón toma una parte igual de la fila: con letra grande el nombre cabe en dos líneas
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
         FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
             // El nombre va abajo como texto aparte: TalkBack lo toma del ícono
             Icon(painterResource(icon), contentDescription = label)
@@ -1260,7 +1262,7 @@ private fun BreakTip(type: SessionType, sessionNumber: Int) {
     val tips = stringArrayResource(if (type == SessionType.LONG_BREAK) R.array.break_tips_long else R.array.break_tips_short)
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.padding(top = 8.dp),
     ) {
         Text(
@@ -1779,7 +1781,7 @@ private const val GOAL_BANNER_MILLIS = 4_500L
 @Composable
 private fun NoteCard(onSave: (String) -> Unit, onSkip: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 8.dp) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, shadowElevation = 8.dp) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.note_question), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(8.dp))

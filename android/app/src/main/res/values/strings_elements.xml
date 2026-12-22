@@ -37,7 +37,6 @@
     <!-- Pantalla de logros -->
     <string name="el_lab_title">Lab</string>
     <string name="el_lab_share_progress">Share my progress</string>
-    <string name="el_lab_done">Done</string>
     <string name="el_lab_tab_table">Periodic table</string>
     <string name="el_lab_tab_synthesizer">Synthesizer</string>
     <string name="el_lab_tab_league">League</string>
@@ -204,4 +203,5 @@
     <string name="el_tile_have">you have %1$d</string>
     <string name="el_tile_mastery">%1$s mastery</string>
     <string name="el_search_clear">Clear search</string>
+    <string name="shop_confirm_spend">You will use: %1$s</string>
 </resources>

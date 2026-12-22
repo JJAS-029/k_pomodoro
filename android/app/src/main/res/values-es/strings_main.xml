@@ -282,7 +282,6 @@
     <string name="goal_week_label">Meta semanal (pomodoros)</string>
     <string name="room_title">Estudiar con amigos</string>
     <string name="room_menu_desc">El mismo plan, al mismo tiempo</string>
-    <string name="room_done">Listo</string>
     <string name="room_intro">Estudien el mismo plan al mismo tiempo: los descansos llegan juntos y ves quién sigue concentrado y quién se fue a otra app.</string>
     <string name="room_sign_in_needed">Para crear una sala o unirte, entra con tu cuenta de Google.</string>
     <string name="room_sign_in">Entrar con Google</string>
@@ -394,4 +393,5 @@
     <string name="a11y_and">%1$s y %2$s</string>
     <string name="a11y_count_of">%1$d de %2$d</string>
     <string name="a11y_completed">Completado</string>
+    <string name="nav_back">Atrás</string>
 </resources>

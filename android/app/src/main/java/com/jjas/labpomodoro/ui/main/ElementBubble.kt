@@ -176,7 +176,7 @@ fun ElementBubble(
             if (t > 0.9f) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { alpha = (t - 0.9f) * 10f }) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
                     Text(
