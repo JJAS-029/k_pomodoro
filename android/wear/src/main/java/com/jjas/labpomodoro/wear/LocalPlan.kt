@@ -50,6 +50,7 @@ object LocalPlan {
 
     fun isActive(context: Context): Boolean = prefs(context).getLong(KEY_STARTED, 0) > 0
 
+    @Synchronized
     fun start(context: Context, now: Long = System.currentTimeMillis()) {
         val p = prefs(context)
         p.edit()
@@ -63,21 +64,24 @@ object LocalPlan {
         refresh(context, now)
     }
 
+    @Synchronized
     fun pause(context: Context, now: Long = System.currentTimeMillis()) {
         if (!isActive(context) || prefs(context).getLong(KEY_PAUSED, 0) > 0) return
         prefs(context).edit().putLong(KEY_PAUSED, now).apply()
         refresh(context, now)
     }
 
+    @Synchronized
     fun resume(context: Context, now: Long = System.currentTimeMillis()) {
         val p = prefs(context)
         val pausedAt = p.getLong(KEY_PAUSED, 0)
         if (pausedAt == 0L) return
-        p.edit().putLong(KEY_PAUSED, 0).putLong(KEY_PAUSED_TOTAL, p.getLong(KEY_PAUSED_TOTAL, 0) + (now - pausedAt)).apply()
+        p.edit().putLong(KEY_PAUSED, 0).putLong(KEY_PAUSED_TOTAL, p.getLong(KEY_PAUSED_TOTAL, 0) + (now - pausedAt).coerceAtLeast(0)).apply()
         refresh(context, now)
     }
 
     /** Termina el plan del reloj: apunta lo completado y lo manda al teléfono. */
+    @Synchronized
     fun stop(context: Context, now: Long = System.currentTimeMillis()) {
         if (!isActive(context)) return
         collect(context, now)
@@ -121,6 +125,7 @@ object LocalPlan {
      * siguiente sesión y actualiza la notificación, el tile y la complicación. Devuelve true si
      * se pasó a otra sesión (para vibrar).
      */
+    @Synchronized
     fun refresh(context: Context, now: Long = System.currentTimeMillis()): Boolean {
         val changed = collect(context, now)
         val timer = timer(context, now)
@@ -136,6 +141,7 @@ object LocalPlan {
     }
 
     /** Lo que el teléfono confirmó que ya registró. */
+    @Synchronized
     fun acknowledge(context: Context, ids: Set<String>) {
         val p = prefs(context)
         val pending = JSONArray(p.getString(OFFLINE, "[]"))
@@ -151,6 +157,7 @@ object LocalPlan {
         if (pending.length() > 0) publish(context, pending)
     }
 
+    @Synchronized
     private fun collect(context: Context, now: Long): Boolean {
         val p = prefs(context)
         val started = p.getLong(KEY_STARTED, 0)
@@ -238,8 +245,14 @@ object LocalPlan {
 /** Fin de una sesión del plan del reloj: vibra, apunta y programa la siguiente. */
 class LocalPlanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        LocalPlan.refresh(context)
+        // Tras reiniciar el reloj o actualizar la app se pierden las alarmas: solo se reprograman
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            if (LocalPlan.isActive(context)) LocalPlan.refresh(context)
+            return
+        }
+        val changed = LocalPlan.refresh(context)
         val timer = LocalPlan.timer(context)
-        WatchVibes.vibrate(context, timer ?: WatchTimer(state = "FINISHED"))
+        // Solo al pasar de sesión o al terminar: una alarma que llega un poco antes no vibra dos veces
+        if (changed || timer == null) WatchVibes.vibrate(context, timer ?: WatchTimer(state = "FINISHED"))
     }
 }

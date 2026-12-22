@@ -171,7 +171,9 @@ class StudyRoomRepository @Inject constructor(
     suspend fun startTogether() = lock.withLock {
         val current = room ?: return@withLock
         if (!isHost(current) || current.started) return@withLock
-        runCatching { roomDoc(current.code).update(mapOf("startedAt" to clock.millis(), "pausedAt" to 0L, "pausedTotal" to 0L)).await() }
+        // Sin esperar al servidor (sin red no responde nunca): Firestore lo aplica aquí al instante
+        // y lo sube al volver la conexión
+        runCatching { roomDoc(current.code).update(mapOf("startedAt" to clock.millis(), "pausedAt" to 0L, "pausedTotal" to 0L)) }
     }
 
     /** Sale de la sala; si es tuya, la cierra para todos. [stopTimer] detiene también el plan. */
@@ -202,7 +204,7 @@ class StudyRoomRepository @Inject constructor(
     override suspend fun onPause(): Boolean {
         val current = room ?: return false
         if (!isHost(current) || !current.started || current.paused) return true
-        runCatching { roomDoc(current.code).update("pausedAt", clock.millis()).await() }
+        runCatching { roomDoc(current.code).update("pausedAt", clock.millis()) }
         return true
     }
 
@@ -210,7 +212,7 @@ class StudyRoomRepository @Inject constructor(
         val current = room ?: return false
         if (!isHost(current) || !current.paused) return true
         val total = current.pausedTotal + (clock.millis() - current.pausedAt).coerceAtLeast(0)
-        runCatching { roomDoc(current.code).update(mapOf("pausedAt" to 0L, "pausedTotal" to total)).await() }
+        runCatching { roomDoc(current.code).update(mapOf("pausedAt" to 0L, "pausedTotal" to total)) }
         return true
     }
 
@@ -296,8 +298,10 @@ class StudyRoomRepository @Inject constructor(
         _state.value = null
         settings.setStudyRoom("")
         if (current != null && uid != null) {
-            runCatching { memberDoc(current.code, uid).delete().await() }
-            if (current.hostUid == uid) runCatching { roomDoc(current.code).delete().await() }
+            // Sin esperar al servidor: sin red, detener el plan se quedaría colgado aquí (con el
+            // candado tomado). Firestore borra al volver la conexión
+            runCatching { memberDoc(current.code, uid).delete() }
+            if (current.hostUid == uid) runCatching { roomDoc(current.code).delete() }
         }
         if (stopTimer) engine.reset()
     }

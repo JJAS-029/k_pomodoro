@@ -194,6 +194,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        lifecycleScope.launch {
+            engine.ensureRestored()
+            if (engine.state.value is TimerState.Active) {
+                // Si el plan empezó o se recuperó desde segundo plano, Android pudo no dejar arrancar
+                // el servicio (y su notificación); con la app al frente siempre se puede
+                TimerService.start(this@MainActivity)
+                // Y si la sesión ya terminó mientras el teléfono dormía, se cierra ahora
+                engine.onDeadline()
+            }
+        }
         // Las salas (Firebase) se crean después del primer cuadro
         runWhenIdle { studyRooms.get().setAway(false) }
     }

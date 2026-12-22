@@ -1,5 +1,11 @@
 package com.jjas.labpomodoro.wear
 
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 import com.google.android.gms.wearable.PutDataMapRequest
@@ -53,12 +59,27 @@ class WearSync @Inject constructor(
         val usual: SessionConfig,
         val inRoom: Boolean,
         val isHost: Boolean,
+        /** Cambia cuando cambia la hora del teléfono, para volver a mandar la hora de fin. */
+        val clockTick: Int,
     )
 
+    /** Sube cada vez que cambia la hora del teléfono: el reloj cuenta con la hora de fin en hora de pared. */
+    private val clockChanges = MutableStateFlow(0)
+
     fun start() {
+        ContextCompat.registerReceiver(
+            context,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    clockChanges.update { it + 1 }
+                }
+            },
+            IntentFilter(Intent.ACTION_TIME_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         scope.launch {
-            combine(engine.state, settings.settings, rooms.state, inventory.items) { timer, prefs, room, items ->
-                Snapshot(timer, prefs.isPro, prefs.ownedGlassware, prefs.paletteOn(LocalDate.now()), prefs.vesselElement, items, prefs.session, room != null, room?.isHost == true)
+            combine(engine.state, settings.settings, rooms.state, inventory.items, clockChanges) { timer, prefs, room, items, tick ->
+                Snapshot(timer, prefs.isPro, prefs.ownedGlassware, prefs.paletteOn(LocalDate.now()), prefs.vesselElement, items, prefs.session, room != null, room?.isHost == true, tick)
             }.distinctUntilChanged().collect { snapshot ->
                 runCatching { publish(snapshot) }
             }

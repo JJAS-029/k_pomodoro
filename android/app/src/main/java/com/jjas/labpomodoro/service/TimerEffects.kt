@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.service
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -44,6 +48,10 @@ class TimerEffects @Inject constructor(
                 .build()
         )
         .build()
+        .apply { setOnLoadCompleteListener { _, id, status -> loaded.getOrPut(id) { CompletableDeferred() }.complete(status == 0) } }
+
+    /** Cada sonido avisa cuando terminó de cargar: SoundPool no suena lo que aún está cargando. */
+    private val loaded = ConcurrentHashMap<Int, CompletableDeferred<Boolean>>()
 
     // Los mismos sonidos del prototipo: in.mp3, des.mp3 y larg.mp3
     private val startSound = soundPool.load(context, R.raw.sound_start, 1)
@@ -76,7 +84,9 @@ class TimerEffects @Inject constructor(
     }
 
     fun start() {
-        scope.launch { engine.events.collect(::handle) }
+        // Suscrito en el acto (sin esperar al hilo): si la alarma despertó a la app cerrada, el
+        // motor emite el fin de sesión enseguida y no debe perderse
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { engine.events.collect(::handle) }
         // El SoundPool carga en segundo plano: se cargan en cuanto se activan, para que el primero suene
         scope.launch { settings.settings.collect { if (it.isPro && it.labSounds) labSounds } }
     }
@@ -117,7 +127,9 @@ class TimerEffects @Inject constructor(
         }
     }
 
-    private fun play(soundId: Int) {
+    private suspend fun play(soundId: Int) {
+        // Al arrancar en frío (la alarma despertó a la app) el sonido puede estar cargando aún
+        withTimeoutOrNull(LOAD_TIMEOUT_MILLIS) { loaded.getOrPut(soundId) { CompletableDeferred() }.await() }
         soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
     }
 
@@ -129,3 +141,6 @@ class TimerEffects @Inject constructor(
 
 /** Súbelo si cambian los sonidos sintetizados: los de la caché se vuelven a generar. */
 private const val LAB_SOUNDS_VERSION = 2
+
+/** Lo más que se espera a que cargue un sonido antes de intentar sonarlo. */
+private const val LOAD_TIMEOUT_MILLIS = 2_000L

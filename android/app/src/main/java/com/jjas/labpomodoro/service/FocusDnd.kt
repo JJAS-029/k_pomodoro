@@ -34,6 +34,9 @@ class FocusDnd @Inject constructor(
 
     fun start() {
         scope.launch {
+            // Primero el plan recuperado: si no, al reabrir la app tras cerrarla Android se vería un
+            // instante "sin plan" y No molestar se apagaría y volvería a encender
+            engine.ensureRestored()
             combine(engine.state, settings.settings) { state, prefs ->
                 val working = state is TimerState.Active && state.current.type == SessionType.WORK && !state.isPaused
                 prefs.isPro && prefs.focusDnd && working

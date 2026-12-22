@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.service
 
+import java.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import com.jjas.labpomodoro.core.di.ApplicationScope
 import com.jjas.labpomodoro.data.league.LeagueRepository
 import com.jjas.labpomodoro.data.local.dao.SessionDao
@@ -35,8 +38,16 @@ class LeagueSync @Inject constructor(
 ) {
     /** Minutos de enfoque completados en la semana de la liga (desde el lunes, hora UTC). */
     fun weeklyXp(): Flow<Int> =
-        sessionDao.observeWorkSecondsSince(LeagueRules.weekStart(clock.instant()).toEpochMilli())
+        weekStarts().flatMapLatest { start -> sessionDao.observeWorkSecondsSince(start.toEpochMilli()) }
             .map { (it / 60).toInt() }
+
+    /** El lunes en que empieza la semana; vuelve a emitir al cambiar de semana con la app abierta. */
+    private fun weekStarts(): Flow<Instant> = flow {
+        while (true) {
+            emit(LeagueRules.weekStart(clock.instant()))
+            delay(WEEK_CHECK_MILLIS)
+        }
+    }.distinctUntilChanged()
 
     fun start() {
         scope.launch {
@@ -61,5 +72,6 @@ class LeagueSync @Inject constructor(
 
     private companion object {
         const val PUBLISH_DELAY_MILLIS = 5_000L
+        const val WEEK_CHECK_MILLIS = 15 * 60_000L
     }
 }

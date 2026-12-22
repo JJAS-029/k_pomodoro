@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.core.di
 
+import android.provider.Settings
 import android.content.Context
 import android.os.SystemClock
 import com.jjas.labpomodoro.service.AlarmDeadlineScheduler
@@ -45,9 +46,11 @@ abstract class TimerModule {
         fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
         @Provides
-        fun provideTimeSource(clock: Clock): TimeSource = object : TimeSource {
+        fun provideTimeSource(clock: Clock, @ApplicationContext context: Context): TimeSource = object : TimeSource {
             override fun elapsedRealtime(): Long = SystemClock.elapsedRealtime()
             override fun now(): Instant = clock.instant()
+            override fun bootCount(): Int? =
+                Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1).takeIf { it >= 0 }
         }
 
         @Provides

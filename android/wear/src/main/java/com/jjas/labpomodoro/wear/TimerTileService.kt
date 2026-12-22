@@ -42,7 +42,7 @@ class TimerTileService : TileService() {
                 .setResourcesVersion(RESOURCES_VERSION)
                 // Se vuelve a pedir cuando el teléfono avisa de un cambio (LastTimer.save)
                 .setFreshnessIntervalMillis(0)
-                .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(root))
+                .setTileTimeline(timeline(this, timer, root))
                 .build()
         )
     }
@@ -82,7 +82,24 @@ class TimerTileService : TileService() {
             )
             .build()
 
-        fun layout(context: Context, timer: WatchTimer?): LayoutElementBuilders.LayoutElement {
+        /**
+         * Hasta el fin de la sesión, la cuenta regresiva; después, "00:00" quieto. Sin la segunda
+         * entrada, si el teléfono no avisa a tiempo (sin conexión, en reposo) contaría en negativo.
+         */
+        private fun timeline(context: Context, timer: WatchTimer?, root: LayoutElementBuilders.LayoutElement): TimelineBuilders.Timeline {
+            if (timer == null || !timer.active || timer.paused || timer.endsAt <= 0) return TimelineBuilders.Timeline.fromLayoutElement(root)
+            fun entry(layout: LayoutElementBuilders.LayoutElement, interval: TimelineBuilders.TimeInterval) =
+                TimelineBuilders.TimelineEntry.Builder()
+                    .setLayout(LayoutElementBuilders.Layout.Builder().setRoot(layout).build())
+                    .setValidity(interval)
+                    .build()
+            return TimelineBuilders.Timeline.Builder()
+                .addTimelineEntry(entry(root, TimelineBuilders.TimeInterval.Builder().setEndMillis(timer.endsAt).build()))
+                .addTimelineEntry(entry(layout(context, timer, ended = true), TimelineBuilders.TimeInterval.Builder().setStartMillis(timer.endsAt).build()))
+                .build()
+        }
+
+        fun layout(context: Context, timer: WatchTimer?, ended: Boolean = false): LayoutElementBuilders.LayoutElement {
             val column = LayoutElementBuilders.Column.Builder()
                 .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             if (timer == null || !timer.active) {
@@ -93,7 +110,7 @@ class TimerTileService : TileService() {
                 val label = context.getString(WatchNotifier.sessionLabel(timer))
                 column.addContent(text(label, 14f, timer.color))
                 column.addContent(spacer(2f))
-                column.addContent(countdown(timer))
+                column.addContent(if (ended) text(format(0), 38f, 0xFFFFFFFF.toInt(), bold = true) else countdown(timer))
                 if (timer.pomodoros > 0) column.addContent(text(context.getString(R.string.pomodoro_of, timer.pomodoro, timer.pomodoros), 12f, 0xFFBBBBBB.toInt()))
                 // Pausar o continuar desde el tile es Pro (y en una sala, solo el anfitrión)
                 if (timer.isPro && timer.canPause) {

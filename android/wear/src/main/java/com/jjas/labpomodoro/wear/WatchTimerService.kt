@@ -37,7 +37,12 @@ class WatchTimerService : WearableListenerService() {
         LocalPlan.rememberPhone(this, timer.planTypes, timer.planSeconds, timer.isPro)
         // Si el teléfono también empezó un plan, manda el del teléfono
         if (LocalPlan.isActive(this)) {
-            if (!timer.active) return
+            // Aunque mande el plan del reloj, se guarda lo último del teléfono: si no, al terminar
+            // el del reloj reaparecería un plan del teléfono que ya acabó
+            if (!timer.active) {
+                LastTimer.save(this, timer)
+                return
+            }
             LocalPlan.stop(this)
         }
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)

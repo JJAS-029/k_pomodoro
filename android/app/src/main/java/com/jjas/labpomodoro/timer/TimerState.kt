@@ -60,5 +60,7 @@ sealed interface TimerEvent {
         val next: PlannedSession?,
         /** Terminó mientras la app estaba cerrada y se registra al recuperar el plan: sin sonido. */
         val late: Boolean = false,
+        /** Semilla del plan al que pertenecía (para recuperar su etiqueta y lugar guardados). */
+        val planSeed: Long = 0L,
     ) : TimerEvent
 }

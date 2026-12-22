@@ -115,6 +115,13 @@ class StreakReminderScheduler @Inject constructor(
     }
 }
 
+private val RESCHEDULE_ACTIONS = setOf(
+    Intent.ACTION_BOOT_COMPLETED,
+    Intent.ACTION_MY_PACKAGE_REPLACED,
+    Intent.ACTION_TIME_CHANGED,
+    Intent.ACTION_TIMEZONE_CHANGED,
+)
+
 /** La alarma del recordatorio y el reinicio del teléfono (para volver a programarla). */
 @AndroidEntryPoint
 class StreakReminderReceiver : BroadcastReceiver() {
@@ -131,7 +138,8 @@ class StreakReminderReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+                // Todo lo que no es la alarma misma solo la vuelve a programar
+                if (intent.action in RESCHEDULE_ACTIONS) {
                     val prefs = settings.settings.first()
                     if (prefs.reminderEnabled) scheduler.schedule(prefs.reminderHour)
                 } else {

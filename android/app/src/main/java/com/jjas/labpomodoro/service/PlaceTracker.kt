@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.service
 
+import kotlinx.coroutines.CoroutineStart
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -70,7 +71,8 @@ class PlaceTracker @Inject constructor(
                 lock.withLock { setPlace(id) }
             }
         }
-        scope.launch {
+        // Suscrito en el acto: al recuperar un plan, el motor emite las sesiones que terminaron
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             engine.events.collect { event ->
                 when (event) {
                     TimerEvent.PlanStarted -> {
@@ -92,7 +94,10 @@ class PlaceTracker @Inject constructor(
                     }
                     is TimerEvent.SessionEnded -> lock.withLock {
                         val start = event.startedAt.toEpochMilli()
-                        currentPlaceId?.let { places.tagSession(start, it) } ?: pending.add(start)
+                        // Plan recuperado que terminó de golpe: el lugar sale de lo guardado con su semilla
+                        val place = currentPlaceId ?: saved.getLong(KEY_PLACE, 0L)
+                            .takeIf { it > 0 && event.planSeed != 0L && saved.getLong(KEY_SEED, 0L) == event.planSeed }
+                        place?.let { places.tagSession(start, it) } ?: pending.add(start)
                     }
                 }
             }

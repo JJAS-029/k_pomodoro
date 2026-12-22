@@ -48,7 +48,9 @@ class TimerEngine @Inject constructor(
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle)
     val state: StateFlow<TimerState> = _state.asStateFlow()
 
-    private val _events = MutableSharedFlow<TimerEvent>(extraBufferCapacity = 16)
+    // Cabe un plan entero (hasta 47 sesiones): al recuperar uno que terminó con la app cerrada se
+    // emiten todas de golpe sin esperar a los receptores con el candado tomado
+    private val _events = MutableSharedFlow<TimerEvent>(extraBufferCapacity = 64)
     val events: SharedFlow<TimerEvent> = _events.asSharedFlow()
 
     /** Sala de estudio en curso; mientras haya una, empezar, pausar y detener pasan por ella. */
@@ -58,11 +60,15 @@ class TimerEngine @Inject constructor(
     /** Recupera el plan guardado (una sola vez por proceso). Lo llaman la app, el servicio y los receptores. */
     suspend fun ensureRestored() = mutex.withLock { restoreLocked() }
 
-    suspend fun start(config: SessionConfig) {
-        if (roomLink?.onStart() == true) return
+    /**
+     * Empieza un plan. Devuelve false si Android no dejó arrancar el servicio en primer plano
+     * (desde segundo plano): el plan corre igual y el servicio arranca al abrir la app.
+     */
+    suspend fun start(config: SessionConfig): Boolean {
+        if (roomLink?.onStart() == true) return true
         mutex.withLock {
             restoreLocked()
-            if (_state.value is TimerState.Active) return
+            if (_state.value is TimerState.Active) return true
             val plan = SessionPlanGenerator.generate(config)
             val now = time.now()
             publish(
@@ -80,9 +86,17 @@ class TimerEngine @Inject constructor(
             )
             armDeadline()
         }
-        serviceLauncher.start()
+        val serviceStarted = startService()
         _events.emit(TimerEvent.PlanStarted)
+        return serviceStarted
     }
+
+    /**
+     * Desde segundo plano (reloj, sala, mosaico) Android 12+ puede no dejar arrancar el servicio
+     * en primer plano; eso no debe cerrar la app. La notificación vuelve al abrirla.
+     */
+    private fun startService(): Boolean =
+        runCatching { serviceLauncher.start() }.isSuccess
 
     suspend fun pause() {
         if (roomLink?.onPause() == true) return
@@ -245,7 +259,18 @@ class TimerEngine @Inject constructor(
             }
             // Está por cerrar la sesión anterior por su cuenta: que lo haga (y la registre)
             if (same && s.index == index - 1 && !s.isPaused && s.remainingMillis(nowElapsed) <= ROOM_DRIFT_MILLIS) return@withLock
+            // La sala ya va más adelante (relojes desfasados, sin red un rato): lo que aquí seguía
+            // corriendo se da por terminado y se registra, en vez de saltarlo sin guardarlo
+            if (same && !s.isPaused && s.index < index) {
+                while (true) {
+                    val local = _state.value as? TimerState.Active ?: break
+                    if (local.index >= index) break
+                    finishCurrent(completed = true)
+                }
+            }
             started = s !is TimerState.Active
+            // Con lo que se acaba de registrar (si se puso al día con la sala)
+            val current = (_state.value as? TimerState.Active)?.takeIf { same }
             publish(
                 TimerState.Active(
                     plan = plan,
@@ -254,17 +279,17 @@ class TimerEngine @Inject constructor(
                     endsAtElapsed = nowElapsed + remaining,
                     remainingWhenPausedMillis = if (paused) remaining else 0,
                     sessionStartedAt = time.now().minusMillis(offset),
-                    completedWorkSessions = (s as? TimerState.Active)?.takeIf { same }?.completedWorkSessions ?: 0,
-                    completedWorkSeconds = (s as? TimerState.Active)?.takeIf { same }?.completedWorkSeconds ?: 0,
+                    completedWorkSessions = current?.completedWorkSessions ?: 0,
+                    completedWorkSeconds = current?.completedWorkSeconds ?: 0,
                     planSeed = planSeed,
                     // Lo que corrió antes de entrar queda vacío en la repisa
-                    skippedIndices = if (same) (s as TimerState.Active).skippedIndices else (0 until index).toSet(),
+                    skippedIndices = current?.skippedIndices ?: (0 until index).toSet(),
                 )
             )
             if (paused) disarmDeadline() else armDeadline()
         }
         if (started) {
-            serviceLauncher.start()
+            startService()
             _events.emit(TimerEvent.PlanStarted)
         }
     }
@@ -282,30 +307,42 @@ class TimerEngine @Inject constructor(
         val snapshot = store.load() ?: return
         val nowElapsed = time.elapsedRealtime()
         val nowWall = time.now().toEpochMilli()
-        if (nowWall - snapshot.savedAtWallMillis !in 0..MAX_RESTORE_AGE_MILLIS) {
+        val bootShift = (nowWall - nowElapsed) - (snapshot.savedAtWallMillis - snapshot.savedAtElapsed)
+        val boot = time.bootCount()
+        // Mismo arranque del teléfono: elapsedRealtime sigue valiendo y la hora de pared no importa
+        // (el usuario o la red pudieron cambiarla). Con el número de arranque se sabe seguro; en
+        // planes de versiones anteriores, por la diferencia entre los dos relojes
+        val sameBoot = if (boot != null && snapshot.bootCount != null) {
+            boot == snapshot.bootCount
+        } else {
+            nowElapsed >= snapshot.savedAtElapsed && abs(bootShift) <= SAME_BOOT_TOLERANCE_MILLIS
+        }
+        // Tras reiniciar, la hora puede llegar atrasada (antes de sincronizarse con la red): un
+        // poco hacia atrás todavía se recupera
+        val age = if (sameBoot) nowElapsed - snapshot.savedAtElapsed else nowWall - snapshot.savedAtWallMillis
+        if (age !in -MAX_CLOCK_BACK_MILLIS..MAX_RESTORE_AGE_MILLIS) {
             store.save(null)
             return
         }
         var s = snapshot.state
-        // Mismo arranque del teléfono: elapsedRealtime sigue valiendo. Si se reinició, se traduce
-        // con la hora de pared
-        val bootShift = (nowWall - nowElapsed) - (snapshot.savedAtWallMillis - snapshot.savedAtElapsed)
-        if (abs(bootShift) > SAME_BOOT_TOLERANCE_MILLIS) {
-            s = s.copy(endsAtElapsed = s.endsAtElapsed - bootShift)
-        }
+        // Si se reinició, el tiempo se traduce con la hora de pared
+        if (!sameBoot) s = s.copy(endsAtElapsed = s.endsAtElapsed - bootShift)
         _state.value = s
-        // Las sesiones que terminaron con la app cerrada se cierran a la hora en que acabaron
+        // Las sesiones que terminaron con la app cerrada se cierran a la hora en que acabaron. Si
+        // acaba de terminar (la alarma despertó a la app que Android había cerrado), se avisa como
+        // siempre; si ya pasó un rato, sin sonido
         while (true) {
             val active = _state.value as? TimerState.Active ?: break
             if (active.isPaused || active.remainingMillis(nowElapsed) > 0) break
-            finishCurrent(completed = true, atElapsed = active.endsAtElapsed, late = true)
+            val late = nowElapsed - active.endsAtElapsed > LATE_ALERT_WINDOW_MILLIS
+            finishCurrent(completed = true, atElapsed = active.endsAtElapsed, late = late)
         }
         val current = _state.value
         if (current is TimerState.Active) {
             if (!current.isPaused) armDeadline()
             store.save(snapshotOf(current))
             // Desde segundo plano Android puede no dejar iniciarlo; la notificación vuelve al abrir la app
-            runCatching { serviceLauncher.start() }
+            startService()
         } else {
             store.save(null)
         }
@@ -324,7 +361,9 @@ class TimerEngine @Inject constructor(
             session.durationSeconds - (s.remainingMillis(atElapsed) / 1000).toInt()
         }
         val endedAt = time.now().minusMillis(time.elapsedRealtime() - atElapsed)
-        sessions.record(session.type, s.sessionStartedAt, endedAt, session.durationSeconds, actualSeconds, completed)
+        // Si la hora de pared se atrasó durante la sesión, el inicio se deduce de lo que duró
+        val startedAt = if (endedAt.isBefore(s.sessionStartedAt)) endedAt.minusSeconds(actualSeconds.toLong()) else s.sessionStartedAt
+        sessions.record(session.type, startedAt, endedAt, session.durationSeconds, actualSeconds, completed)
 
         val countsAsWork = completed && session.type == SessionType.WORK
         val workSessions = s.completedWorkSessions + if (countsAsWork) 1 else 0
@@ -349,7 +388,7 @@ class TimerEngine @Inject constructor(
             )
             if (!late) armDeadline()
         }
-        _events.emit(TimerEvent.SessionEnded(session, s.sessionStartedAt, completed, next, late))
+        _events.emit(TimerEvent.SessionEnded(session, startedAt, completed, next, late, s.planSeed))
     }
 
     /** Cambia el estado y lo guarda; el resumen final no se guarda (solo importa el plan en curso). */
@@ -359,7 +398,7 @@ class TimerEngine @Inject constructor(
     }
 
     private fun snapshotOf(state: TimerState.Active) =
-        TimerSnapshot(state, savedAtWallMillis = time.now().toEpochMilli(), savedAtElapsed = time.elapsedRealtime())
+        TimerSnapshot(state, savedAtWallMillis = time.now().toEpochMilli(), savedAtElapsed = time.elapsedRealtime(), bootCount = time.bootCount())
 
     private fun armDeadline() {
         val s = _state.value as TimerState.Active
@@ -382,7 +421,13 @@ class TimerEngine @Inject constructor(
         /** Un plan guardado hace más de un día ya no se recupera. */
         private const val MAX_RESTORE_AGE_MILLIS = 24 * 60 * 60 * 1000L
 
-        /** Diferencia entre relojes que todavía cuenta como el mismo arranque (ajustes de hora). */
+        /** Tras reiniciar, cuánto puede estar atrasada la hora de pared y aun así recuperar el plan. */
+        private const val MAX_CLOCK_BACK_MILLIS = 60 * 60 * 1000L
+
+        /** Una sesión que terminó hace menos que esto todavía se avisa con sonido al recuperar el plan. */
+        private const val LATE_ALERT_WINDOW_MILLIS = 60_000L
+
+        /** Sin número de arranque: diferencia entre relojes que todavía cuenta como el mismo arranque. */
         private const val SAME_BOOT_TOLERANCE_MILLIS = 60_000L
 
         /** Una sesión no se alarga más de hora y media. */

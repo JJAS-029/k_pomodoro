@@ -3,6 +3,8 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Reprogramar la alarma del plan del reloj tras reiniciar -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Fin de cada sesión del plan que corre el reloj solo -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -52,7 +54,13 @@
         </service>
         <receiver
             android:name=".LocalPlanReceiver"
-            android:exported="false" />
+            android:exported="false">
+            <!-- Vuelve a programar la alarma del plan del reloj tras reiniciar o actualizar -->
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Tile: el tiempo que falta, al deslizar desde la carátula -->
         <service

@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.service
 
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.os.PowerManager
 import android.app.PendingIntent
 import android.app.Service
@@ -39,6 +41,15 @@ class TimerService : Service() {
         super.onCreate()
         notifications.ensureChannel()
         startInForeground()
+        ContextCompat.registerReceiver(
+            this,
+            refreshReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_SCREEN_ON)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         scope.launch {
             // Si Android reinició el servicio tras cerrar la app, primero se recupera el plan
             engine.ensureRestored()
@@ -93,7 +104,23 @@ class TimerService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /**
+     * El cronómetro de la notificación cuenta con la hora de pared: si el usuario o la red la
+     * cambian, se vuelve a publicar. Al encender la pantalla también, porque con ella apagada la
+     * barra del plan no se refresca.
+     */
+    private val refreshReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val state = engine.state.value as? TimerState.Active ?: return
+            notifications.notify(notifications.build(state, SystemClock.elapsedRealtime(), System.currentTimeMillis()))
+            // Revisa si la sesión ya terminó (la alarma pudo atrasarse en reposo) y, si no, vuelve
+            // a programar la alarma: la de despertador va en hora de pared
+            scope.launch { engine.onDeadline() }
+        }
+    }
+
     override fun onDestroy() {
+        unregisterReceiver(refreshReceiver)
         scope.cancel()
         super.onDestroy()
     }
@@ -110,10 +137,10 @@ class TimerService : Service() {
         }
 
         /** Para los botones de la notificación y de la ventana PiP. */
-        fun actionIntent(context: Context, action: String): PendingIntent = PendingIntent.getService(
+        fun actionIntent(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
             context,
             action.hashCode(),
-            Intent(context, TimerService::class.java).setAction(action),
+            Intent(context, TimerActionReceiver::class.java).setAction(action),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }

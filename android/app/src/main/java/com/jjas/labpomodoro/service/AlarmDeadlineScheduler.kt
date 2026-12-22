@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.service
 
+import android.os.SystemClock
+import com.jjas.labpomodoro.MainActivity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -34,12 +36,26 @@ class AlarmDeadlineScheduler @Inject constructor(
     }
 
     override fun schedule(atElapsedRealtime: Long) {
-        val type = AlarmManager.ELAPSED_REALTIME_WAKEUP
         if (context.canScheduleExactAlarms()) {
-            alarmManager.setExactAndAllowWhileIdle(type, atElapsedRealtime, pendingIntent)
+            // Como el temporizador del reloj del sistema: en reposo profundo (Doze) las alarmas
+            // "allow while idle" pueden sonar como mucho una vez cada varios minutos y un descanso
+            // de 5 min se atrasaría; las de despertador no tienen ese límite. Van en hora de pared:
+            // si la hora cambia, el servicio vuelve a programarla (TimerService)
+            val atWall = System.currentTimeMillis() + (atElapsedRealtime - SystemClock.elapsedRealtime())
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(atWall, openApp), pendingIntent)
         } else {
-            alarmManager.setAndAllowWhileIdle(type, atElapsedRealtime, pendingIntent)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, atElapsedRealtime, pendingIntent)
         }
+    }
+
+    /** Lo que abre el sistema al tocar la alarma en la pantalla de bloqueo o en los ajustes rápidos. */
+    private val openApp: PendingIntent by lazy {
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     override fun cancel() {

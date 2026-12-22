@@ -78,7 +78,13 @@ class FocusSoundPlayer @Inject constructor() {
                 }
                 track.write(buffer, 0, CHUNK)
                 if (gain == 0f && wanted != playing) {
-                    if (wanted == FocusSound.OFF) break
+                    if (wanted == FocusSound.OFF) {
+                        // Se decide con el mismo candado que play(): si justo pidieron otro sonido,
+                        // este hilo sigue; si no, se suelta antes de salir y play() crea otro
+                        val exit = synchronized(this) { (target == FocusSound.OFF).also { if (it) thread = null } }
+                        if (exit) break
+                        continue
+                    }
                     playing = wanted
                     generator.reset()
                 }

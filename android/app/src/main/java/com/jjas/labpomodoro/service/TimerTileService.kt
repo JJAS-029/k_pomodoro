@@ -61,12 +61,14 @@ class TimerTileService : TileService() {
     override fun onClick() {
         super.onClick()
         scope.launch {
+            // Si Android había cerrado la app, primero se recupera el plan: si no, el toque
+            // empezaría uno nuevo en vez de pausar el que va
+            engine.ensureRestored()
             when (val state = engine.state.value) {
                 is TimerState.Active -> if (state.isPaused) engine.resume() else engine.pause()
                 else -> {
                     // Si Android no deja iniciar el servicio desde aquí, se abre la app
-                    val started = runCatching { engine.start(settings.settings.first().session) }.isSuccess
-                    if (!started) openApp()
+                    if (!engine.start(settings.settings.first().session)) openApp()
                 }
             }
         }

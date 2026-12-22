@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.service
 
+import java.io.FileNotFoundException
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
@@ -45,9 +46,15 @@ class FileTimerStore @Inject constructor(
     }
 
     override suspend fun load(): TimerSnapshot? = withContext(Dispatchers.IO) {
-        if (!file.baseFile.exists()) return@withContext null
+        // AtomicFile.readFully también recupera la copia de respaldo si el proceso murió escribiendo
+        // (Android 10 y anteriores); por eso no se mira antes si existe el archivo
+        val bytes = try {
+            file.readFully()
+        } catch (_: FileNotFoundException) {
+            return@withContext null
+        }
         // Un archivo dañado o de otra versión no debe impedir que la app abra
-        runCatching { decode(JSONObject(String(file.readFully(), Charsets.UTF_8))) }
+        runCatching { decode(JSONObject(String(bytes, Charsets.UTF_8))) }
             .onFailure { Log.w(TAG, "Plan guardado ilegible; se descarta", it) }
             .getOrNull()
     }
@@ -58,6 +65,7 @@ class FileTimerStore @Inject constructor(
             .put("version", VERSION)
             .put("savedAtWall", snapshot.savedAtWallMillis)
             .put("savedAtElapsed", snapshot.savedAtElapsed)
+            .apply { snapshot.bootCount?.let { put("bootCount", it) } }
             .put("plan", JSONArray().apply {
                 s.plan.forEach { put(JSONObject().put("type", it.type.name).put("seconds", it.durationSeconds)) }
             })
@@ -97,6 +105,7 @@ class FileTimerStore @Inject constructor(
             ),
             savedAtWallMillis = json.getLong("savedAtWall"),
             savedAtElapsed = json.getLong("savedAtElapsed"),
+            bootCount = if (json.has("bootCount")) json.getInt("bootCount") else null,
         )
     }
 

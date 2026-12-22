@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.service
 
+import kotlinx.coroutines.CoroutineStart
 import android.content.Context
 import androidx.core.content.edit
 import com.jjas.labpomodoro.core.di.ApplicationScope
@@ -53,14 +54,17 @@ class TagTracker @Inject constructor(
                 }
             }
         }
-        scope.launch {
+        // Suscrito en el acto: al recuperar un plan, el motor emite las sesiones que terminaron
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             engine.events.collect { event ->
                 when (event) {
                     TimerEvent.PlanStarted -> {
                         val tag = settings.settings.first().selectedTagId
                         remember((engine.state.value as? TimerState.Active)?.planSeed, tag)
                     }
-                    is TimerEvent.SessionEnded -> _current.value?.let { tags.tagSession(event.startedAt.toEpochMilli(), it) }
+                    // Si el plan se recuperó y terminó de golpe, este colector nunca vio el plan activo:
+                    // la etiqueta sale de lo guardado con su semilla
+                    is TimerEvent.SessionEnded -> (_current.value ?: savedFor(event.planSeed))?.let { tags.tagSession(event.startedAt.toEpochMilli(), it) }
                 }
             }
         }
@@ -73,6 +77,9 @@ class TagTracker @Inject constructor(
             remember((engine.state.value as? TimerState.Active)?.planSeed, tagId)
         }
     }
+
+    private fun savedFor(seed: Long): Long? =
+        saved.getLong(KEY_TAG, 0L).takeIf { it > 0 && seed != 0L && saved.getLong(KEY_SEED, 0L) == seed }
 
     private fun remember(seed: Long?, tagId: Long?) {
         _current.value = tagId

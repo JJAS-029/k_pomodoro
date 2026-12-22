@@ -9,6 +9,12 @@ interface TimeSource {
 
     /** Hora de pared, solo para el historial. */
     fun now(): Instant
+
+    /**
+     * Cuántas veces ha arrancado el teléfono (`Settings.Global.BOOT_COUNT`); null si no se sabe.
+     * Distingue un reinicio de un cambio de hora al recuperar el plan.
+     */
+    fun bootCount(): Int? = null
 }
 
 /** Despierta al teléfono cuando acaba la sesión aunque esté en reposo (AlarmManager). */
@@ -31,6 +37,8 @@ data class TimerSnapshot(
     val state: TimerState.Active,
     val savedAtWallMillis: Long,
     val savedAtElapsed: Long,
+    /** [TimeSource.bootCount] al guardar; null en planes guardados por versiones anteriores. */
+    val bootCount: Int? = null,
 )
 
 /** Guarda el plan en curso fuera de la memoria; null lo borra. */

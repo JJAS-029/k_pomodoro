@@ -68,13 +68,25 @@ class TimerEngineTest {
      * Un proceso de la app. [bootAt] simula un reinicio del teléfono: elapsedRealtime vuelve a
      * contar desde ese momento de la prueba.
      */
-    private class Fixture(scope: TestScope, val store: FakeStore = FakeStore(), val dao: FakeSessionDao = FakeSessionDao(), bootAt: Long = 0) {
+    private class Fixture(
+        scope: TestScope,
+        val store: FakeStore = FakeStore(),
+        val dao: FakeSessionDao = FakeSessionDao(),
+        bootAt: Long = 0,
+        /** Cambio de la hora de pared (el usuario o la red movieron el reloj), sin reiniciar. */
+        wallShift: Long = 0,
+        /** Número de arranque del teléfono; cambia al reiniciar. */
+        boot: Int = if (bootAt == 0L) 1 else 2,
+        /** Android no deja arrancar el servicio en primer plano (desde segundo plano). */
+        launcherFails: Boolean = false,
+    ) {
         val scheduler = FakeScheduler()
         var serviceStarts = 0
         private val start = Instant.parse("2026-10-04T15:00:00Z")
         val time = object : TimeSource {
             override fun elapsedRealtime() = scope.testScheduler.currentTime - bootAt
-            override fun now(): Instant = start.plusMillis(scope.testScheduler.currentTime)
+            override fun now(): Instant = start.plusMillis(scope.testScheduler.currentTime + wallShift)
+            override fun bootCount(): Int = boot
         }
         // Scope propio para poder "matar" el proceso sin que su delay siga corriendo
         private val processScope = CoroutineScope(scope.backgroundScope.coroutineContext + Job())
@@ -82,7 +94,10 @@ class TimerEngineTest {
             time = time,
             sessions = SessionRepository(dao, Clock.fixed(start, ZoneOffset.UTC)),
             scheduler = scheduler,
-            serviceLauncher = { serviceStarts++ },
+            serviceLauncher = {
+                if (launcherFails) throw IllegalStateException("startForegroundService not allowed")
+                serviceStarts++
+            },
             store = store,
             scope = processScope,
         )
@@ -257,6 +272,142 @@ class TimerEngineTest {
 
         assertEquals(0, second.active.index)
         assertEquals(13 * minute, second.active.remainingMillis(second.time.elapsedRealtime()))
+    }
+
+    @Test
+    fun `si la alarma despierta a la app cerrada justo al terminar, avisa con sonido`() = runTest {
+        val first = Fixture(this)
+        first.engine.start(config)
+        first.kill()
+
+        // Android cerró la app; la alarma llega al terminar el pomodoro y crea un proceso nuevo
+        advanceTimeBy(25 * minute + 200)
+        val second = Fixture(this, first.store, first.dao)
+        val events = mutableListOf<TimerEvent>()
+        backgroundScope.launch { second.engine.events.collect { events += it } }
+        runCurrent()
+        second.engine.onDeadline()
+        runCurrent()
+
+        assertEquals(1, second.active.index)
+        val ended = events.filterIsInstance<TimerEvent.SessionEnded>().single()
+        assertFalse(ended.late)
+        assertEquals(second.active.endsAtElapsed, second.scheduler.scheduledAt)
+    }
+
+    @Test
+    fun `adelantar la hora sin reiniciar no mueve el fin de la sesion`() = runTest {
+        val first = Fixture(this)
+        first.engine.start(config)
+        advanceTimeBy(10 * minute)
+        first.kill()
+
+        advanceTimeBy(minute)
+        // La hora del teléfono se adelantó una hora (a mano o por la red); el teléfono no se reinició
+        val second = Fixture(this, first.store, first.dao, wallShift = 60 * minute)
+        second.engine.ensureRestored()
+
+        assertEquals(0, second.active.index)
+        assertEquals(14 * minute, second.active.remainingMillis(second.time.elapsedRealtime()))
+        assertTrue(second.dao.inserted.isEmpty())
+    }
+
+    @Test
+    fun `atrasar la hora sin reiniciar no descarta el plan`() = runTest {
+        val first = Fixture(this)
+        first.engine.start(config)
+        advanceTimeBy(10 * minute)
+        first.kill()
+
+        advanceTimeBy(minute)
+        val second = Fixture(this, first.store, first.dao, wallShift = -60 * minute)
+        second.engine.ensureRestored()
+
+        assertEquals(0, second.active.index)
+        assertEquals(14 * minute, second.active.remainingMillis(second.time.elapsedRealtime()))
+    }
+
+    @Test
+    fun `si Android no deja arrancar el servicio el plan empieza igual`() = runTest {
+        val f = Fixture(this, launcherFails = true)
+        val events = mutableListOf<TimerEvent>()
+        backgroundScope.launch { f.engine.events.collect { events += it } }
+        runCurrent()
+
+        val started = f.engine.start(config)
+        runCurrent()
+
+        assertFalse(started)
+        assertEquals(0, f.active.index)
+        assertEquals(f.active.endsAtElapsed, f.scheduler.scheduledAt)
+        assertTrue(TimerEvent.PlanStarted in events)
+    }
+
+    @Test
+    fun `tras reiniciar con la hora atrasada el plan se recupera`() = runTest {
+        val first = Fixture(this)
+        advanceTimeBy(3 * 60 * minute)
+        first.engine.start(config)
+        advanceTimeBy(10 * minute)
+        first.kill()
+
+        advanceTimeBy(minute)
+        // Reinicio y la hora llega 2 min atrasada (antes de sincronizarse con la red)
+        val second = Fixture(this, first.store, first.dao, bootAt = testScheduler.currentTime, wallShift = -2 * minute)
+        second.engine.ensureRestored()
+
+        assertEquals(0, second.active.index)
+        assertTrue(second.dao.inserted.isEmpty())
+    }
+
+    @Test
+    fun `atrasar la hora durante la sesion no deja el fin antes del inicio`() = runTest {
+        val f = Fixture(this)
+        f.engine.start(config)
+        advanceTimeBy(25 * minute)
+        runCurrent()
+        assertEquals(1, f.active.index)
+
+        // Mismo proceso; la sesión de 5 min termina con la hora atrasada una hora
+        val later = Fixture(this, f.store, f.dao, wallShift = -60 * minute)
+        f.kill()
+        advanceTimeBy(5 * minute)
+        later.engine.onDeadline()
+
+        val rest = f.dao.inserted.last()
+        assertTrue(rest.endedAtMillis >= rest.startedAtMillis)
+        assertEquals(5 * minute, rest.endedAtMillis - rest.startedAtMillis)
+    }
+
+    @Test
+    fun `si la sala ya va en la sesion siguiente, la de aqui se registra`() = runTest {
+        val f = Fixture(this)
+        f.engine.follow(config, planSeed = 9, elapsedMillis = 0, paused = false)
+        advanceTimeBy(20 * minute)
+        // Relojes desfasados: la sala ya pasó al descanso y aquí faltaban 5 min
+        f.engine.follow(config, planSeed = 9, elapsedMillis = 26 * minute, paused = false)
+
+        assertEquals(1, f.active.index)
+        assertEquals(1, f.dao.inserted.size)
+        assertTrue(f.dao.inserted.single().completed)
+        assertEquals(1, f.active.completedWorkSessions)
+    }
+
+    @Test
+    fun `un plan largo que termino con la app cerrada se recupera sin trabarse`() = runTest {
+        val first = Fixture(this)
+        // 4 h con pomodoros de 5 min: decenas de sesiones
+        first.engine.start(SessionConfig(totalHours = 4, workMinutes = 5, shortBreakMinutes = 5))
+        val total = first.active.plan.size
+        first.kill()
+
+        advanceTimeBy(first.active.plan.sumOf { it.durationSeconds } * 1000L + minute)
+        val second = Fixture(this, first.store, first.dao)
+        second.engine.ensureRestored()
+
+        assertTrue(total > 16)
+        assertEquals(total, second.dao.inserted.size)
+        assertTrue(second.engine.state.value is TimerState.Finished)
     }
 
     @Test
