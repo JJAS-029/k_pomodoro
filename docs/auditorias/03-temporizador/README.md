@@ -47,4 +47,5 @@ Descartado: la parte del 11 sobre la zona horaria fija del `Clock` (el proveedor
   un índice único en Room (migración).
 - **7 (resto)**: el plan propio del reloj sigue en hora de pared (`RTC_WAKEUP`).
 - Efecto visible del punto 2: con permiso de alarma exacta, Android muestra el ícono de alarma y la
-  "próxima alarma" (el fin de la sesión) en la barra de estado y la pantalla de bloqueo.
+  "próxima alarma" (el fin de la sesión) en la barra de estado y la pantalla de bloqueo. Aceptado
+  por el autor el 22/12/2026: se queda así.
