@@ -47,6 +47,9 @@ fun PipScreen(viewModel: TimerViewModel = hiltViewModel()) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
+                // La ventana flotante acompaña horas mientras se usa otra app: sin animación
+                // continua (antes dibujaba 60 cuadros por segundo), solo baja el nivel
+                lowPower = true,
             )
             val spoken = (timer as? TimerUi.Active)?.let { spokenTimeLeft(it.remainingMillis) }
             Text(

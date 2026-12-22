@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)            // procesador de anotaciones (Hilt, Room)
     alias(libs.plugins.hilt)           // inyección de dependencias
     alias(libs.plugins.google.services) // lee app/google-services.json
+    alias(libs.plugins.baselineprofile) // usa el perfil generado por :baselineprofile
 }
 
 android {
@@ -87,6 +88,10 @@ ksp {
 }
 
 dependencies {
+    // Instala el Baseline Profile al instalar desde Play (y en pruebas locales)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
+
     // AndroidX base
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -155,4 +160,29 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// Variantes que crea el plugin de Baseline Profile a partir de release (nonMinifiedRelease para
+// generar el perfil, benchmarkRelease para medir): firmadas con la clave de depuración (se instalan
+// encima de debug sin borrar datos) y con los anuncios de prueba, porque corren en un emulador y
+// nunca deben pedir anuncios reales
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val type = variant.buildType ?: return@onVariants
+        if (type.startsWith("nonMinified") || type.startsWith("benchmark")) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+            variant.manifestPlaceholders.put("admobAppId", "ca-app-pub-3940256099942544~3347511713")
+            variant.buildConfigFields?.put("AD_BANNER_ID", com.android.build.api.variant.BuildConfigField("String", "\"ca-app-pub-3940256099942544/9214589741\"", null))
+            variant.buildConfigFields?.put("AD_INTERSTITIAL_ID", com.android.build.api.variant.BuildConfigField("String", "\"ca-app-pub-3940256099942544/1033173712\"", null))
+        }
+    }
+}
+
+// Reportes de estabilidad de Compose (qué se puede saltar al recomponer), solo si se piden:
+// ./gradlew :app:assembleBenchmarkRelease -PcomposeReports=true
+composeCompiler {
+    if (project.findProperty("composeReports") == "true") {
+        reportsDestination = layout.buildDirectory.dir("compose_reports")
+        metricsDestination = layout.buildDirectory.dir("compose_reports")
+    }
 }

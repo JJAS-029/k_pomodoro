@@ -1,16 +1,10 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.runtime.getValue
 import com.jjas.labpomodoro.ui.theme.isLight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,9 +23,9 @@ import kotlin.random.Random
 @Composable
 fun SeasonalBackdrop(season: Season, modifier: Modifier = Modifier) {
     if (LocalReduceMotion.current) return
-    val time by rememberInfiniteTransition(label = "temporada").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(LOOP_MILLIS, easing = LinearEasing), RepeatMode.Restart), label = "caída",
-    )
+    // Fase de la caída (0..1). Se lee solo al dibujar: cada cuadro redibuja el Canvas sin
+    // recomponer. En la rejilla común de 30 cuadros: comparte cuadros con el recipiente y la llama
+    val time by rememberLoopPhase(LOOP_MILLIS)
     // Posición, velocidad y tamaño fijos por partícula. Cada una cae 2, 3 o 4 veces por vuelta:
     // así el reinicio de la animación no se nota
     val pieces = remember(season) {

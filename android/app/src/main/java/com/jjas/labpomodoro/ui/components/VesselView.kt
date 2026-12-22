@@ -1,18 +1,18 @@
 package com.jjas.labpomodoro.ui.components
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -126,6 +126,11 @@ fun VesselView(
     tones: LiquidTones? = null,
     /** Último minuto del trabajo: el líquido hierve (burbujas grandes y más vapor). */
     boiling: Boolean = false,
+    /**
+     * Tope de cuadros por segundo de la animación. Las burbujas y el vapor se ven igual de fluidos
+     * a 30 que a 60 (o 120 en pantallas rápidas) y gastan la mitad o menos.
+     */
+    maxFps: Int = VESSEL_MAX_FPS,
 ) {
     val glassShader = remember { createGlassShader() }
     val glass = glassStyle()
@@ -134,13 +139,28 @@ fun VesselView(
     val haptics = LocalHapticFeedback.current
     // Cada toque vuelve a arrancar el ciclo de cuadros si estaba detenido
     var touches by remember { mutableIntStateOf(0) }
-    val animatedFill by animateFloatAsState(fill.coerceIn(0f, 1f), tween(300, easing = LinearEasing), label = "fill")
-    val animatedColor by animateColorAsState(liquidColor, tween(600), label = "liquid")
+    // Reducir movimiento: no nacen partículas, el líquido se queda quieto y el nivel salta sin animarse
+    val reduce = LocalReduceMotion.current
+    // El avance de cada segundo es de décimas de píxel: salta sin animarse (animarlo costaba 18
+    // cuadros extra por segundo). Solo los saltos visibles (cambio de sesión, saltar) se animan
+    val fillAnim = remember { Animatable(fill.coerceIn(0f, 1f)) }
+    LaunchedEffect(fill, reduce) {
+        val target = fill.coerceIn(0f, 1f)
+        if (reduce || abs(target - fillAnim.value) < FILL_SNAP_DELTA) fillAnim.snapTo(target) else fillAnim.animateTo(target, tween(300, easing = LinearEasing))
+    }
+    val animatedFill = fillAnim.value
+    // Igual con el color: al final del pomodoro muta poco a poco hacia el elemento (un paso por
+    // segundo) y cada paso se aplica directo; los cambios de verdad (otra sesión) se funden
+    val colorAnim = remember { Animatable(liquidColor) }
+    LaunchedEffect(liquidColor, reduce) {
+        val c = colorAnim.value
+        val delta = maxOf(abs(c.red - liquidColor.red), abs(c.green - liquidColor.green), abs(c.blue - liquidColor.blue))
+        if (reduce || delta < COLOR_SNAP_DELTA) colorAnim.snapTo(liquidColor) else colorAnim.animateTo(liquidColor, tween(600))
+    }
+    val animatedColor = colorAnim.value
     val currentFill by rememberUpdatedState(animatedFill)
     val currentEffect by rememberUpdatedState(effect)
     val currentBoiling by rememberUpdatedState(boiling)
-    // Reducir movimiento: no nacen partículas y el líquido se queda quieto
-    val reduce = LocalReduceMotion.current
     val moving = animate && !reduce
     val currentAnimate by rememberUpdatedState(moving)
     val currentBehavior by rememberUpdatedState(behavior)
@@ -151,15 +171,19 @@ fun VesselView(
     // Cambio de sesión: el líquido nuevo llega chapoteando y se calma solo
     val sloshStart = remember(shape, effect) { System.nanoTime() }
 
+    val vsync = rememberVsyncNanos()
     LaunchedEffect(moving, effect, shape, behavior, touches) {
         var last = 0L
         while (currentAnimate || particles.isNotEmpty() || ripples.isActive(System.nanoTime())) {
-            withFrameNanos { now ->
+            val now = withFrameNanos { now ->
                 val dt = if (last == 0L) 0f else ((now - last) / 1_000_000_000f).coerceAtMost(0.1f)
                 last = now
                 particles.update(dt, currentFill, currentEffect, currentBehavior, spawn = currentAnimate, boiling = currentBoiling)
                 frameNanos = now
+                now
             }
+            // Siguiente cuadro de la rejilla común (30 por segundo, compartidos con la llama y el fondo)
+            awaitAnimationGrid(now, vsync, maxFps)
         }
     }
 
@@ -1109,3 +1133,12 @@ private fun tinted(gray: Color, tint: Color?): Color = if (tint == null) gray el
 
 /** Burbujas de hervor por segundo. */
 private const val BOIL_RATE = 6f
+
+/** Cuadros por segundo de la animación del líquido (burbujas, vapor, partículas). */
+const val VESSEL_MAX_FPS = ANIMATION_FPS
+
+/** Cambios de nivel menores que esto (un par de píxeles) no se animan. */
+private const val FILL_SNAP_DELTA = 0.01f
+
+/** Cambios de color menores que esto (por canal) no se funden. */
+private const val COLOR_SNAP_DELTA = 0.06f

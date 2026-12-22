@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro
 
+import dagger.Lazy
+import com.jjas.labpomodoro.core.runWhenIdle
 import android.app.Application
 import com.jjas.labpomodoro.core.di.ApplicationScope
 import com.jjas.labpomodoro.data.billing.BillingRepository
@@ -32,31 +34,31 @@ class LabPomodoroApp : Application() {
 
     @Inject lateinit var focusSound: FocusSoundController
 
-    @Inject lateinit var billing: BillingRepository
+    @Inject lateinit var billing: Lazy<BillingRepository>
 
     @Inject lateinit var placeTracker: PlaceTracker
 
     @Inject lateinit var tagTracker: TagTracker
 
-    @Inject lateinit var shortcuts: ShortcutPublisher
+    @Inject lateinit var shortcuts: Lazy<ShortcutPublisher>
 
     @Inject lateinit var focusDnd: FocusDnd
 
     @Inject lateinit var challengeSync: ChallengeSync
 
-    @Inject lateinit var autoBackup: AutoBackup
+    @Inject lateinit var autoBackup: Lazy<AutoBackup>
 
-    @Inject lateinit var streakReminder: StreakReminderScheduler
+    @Inject lateinit var streakReminder: Lazy<StreakReminderScheduler>
 
-    @Inject lateinit var leagueSync: LeagueSync
+    @Inject lateinit var leagueSync: Lazy<LeagueSync>
 
     @Inject lateinit var widgetSync: TimerWidgetSync
 
     @Inject lateinit var engine: TimerEngine
 
-    @Inject lateinit var studyRooms: StudyRoomRepository
+    @Inject lateinit var studyRooms: Lazy<StudyRoomRepository>
 
-    @Inject lateinit var wearSync: WearSync
+    @Inject lateinit var wearSync: Lazy<WearSync>
 
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
@@ -65,19 +67,23 @@ class LabPomodoroApp : Application() {
         timerEffects.start()
         rewardSync.start()
         focusSound.start()
-        billing.start()
         placeTracker.start()
         tagTracker.start()
-        shortcuts.start()
         focusDnd.start()
         challengeSync.start()
-        autoBackup.start()
-        streakReminder.start()
-        leagueSync.start()
         widgetSync.start()
-        studyRooms.start()
-        wearSync.start()
         // Si Android cerró la app con un plan en curso, se retoma donde iba
         scope.launch { engine.ensureRestored() }
+        // Lo que no participa en la primera pantalla (Billing, Firebase, atajos, recordatorio,
+        // reloj) se crea y arranca después de dibujarla: así no retrasa el arranque en frío
+        runWhenIdle {
+            billing.get().start()
+            shortcuts.get().start()
+            autoBackup.get().start()
+            streakReminder.get().start()
+            leagueSync.get().start()
+            studyRooms.get().start()
+            wearSync.get().start()
+        }
     }
 }

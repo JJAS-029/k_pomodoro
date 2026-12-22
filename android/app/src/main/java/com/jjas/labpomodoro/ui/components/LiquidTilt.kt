@@ -1,5 +1,9 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -41,6 +45,11 @@ fun rememberLiquidTilt(enabled: Boolean): State<Float> {
     val context = LocalContext.current
     val target = remember { mutableFloatStateOf(0f) }
 
+    // Solo mientras la pantalla está al frente: en segundo plano o en PiP no se escucha el sensor
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resumed by lifecycle.currentStateFlow.collectAsState()
+    if (!resumed.isAtLeast(Lifecycle.State.RESUMED)) return angle
+
     DisposableEffect(Unit) {
         val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val sensor = manager.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -54,7 +63,7 @@ fun rememberLiquidTilt(enabled: Boolean): State<Float> {
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
-        sensor?.let { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME) }
+        sensor?.let { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
         onDispose { manager.unregisterListener(listener) }
     }
 

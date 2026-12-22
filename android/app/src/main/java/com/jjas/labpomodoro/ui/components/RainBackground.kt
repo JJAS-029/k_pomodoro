@@ -1,12 +1,12 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,8 +30,12 @@ fun RainBackground(modifier: Modifier = Modifier, color: Color = Color(0xFF9FB4C
         List(DROPS) { Drop(random.nextFloat(), random.nextFloat(), random.nextInt(3), random.nextFloat()) }
     }
     var frameNanos by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
-        while (true) withFrameNanos { frameNanos = it }
+    // En la rejilla común de 30 cuadros (la del recipiente): el modo ambiente dura horas
+    val vsync = rememberVsyncNanos()
+    LaunchedEffect(vsync) {
+        while (true) {
+            awaitAnimationGrid(withFrameNanos { frameNanos = it; it }, vsync)
+        }
     }
 
     Canvas(modifier) {
@@ -62,3 +66,4 @@ private val SPEEDS = floatArrayOf(0.35f, 0.55f, 0.85f)
 private val LENGTHS = floatArrayOf(0.02f, 0.035f, 0.055f)
 private val ALPHAS = floatArrayOf(0.12f, 0.2f, 0.32f)
 private val WIDTHS = floatArrayOf(0.8f, 1.1f, 1.5f)
+

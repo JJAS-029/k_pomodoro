@@ -114,9 +114,9 @@ class PlaceTracker @Inject constructor(
         val client = LocationServices.getFusedLocationProviderClient(context)
         val token = CancellationTokenSource()
         val location = withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) {
-            // Una sola vez por plan: vale la pena usar el GPS si hace falta. Con permiso aproximado
-            // Android entrega igual una ubicación difuminada
-            client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, token.token).await()
+            // Una sola vez por plan. Basta con saber en qué lugar se estudia (casa, biblioteca…):
+            // la precisión equilibrada (wifi y antenas) no enciende el GPS
+            client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, token.token).await()
         } ?: run {
             token.cancel()
             client.lastLocation.await()

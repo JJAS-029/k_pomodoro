@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.widget
 
+import android.os.PowerManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -122,16 +123,25 @@ class TimerWidgetSync @Inject constructor(
     fun start() {
         scope.launch {
             combine(engine.state, settings.settings, inventory.items, ::Triple).collectLatest { (state, prefs, items) ->
+                var first = true
                 while (true) {
                     // Al cruzar el segundo, para que el cronómetro del widget vaya parejo con la app
                     if (state is TimerState.Active && !state.isPaused) delay(state.millisToNextSecond(SystemClock.elapsedRealtime()))
-                    push(state, prefs, items)
-                    if (state !is TimerState.Active || state.isPaused) break
+                    // El refresco periódico (nivel del líquido) solo si hay widgets y alguien puede
+                    // verlos; los cambios de estado siempre se publican
+                    if (first || power.isInteractive) push(state, prefs, items)
+                    first = false
+                    if (state !is TimerState.Active || state.isPaused || !hasWidgets()) break
                     delay(REFRESH_MILLIS)
                 }
             }
         }
     }
+
+    private val power = context.getSystemService(PowerManager::class.java)
+
+    private fun hasWidgets(): Boolean =
+        manager.getAppWidgetIds(component).isNotEmpty() || manager.getAppWidgetIds(lightComponent).isNotEmpty()
 
     fun refreshNow() {
         scope.launch { push(engine.state.value, settings.settings.first(), inventory.items.first()) }

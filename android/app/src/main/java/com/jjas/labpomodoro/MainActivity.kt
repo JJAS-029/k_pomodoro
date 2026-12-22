@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro
 
+import androidx.compose.runtime.remember
+import dagger.Lazy
+import com.jjas.labpomodoro.core.runWhenIdle
 import com.jjas.labpomodoro.ui.components.systemAnimationsOff
 import com.jjas.labpomodoro.ui.components.LocalReduceMotion
 import android.app.PictureInPictureParams
@@ -61,13 +64,13 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var engine: TimerEngine
 
-    @Inject lateinit var studyRooms: StudyRoomRepository
+    @Inject lateinit var studyRooms: Lazy<StudyRoomRepository>
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
     @Inject lateinit var ads: AdsManager
 
-    @Inject lateinit var billing: BillingRepository
+    @Inject lateinit var billing: Lazy<BillingRepository>
 
     @Inject lateinit var inventory: InventoryRepository
 
@@ -122,7 +125,8 @@ class MainActivity : ComponentActivity() {
 
         // Versión gratis: consentimiento de privacidad y anuncios. En Pro no se carga nada de esto
         lifecycleScope.launch {
-            if (!settingsRepository.settings.first().isPro) ads.gatherConsent(this@MainActivity)
+            // Después de dibujar la primera pantalla: el consentimiento y AdMob no la necesitan
+            if (!settingsRepository.settings.first().isPro) runWhenIdle { ads.gatherConsent(this@MainActivity) }
         }
         // Anuncio de pantalla completa al terminar el plan, nunca durante una sesión
         lifecycleScope.launch {
@@ -145,7 +149,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val pureBlack = settings?.pureBlack ?: false
-            val labTheme = settings?.let { LabThemeUi.of(it.activeGlassTint, it.activeFlame, it.activeBackground, it.dynamicColorActive, it.activeBurner) } ?: LabThemeUi()
+            val labTheme = remember(settings?.activeGlassTint, settings?.activeFlame, settings?.activeBackground, settings?.dynamicColorActive, settings?.activeBurner) {
+                settings?.let { LabThemeUi.of(it.activeGlassTint, it.activeFlame, it.activeBackground, it.dynamicColorActive, it.activeBurner) } ?: LabThemeUi()
+            }
             val reduceMotion = settings?.reduceMotion == true || systemAnimationsOff()
             CompositionLocalProvider(LocalLabTheme provides labTheme, LocalReduceMotion provides reduceMotion) {
             LabPomodoroTheme(dynamicColor = settings?.dynamicColorActive == true, pureBlack = pureBlack) {
@@ -188,7 +194,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        studyRooms.setAway(false)
+        // Las salas (Firebase) se crean después del primer cuadro
+        runWhenIdle { studyRooms.get().setAway(false) }
     }
 
     /**
@@ -197,13 +204,14 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) studyRooms.setAway(getSystemService(PowerManager::class.java).isInteractive)
+        if (!isChangingConfigurations) studyRooms.get().setAway(getSystemService(PowerManager::class.java).isInteractive)
     }
 
     override fun onResume() {
         super.onResume()
-        // Una suscripción pudo renovarse o cancelarse mientras la app estaba cerrada
-        billing.refresh()
+        // Una suscripción pudo renovarse o cancelarse mientras la app estaba cerrada. Sin repetir
+        // cada vez que se vuelve de la ventana flotante o se desbloquea el teléfono
+        runWhenIdle { billing.get().refreshIfStale() }
     }
 
     /** Antes de Android 12 no hay entrada automática: se entra a PiP al salir de la app con Home. */

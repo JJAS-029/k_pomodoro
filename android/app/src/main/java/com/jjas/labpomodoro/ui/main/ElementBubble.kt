@@ -1,5 +1,8 @@
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.runtime.getValue
+import com.jjas.labpomodoro.ui.components.rememberLoopPhase
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import com.jjas.labpomodoro.ui.components.LocalReduceMotion
@@ -13,10 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -36,7 +35,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -95,10 +93,8 @@ fun ElementBubble(
     LaunchedEffect(first.id) { rise.animateTo(1f, tween(1_100, easing = FastOutSlowInEasing)) }
     val drag = remember(first.id) { Animatable(Offset.Zero, Offset.VectorConverter) }
     // Flota: sube y baja un poco cuando ya llegó
-    val floating by rememberInfiniteTransition(label = "flota").animateFloat(
-        -1f, 1f, infiniteRepeatable(tween(1_800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob",
-    )
-    val bob = if (LocalReduceMotion.current) 0f else floating
+    // Con movimiento reducido no hay animación infinita (ni cuadros por segundo que pagar)
+    val bobPhase = rememberLoopPhase(3_600, enabled = !LocalReduceMotion.current)
 
     val contentWidth = remember { mutableIntStateOf(0) }
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -109,18 +105,23 @@ fun ElementBubble(
         val width = contentWidth.intValue.toFloat().coerceAtLeast(bubblePx)
         val start = Offset(with(density) { maxWidth.toPx() } / 2f - width / 2f, with(density) { maxHeight.toPx() } * fromY)
         val end = Offset(with(density) { maxWidth.toPx() } - width - margin, margin)
-        val t = rise.value
-        val arc = sin(PI * t).toFloat() * with(density) { 48.dp.toPx() }
-        val x = start.x + (end.x - start.x) * t + drag.value.x
-        val y = start.y + (end.y - start.y) * t - arc + drag.value.y + bob * t * with(density) { 3.dp.toPx() }
+        val arcPx = with(density) { 48.dp.toPx() }
+        val bobPx = with(density) { 3.dp.toPx() }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .onSizeChanged { contentWidth.intValue = it.width }
-                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                // La posición se lee al ubicar, no al componer: la animación no recompone la pantalla
+                .offset {
+                    val t = rise.value
+                    val arc = sin(PI * t).toFloat() * arcPx
+                    val x = start.x + (end.x - start.x) * t + drag.value.x
+                    val y = start.y + (end.y - start.y) * t - arc + drag.value.y + sin(2 * PI * bobPhase.value).toFloat() * t * bobPx
+                    IntOffset(x.roundToInt(), y.roundToInt())
+                }
                 .graphicsLayer {
-                    val scale = 0.3f + 0.7f * t
+                    val scale = 0.3f + 0.7f * rise.value
                     scaleX = scale
                     scaleY = scale
                     // Se desvanece conforme se arrastra lejos
@@ -173,7 +174,8 @@ fun ElementBubble(
                 }
             }
             // El nombre aparece cuando la burbuja ya llegó, con un botón para cerrarla sin arrastrar
-            if (t > 0.9f) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { alpha = (t - 0.9f) * 10f }) {
+            val arrived by remember(rise) { derivedStateOf { rise.value > 0.9f } }
+            if (arrived) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.graphicsLayer { alpha = (rise.value - 0.9f) * 10f }) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),

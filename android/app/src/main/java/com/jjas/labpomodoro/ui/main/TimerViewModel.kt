@@ -180,10 +180,12 @@ class TimerViewModel @Inject constructor(
     // Solo hace falta "tic" en pantalla mientras corre; el motor no depende de esto
     private val ticking = engine.state.flatMapLatest { state ->
         if (state is TimerState.Active && !state.isPaused) {
+            // Una vez por segundo, justo después de que cambia el segundo (como la notificación):
+            // antes eran 5 por segundo y cada una recomponía la pantalla principal
             flow {
                 while (true) {
                     emit(state)
-                    delay(TICK_MILLIS)
+                    delay(state.millisToNextSecond(time.elapsedRealtime()))
                 }
             }
         } else {
@@ -393,9 +395,6 @@ class TimerViewModel @Inject constructor(
         viewModelScope.launch { engine.dismissFinished() }
     }
 
-    private companion object {
-        const val TICK_MILLIS = 200L
-    }
 }
 
 /** Desde qué avance del pomodoro el líquido empieza a mutar hacia el premio (último 20 %). */

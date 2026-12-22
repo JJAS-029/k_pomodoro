@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.data.billing
 
+import android.os.SystemClock
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.AcknowledgePurchaseParams
@@ -120,7 +121,16 @@ class BillingRepository @Inject constructor(
     }
 
     /** Vuelve a consultar productos y compras (al abrir la pantalla Pro o "Restaurar compras"). */
+    private var lastRefreshElapsed = 0L
+
+    /** Como [refresh], pero solo si pasaron más de [REFRESH_COOLDOWN_MILLIS] desde la última. */
+    fun refreshIfStale() {
+        if (SystemClock.elapsedRealtime() - lastRefreshElapsed < REFRESH_COOLDOWN_MILLIS) return
+        refresh()
+    }
+
     fun refresh() {
+        lastRefreshElapsed = SystemClock.elapsedRealtime()
         scope.launch {
             refreshLock.withLock {
                 if (!client.isReady) return@withLock
@@ -252,3 +262,6 @@ class BillingRepository @Inject constructor(
         const val PRO_LIFETIME = "pro_lifetime"
     }
 }
+
+/** Al volver a la app, consultar la tienda como mucho cada 10 minutos. */
+private const val REFRESH_COOLDOWN_MILLIS = 10 * 60_000L

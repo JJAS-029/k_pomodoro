@@ -2,6 +2,9 @@
 
 package com.jjas.labpomodoro.ui.main
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.jjas.labpomodoro.ui.components.rememberLoopPhase
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
@@ -30,7 +33,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
-import com.jjas.labpomodoro.ui.theme.readableOn
 import android.Manifest
 import android.os.Build
 import android.os.SystemClock
@@ -38,19 +40,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +81,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -94,13 +90,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
@@ -108,7 +102,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -121,7 +114,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -140,7 +132,6 @@ import com.jjas.labpomodoro.domain.model.Season
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.jjas.labpomodoro.domain.usecase.DailyGoal
@@ -150,10 +141,6 @@ import androidx.compose.material3.FilledTonalButton
 import com.jjas.labpomodoro.domain.model.SessionConfig
 import com.jjas.labpomodoro.ui.settings.StepperRow
 import com.jjas.labpomodoro.ui.components.ElementSignatures
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
 import com.jjas.labpomodoro.data.repository.Discovery
 import com.jjas.labpomodoro.domain.model.DiscoverySource
 import com.jjas.labpomodoro.domain.model.Medal
@@ -185,7 +172,6 @@ import com.jjas.labpomodoro.ui.promo.ShareText
 import com.jjas.labpomodoro.ui.promo.shareText
 import com.jjas.labpomodoro.ui.sound.FocusSoundPanel
 import com.jjas.labpomodoro.ui.theme.LabPomodoroTheme
-import com.jjas.labpomodoro.ui.theme.isLight
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 
@@ -1422,7 +1408,17 @@ fun ActiveIndicator(active: TimerUi.Active, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Vessel(vessel: VesselUi, modifier: Modifier = Modifier, refraction: Boolean = false, interactive: Boolean = false) {
+fun Vessel(
+    vessel: VesselUi,
+    modifier: Modifier = Modifier,
+    refraction: Boolean = false,
+    interactive: Boolean = false,
+    /**
+     * Ventana flotante y modo ambiente: el líquido no se anima (sin partículas ni cuadros
+     * continuos); solo se redibuja cuando baja el nivel. Ahí nadie lo mira de cerca y son horas.
+     */
+    lowPower: Boolean = false,
+) {
     // En el último tramo de un pomodoro con premio, el líquido muta hacia el elemento que se va a
     // ganar; si son varios, pasa de uno a otro
     val targets = vessel.morphTo
@@ -1432,16 +1428,8 @@ fun Vessel(vessel: VesselUi, modifier: Modifier = Modifier, refraction: Boolean 
     var tones = vessel.tones
     if (morphing) {
         // Con movimiento reducido se queda quieto en el primero
-        val cycle = if (targets.size > 1 && !LocalReduceMotion.current) {
-            rememberInfiniteTransition(label = "muta").animateFloat(
-                0f,
-                targets.size.toFloat(),
-                infiniteRepeatable(tween(MORPH_SLOT_MS * targets.size, easing = LinearEasing)),
-                label = "ciclo",
-            ).value
-        } else {
-            0f
-        }
+        val cycling = targets.size > 1 && !LocalReduceMotion.current && !lowPower
+        val cycle = rememberLoopPhase(MORPH_SLOT_MS * targets.size, enabled = cycling).value * targets.size
         val slot = cycle.toInt() % targets.size
         val current = targets[slot]
         // Se queda en cada elemento y se funde con el siguiente al final de su turno
@@ -1464,7 +1452,7 @@ fun Vessel(vessel: VesselUi, modifier: Modifier = Modifier, refraction: Boolean 
         liquidColor = liquid,
         bubbleColor = vessel.bubbles,
         effect = vessel.effect,
-        animate = vessel.animate,
+        animate = vessel.animate && !lowPower,
         modifier = modifier,
         behavior = behavior,
         refraction = refraction,

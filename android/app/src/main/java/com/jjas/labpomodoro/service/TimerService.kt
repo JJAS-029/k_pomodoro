@@ -1,5 +1,6 @@
 package com.jjas.labpomodoro.service
 
+import android.os.PowerManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -32,6 +33,7 @@ class TimerService : Service() {
     @Inject lateinit var notifications: TimerNotifications
 
     private val scope = MainScope()
+    private val power by lazy { getSystemService(PowerManager::class.java) }
 
     override fun onCreate() {
         super.onCreate()
@@ -43,12 +45,18 @@ class TimerService : Service() {
             engine.state.collectLatest { state ->
                 if (state is TimerState.Active) {
                     // El cronómetro avanza solo; la barra del plan se refresca cada 30 s mientras corre
+                    var first = true
                     do {
                         // Al cruzar el segundo, para que el cronómetro de la notificación vaya parejo con la app
                         if (!state.isPaused) delay(state.millisToNextSecond(SystemClock.elapsedRealtime()))
-                        notifications.notify(
-                            notifications.build(state, SystemClock.elapsedRealtime(), System.currentTimeMillis())
-                        )
+                        // Con la pantalla apagada nadie ve la barra: solo se publica al cambiar de
+                        // estado (cada publicación despierta al sistema). El cronómetro sigue solo
+                        if (first || power.isInteractive) {
+                            notifications.notify(
+                                notifications.build(state, SystemClock.elapsedRealtime(), System.currentTimeMillis())
+                            )
+                        }
+                        first = false
                         if (state.isPaused) break
                         delay(PROGRESS_REFRESH_MILLIS)
                     } while (true)

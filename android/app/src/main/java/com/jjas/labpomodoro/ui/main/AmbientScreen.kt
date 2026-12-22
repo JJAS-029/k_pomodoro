@@ -93,6 +93,8 @@ fun AmbientScreen(active: TimerUi.Active, onWake: () -> Unit, dynamicColor: Bool
                     .aspectRatio(active.vessel.shape.aspect / 0.8f, matchHeightConstraintsFirst = true),
                 // El modo ambiente ya es Pro
                 refraction = true,
+                // Pantalla encendida durante horas: el líquido no se anima, solo baja
+                lowPower = true,
             )
             val spoken = spokenTimeLeft(active.remainingMillis)
             Text(

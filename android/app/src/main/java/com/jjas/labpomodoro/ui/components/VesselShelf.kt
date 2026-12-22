@@ -1,5 +1,7 @@
 package com.jjas.labpomodoro.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -8,13 +10,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -105,12 +101,9 @@ private fun ShelfVessel(item: ShelfItemUi) {
         wasFull = full
     }
     // El recipiente de la sesión actual burbujea suave
-    val bubbles = if (item.isCurrent && !item.skipped && !LocalReduceMotion.current) {
-        rememberInfiniteTransition(label = "shelfBubbles")
-            .animateFloat(0f, 1f, infiniteRepeatable(tween(2200, easing = LinearEasing)), label = "phase").value
-    } else {
-        null
-    }
+    val bubbling = item.isCurrent && !item.skipped && !LocalReduceMotion.current
+    val phase = rememberLoopPhase(2_200, enabled = bubbling)
+    val bubbles = if (bubbling) phase.value else null
     Box(contentAlignment = Alignment.Center) {
         if (glow.value > 0f) {
             Canvas(Modifier.size(ItemHeight)) {

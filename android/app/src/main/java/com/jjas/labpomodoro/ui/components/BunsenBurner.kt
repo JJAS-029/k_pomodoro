@@ -1,16 +1,11 @@
 package com.jjas.labpomodoro.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -69,14 +64,11 @@ fun BunsenBurner(
     val light = MaterialTheme.colorScheme.isLight
     val flame by animateFloatAsState(if (lit) 1f else 0f, tween(600), label = "flame")
     // Reloj continuo solo mientras está encendido: sin llama no pide cuadros
-    val time = if ((lit || flame > 0.01f) && !LocalReduceMotion.current) {
-        val transition = rememberInfiniteTransition(label = "flicker")
-        transition.animateFloat(0f, 1f, infiniteRepeatable(tween(FLICKER_MS, easing = LinearEasing), RepeatMode.Restart), label = "time").value
-    } else {
-        0f
-    }
+    // Se lee solo al dibujar: el parpadeo redibuja la llama sin recomponer, a 30 cuadros
+    val clock = rememberLoopPhase(FLICKER_MS, enabled = (lit || flame > 0.01f) && !LocalReduceMotion.current)
 
     Canvas(modifier) {
+        val time = clock.value
         val cx = size.width / 2f
         val h = size.height
         when (style) {
