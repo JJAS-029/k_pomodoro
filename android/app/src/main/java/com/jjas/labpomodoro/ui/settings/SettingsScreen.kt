@@ -131,6 +131,7 @@ import com.jjas.labpomodoro.ui.promo.shareText
 import com.jjas.labpomodoro.ui.sound.FocusSoundPanel
 import com.jjas.labpomodoro.ui.theme.LabPomodoroTheme
 import com.jjas.labpomodoro.widget.requestPinTimerWidget
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -543,8 +544,7 @@ private fun SettingsContent(
                 text = if (fixed == null) {
                     stringResource(R.string.set_vessels_varied)
                 } else {
-                    val locale = LocalConfiguration.current.locales[0]
-                    stringResource(R.string.set_vessels_fixed, fixed.localizedName().lowercase(locale))
+                    stringResource(R.string.set_vessels_fixed, fixed.localizedName().lowercase(Locale.ROOT))
                 },
                 style = MaterialTheme.typography.bodyLarge,
             )

@@ -19,7 +19,7 @@ Decisiones (27/12/2026):
 | 1 | Cálculos: capas y valencia desde la configuración real (`ElectronStructure`), nube de orbitales (`OrbitalSampler`), reserva del siguiente premio (`PrizeBook`, `reserveNextPrize`) | Hecho, revisado por Gemini dos veces: [paso1/](paso1/) |
 | 2 | Componente `AtomView` (Bohr y nube) y vista previa "Su átomo" en la ficha del elemento | Hecho, revisado por Gemini dos veces: [paso2/](paso2/) |
 | 3 | Tienda, ajustes, respaldo y temporizador (incluye el hallazgo #8 del paso 1: leer tiempo y premios de forma coordinada) | Hecho, revisado por Gemini cinco veces: [paso3/](paso3/) |
-| 4 | Textos, accesibilidad, guía, Pro, rendimiento y capturas | Pendiente |
+| 4 | Textos, accesibilidad, guía, Pro, rendimiento y capturas | Hecho, revisado por Gemini dos veces: [paso4/](paso4/) |
 
 ## Revisión del paso 1
 
@@ -88,3 +88,26 @@ Aceptado:
 
 Probado en el emulador: comprar Bohr cambia al átomo; al terminar un pomodoro de 25 min sale el
 fotón con el elemento ganado (el mismo de "¡Descubriste …!") y luego el siguiente secreto al 0 %.
+
+## Paso 4
+
+- TalkBack: "Reloj de materia. Átomo sorpresa, al 18 %." y, al revelar, "Reloj de materia:
+  ¡ganaste hierro!". En pantalla, "¡Ganaste hierro!" (sin "formado/ganado", que no concuerda
+  con "plata"). El chiste del cesio queda solo en pantalla.
+- Los nombres a media frase van en minúscula con `Locale.ROOT`, en el reloj y en los 9 lugares
+  de la app que ya lo hacían: con el teléfono en turco, `lowercase` del sistema dejaba "ıron".
+- Cristalería: con la nube, "¿Lo adivinas por la forma de su nube?" en vez de contar electrones.
+- Pantalla Pro: "Nube cuántica en el reloj de materia", con un ícono de átomo nuevo (`ic_atom`).
+- Guía (página de elementos): una línea sobre el reloj de materia y cómo se desbloquea.
+- Rendimiento (emulador, 15 s con el plan corriendo): el matraz, Bohr y la nube dan lo mismo,
+  unos 40 cuadros/s, 0–0.3 % lentos, percentil 99 de 18–19 ms.
+- Capturas en [paso4/capturas/](paso4/capturas/).
+
+Revisión ([informe.md](paso4/informe.md)), 11 hallazgos; verificación
+([informe-verificacion.md](paso4/informe-verificacion.md)): resueltos, y se quitaron las lecturas
+del idioma que quedaron sin uso. No se aplican: poner en minúscula según el idioma (solo hay
+inglés y español; si se traduce al alemán habrá que controlarlo por idioma) y la región en vivo
+de TalkBack (ya verificada en el paso 3).
+
+Pendiente al publicar la 1.13 (después de subir la 1.12): novedades de la versión, mención en la
+descripción de Play y, si se quiere, una captura de Play con el átomo.

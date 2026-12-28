@@ -398,6 +398,7 @@ private fun ElementsPage() {
     Spacer(Modifier.height(12.dp))
     Body(stringResource(R.string.prog_guide_elements_body3))
     Spacer(Modifier.height(12.dp))
+    LegendRow({ LegendIcon(R.drawable.ic_atom, MaterialTheme.colorScheme.tertiary) }, stringResource(R.string.prog_guide_matter_clock))
     LegendRow({ LegendIcon(R.drawable.ic_headphones, MaterialTheme.colorScheme.secondary) }, stringResource(R.string.prog_guide_sound))
 }
 

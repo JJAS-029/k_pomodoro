@@ -4,7 +4,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import com.jjas.labpomodoro.domain.model.labelRes
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -47,6 +46,7 @@ import com.jjas.labpomodoro.domain.model.Element
 import com.jjas.labpomodoro.domain.model.ElementCategory
 import com.jjas.labpomodoro.domain.model.Mastery
 import com.jjas.labpomodoro.ui.theme.isLight
+import java.util.Locale
 
 /** Color de cada familia de la tabla periódica, en tonos suaves sobre fondo negro. */
 fun ElementCategory.color(): Color = Color.hsl(hue(), saturation(), 0.62f)
@@ -140,15 +140,14 @@ fun ElementTile(
 
     val name = element.localizedName()
     // TalkBack: nombre, familia, cuántos hay y maestría ("Hierro, metal de transición, tienes 3, maestría de plata")
-    val locale = LocalConfiguration.current.locales[0]
     val description = if (!discovered) {
         stringResource(R.string.el_tile_undiscovered, name)
     } else {
         listOfNotNull(
             name,
-            stringResource(element.category.labelRes()).lowercase(locale),
+            stringResource(element.category.labelRes()).lowercase(Locale.ROOT),
             if (quantity > 0) stringResource(R.string.el_tile_have, quantity) else null,
-            if (mastery >= Mastery.BRONZE) stringResource(R.string.el_tile_mastery, stringResource(mastery.labelRes).lowercase(locale)) else null,
+            if (mastery >= Mastery.BRONZE) stringResource(R.string.el_tile_mastery, stringResource(mastery.labelRes).lowercase(Locale.ROOT)) else null,
         ).joinToString(", ")
     }
     val density = LocalDensity.current

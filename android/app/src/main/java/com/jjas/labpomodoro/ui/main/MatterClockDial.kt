@@ -56,6 +56,7 @@ import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import java.util.Locale
 
 /**
  * El reloj de materia: el átomo en un disco oscuro, con el anillo de la sesión alrededor y, debajo,
@@ -82,14 +83,19 @@ fun MatterClockDial(atom: AtomUi, modifier: Modifier = Modifier, onRevealShown: 
     val color = remember(shown) { atomColor(shown.look().color) }
     val clock = rememberAtomClock(atom.animate)
     val name = if (hidden) stringResource(R.string.atom_secret) else shown.localizedName()
-    val percent = ((if (reveal != null) 1f else atom.formed) * 100).roundToInt()
+    val percent = (atom.formed * 100).roundToInt()
     val caption = when {
-        reveal != null -> stringResource(R.string.atom_revealed, name)
+        reveal != null -> stringResource(R.string.atom_revealed, name.lowercase(Locale.ROOT))
         // El cesio marca el segundo de los relojes atómicos
         !hidden && shown.atomicNumber == CESIUM -> stringResource(R.string.atom_cesium)
         else -> name
     }
-    val description = stringResource(R.string.atom_clock_description, caption, percent)
+    // (el nombre a media frase va en minúscula, como en "¡Descubriste hierro!")
+    val description = if (reveal != null) {
+        stringResource(R.string.atom_clock_revealed_description, name.lowercase(Locale.ROOT))
+    } else {
+        stringResource(R.string.atom_clock_description, name, percent)
+    }
 
     // TalkBack lee una sola frase para todo el reloj; durante la revelación es región en vivo,
     // así anuncia el premio (y no cada cambio del porcentaje)

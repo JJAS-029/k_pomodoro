@@ -99,6 +99,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import java.util.Locale
 
 @HiltViewModel
 class MedalViewModel @Inject constructor(private val medals: MedalRepository) : ViewModel() {
@@ -462,7 +463,6 @@ fun MedalGrid(medals: List<MedalProgress>, onSelect: (MedalProgress) -> Unit, fi
 @Composable
 fun MedalDialog(progress: MedalProgress, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
     val medal = progress.medal
     val title = stringResource(medal.titleRes)
     val description = stringResource(medal.descriptionRes)
@@ -492,7 +492,7 @@ fun MedalDialog(progress: MedalProgress, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 if (progress.earned) {
                     Text(
-                        stringResource(R.string.prog_medal_earned, stringResource(medal.tier.labelRes).lowercase(locale)),
+                        stringResource(R.string.prog_medal_earned, stringResource(medal.tier.labelRes).lowercase(Locale.ROOT)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )

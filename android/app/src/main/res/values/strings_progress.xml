@@ -184,6 +184,7 @@
     <string name="prog_guide_elements_body1">Your focus time turns into elements: every 25 min completed earns you a basic one, and every 60 min a rare one. Skipped sessions don\'t count.</string>
     <string name="prog_guide_elements_body2">In Lab › Synthesizer, fuse two elements: their atomic numbers add up (H 1 + U 92 → Np 93). It\'s the only way to get the synthetic ones.</string>
     <string name="prog_guide_elements_body3">Your elements fill the focus vessels and behave like the real thing: sodium fizzes, neon glows, mercury shines like metal. Tap one in the table to learn what it is and what it\'s used for.</string>
+    <string name="prog_guide_matter_clock">Matter clock: in Lab › Glassware, unlock an atom (with duplicates or Pro) that forms while you focus, in place of the flask. By default it\'s your next basic element, kept secret until you earn it.</string>
     <string name="prog_guide_sound">Sound (Pro): white, pink or brown noise, rain or waves while you work.</string>
 
     <string name="prog_guide_progress_title">Mastery, medals and leagues</string>

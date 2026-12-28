@@ -168,6 +168,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import com.jjas.labpomodoro.ui.theme.isLight
+import java.util.Locale
 
 /** Logros: tabla periódica con lo descubierto, avance de recompensas y sintetizador. */
 @Composable
@@ -882,7 +883,7 @@ private fun ElementDetail(
                     val origin = elementLookOrigin(element.atomicNumber)
                     if (origin.isNotEmpty()) {
                         Text(
-                            stringResource(R.string.el_detail_color_origin, origin.replaceFirstChar { it.lowercase(locale) }),
+                            stringResource(R.string.el_detail_color_origin, origin.replaceFirstChar { it.lowercase(Locale.ROOT) }),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -1035,7 +1036,6 @@ private fun MasteryProgress(element: Element, obtained: Int) {
 @Composable
 private fun DiscoveryCard(element: Element) {
     val discovery = elementDiscovery(element.atomicNumber)
-    val locale = LocalConfiguration.current.locales[0]
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1048,7 +1048,7 @@ private fun DiscoveryCard(element: Element) {
                 discovery.country?.let { FactRow(stringResource(R.string.el_fact_where), it) }
             } else {
                 val era = discovery.era ?: stringResource(R.string.el_era_antiquity)
-                FactRow(stringResource(R.string.el_fact_discovered), stringResource(R.string.el_fact_known_since, era.lowercase(locale)))
+                FactRow(stringResource(R.string.el_fact_discovered), stringResource(R.string.el_fact_known_since, era.lowercase(Locale.ROOT)))
             }
             val place = element.group?.let { stringResource(R.string.el_fact_group, it) }
                 ?: if (element.category == ElementCategory.LANTHANIDE) {
@@ -1223,12 +1223,11 @@ private fun RecipesSheetContent(target: Element, quantities: Map<Int, Int>, onFu
             .padding(horizontal = 24.dp)
             .padding(bottom = 24.dp),
     ) {
-        val locale = LocalConfiguration.current.locales[0]
-        Text(stringResource(R.string.el_recipes_title, target.localizedName().lowercase(locale)), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.el_recipes_title, target.localizedName().lowercase(Locale.ROOT)), style = MaterialTheme.typography.titleLarge)
         // Lo que se acaba de fabricar, ya que la hoja tapa el destello
         fused?.let {
             Text(
-                stringResource(R.string.el_fused, it.localizedName().lowercase(locale)),
+                stringResource(R.string.el_fused, it.localizedName().lowercase(Locale.ROOT)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -1291,8 +1290,7 @@ private fun FusionFlash(element: Element?, modifier: Modifier = Modifier) {
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 ElementTile(e, discovered = true, size = 96.dp, decorative = true)
                 Spacer(Modifier.height(12.dp))
-                val locale = LocalConfiguration.current.locales[0]
-                Text(stringResource(R.string.el_fused, e.localizedName().lowercase(locale)), fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.el_fused, e.localizedName().lowercase(Locale.ROOT)), fontSize = 18.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

@@ -32,6 +32,7 @@ import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import com.jjas.labpomodoro.ui.components.atomColor
 import com.jjas.labpomodoro.ui.components.localizedName
 import com.jjas.labpomodoro.ui.components.look
+import java.util.Locale
 
 /** Lo que se puede cambiar del reloj de materia desde el laboratorio. */
 data class AtomActions(
@@ -125,9 +126,10 @@ private fun MatterClockSettings(state: LabUi, actions: AtomActions) {
             val fixed = state.atomElement.takeIf { z -> state.items.any { it.element.atomicNumber == z && it.discovered } }
             Text(
                 when (state.atomSource) {
-                    AtomSource.NEXT -> stringResource(R.string.atom_source_next_desc)
+                    // Contar electrones solo se puede con Bohr; la nube se adivina por su forma
+                    AtomSource.NEXT -> stringResource(if (state.atomStyle == AtomStyle.CLOUD) R.string.atom_source_next_desc_cloud else R.string.atom_source_next_desc)
                     AtomSource.RANDOM -> stringResource(R.string.atom_source_random_desc)
-                    AtomSource.FIXED -> fixed?.let { stringResource(R.string.atom_source_fixed_desc, PeriodicTable[it].localizedName()) }
+                    AtomSource.FIXED -> fixed?.let { stringResource(R.string.atom_source_fixed_desc, PeriodicTable[it].localizedName().lowercase(Locale.ROOT)) }
                         ?: stringResource(R.string.atom_source_fixed_none)
                 },
                 style = MaterialTheme.typography.bodySmall,

@@ -125,6 +125,7 @@
     <string name="set_pro_benefit_sounds">Sonidos de enfoque: ruido blanco, rosa, marrón, lluvia y olas</string>
     <string name="set_pro_benefit_colors">Colores de Material You tomados de tu fondo de pantalla</string>
     <string name="set_pro_benefit_clean">Pantalla limpia, sin título</string>
+    <string name="set_pro_benefit_atom_cloud">Nube cuántica en el reloj de materia: el átomo como nube de probabilidad</string>
     <string name="set_pro_benefit_glass">Vidrio realista que deforma el líquido como una lente (Android 13+)</string>
     <string name="set_pro_benefit_export">Exportar tu historial a CSV</string>
     <string name="set_pro_benefit_no_ads">Sin anuncios</string>

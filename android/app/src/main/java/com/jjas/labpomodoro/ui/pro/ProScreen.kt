@@ -141,6 +141,7 @@ private val BENEFITS: List<Pair<Int, List<Pair<Int, Int>>>> = listOf(
         R.drawable.ic_palette to R.string.set_pro_benefit_colors,
         R.drawable.ic_beaker to R.string.set_pro_benefit_palettes,
         R.drawable.ic_search to R.string.set_pro_benefit_glass,
+        R.drawable.ic_atom to R.string.set_pro_benefit_atom_cloud,
     ),
     R.string.pro_group_data to listOf(
         R.drawable.ic_chart to R.string.set_pro_benefit_places,

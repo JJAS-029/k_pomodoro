@@ -122,6 +122,7 @@
     <string name="set_pro_benefit_sounds">Focus sounds: white, pink and brown noise, rain and waves</string>
     <string name="set_pro_benefit_colors">Material You colors taken from your wallpaper</string>
     <string name="set_pro_benefit_clean">Clean screen, no title</string>
+    <string name="set_pro_benefit_atom_cloud">Quantum cloud in the matter clock: the atom as a probability cloud</string>
     <string name="set_pro_benefit_glass">Realistic glass that bends the liquid like a lens (Android 13+)</string>
     <string name="set_pro_benefit_export">Export your history to CSV</string>
     <string name="set_pro_benefit_no_ads">No ads</string>
