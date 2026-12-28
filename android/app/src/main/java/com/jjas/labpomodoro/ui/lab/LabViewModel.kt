@@ -40,6 +40,8 @@ data class LabUi(
     val burner: BurnerStyle = BurnerStyle.BUNSEN,
     /** Vista de la tabla que se eligió la última vez (null: la que convenga). */
     val labView: String? = null,
+    /** Pro: la nube cuántica del reloj de materia. */
+    val isPro: Boolean = false,
 ) {
     /** Elementos repetidos (todos menos el primero de cada uno): la moneda de la tienda. */
     val repeats: Int get() = items.sumOf { (it.quantity - 1).coerceAtLeast(0) }
@@ -86,7 +88,7 @@ class LabViewModel @Inject constructor(
         settings.settings,
         lab.obtainedCounts,
     ) { items, streak, total, prefs, obtained ->
-        LabUi(items, streak, total, prefs.vesselElement, obtained, prefs.ownedGlassware, prefs.activeBurner, prefs.labView)
+        LabUi(items, streak, total, prefs.vesselElement, obtained, prefs.ownedGlassware, prefs.activeBurner, prefs.labView, prefs.isPro)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Los hallazgos que aún no se habían visto al abrir la pantalla, para marcarlos como nuevos. */

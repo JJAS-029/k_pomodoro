@@ -211,4 +211,12 @@
     <string name="el_tile_mastery">maestría de %1$s</string>
     <string name="el_search_clear">Borrar búsqueda</string>
     <string name="shop_confirm_spend">Se descuentan: %1$s</string>
+    <!-- Reloj de materia: el átomo del elemento -->
+    <string name="el_atom_title">Su átomo</string>
+    <string name="el_atom_shells">Capas: %1$s</string>
+    <string name="el_atom_valence">Orbital de valencia: %1$s</string>
+    <string name="el_atom_bohr">Bohr</string>
+    <string name="el_atom_cloud">Nube cuántica</string>
+    <string name="el_atom_bohr_hint">Los electrones giran en capas; las internas se llenan primero.</string>
+    <string name="el_atom_cloud_hint">Dónde es probable encontrar sus electrones más externos, un orbital a la vez.</string>
 </resources>

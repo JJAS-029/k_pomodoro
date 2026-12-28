@@ -371,6 +371,7 @@ private fun LabContent(
                     inVessels = state.vesselElement == z,
                     obtained = state.obtained(z),
                     mastery = state.mastery(item.element),
+                    isPro = state.isPro,
                     onToggleVessel = { onVesselElement(if (state.vesselElement == z) 0 else z) },
                     onSynthesize = {
                         target = z
@@ -761,6 +762,7 @@ private fun ElementDetail(
     onSynthesize: () -> Unit,
     obtained: Int = 0,
     mastery: Mastery = Mastery.NONE,
+    isPro: Boolean = false,
 ) {
     val element = item.element
     val fact = elementFact(element.atomicNumber)
@@ -870,6 +872,9 @@ private fun ElementDetail(
                 FilledTonalButton(onClick = onToggleVessel) { Text(stringResource(R.string.el_detail_use_vessels)) }
             }
         }
+        // Su átomo: vista previa del reloj de materia
+        Spacer(Modifier.height(12.dp))
+        AtomPreviewCard(element, isPro = isPro, animate = item.discovered)
         Spacer(Modifier.height(16.dp))
         DiscoveryCard(element)
         Spacer(Modifier.height(12.dp))

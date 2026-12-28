@@ -3,6 +3,7 @@ package com.jjas.labpomodoro.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -66,4 +67,31 @@ fun rememberLoopPhase(periodMillis: Int, enabled: Boolean = true): State<Float> 
         phase.floatValue = 0f
     }
     return phase
+}
+
+/**
+ * Segundos desde que empezó a correr, a [ANIMATION_FPS] y en la rejilla común: para animaciones
+ * que no se repiten en un ciclo fijo (los electrones de cada capa giran a velocidades distintas).
+ * Leerlo solo al dibujar. Con [enabled] en false se queda donde iba y no pide cuadros.
+ */
+@Composable
+fun rememberAnimationClock(enabled: Boolean = true): State<Double> {
+    // En Double: en Float, tras un día con la vista abierta, el paso de un cuadro ya no cabe
+    val seconds = remember { mutableDoubleStateOf(0.0) }
+    val vsync = rememberVsyncNanos()
+    if (enabled) {
+        LaunchedEffect(vsync) {
+            // Sigue desde donde se quedó si se pausó
+            val offset = seconds.doubleValue
+            val start = withFrameNanos { it }
+            while (true) {
+                val now = withFrameNanos { now ->
+                    seconds.doubleValue = offset + (now - start) / 1_000_000_000.0
+                    now
+                }
+                awaitAnimationGrid(now, vsync)
+            }
+        }
+    }
+    return seconds
 }

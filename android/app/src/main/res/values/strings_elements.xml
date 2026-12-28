@@ -204,4 +204,12 @@
     <string name="el_tile_mastery">%1$s mastery</string>
     <string name="el_search_clear">Clear search</string>
     <string name="shop_confirm_spend">You will use: %1$s</string>
+    <!-- Reloj de materia: el átomo del elemento -->
+    <string name="el_atom_title">Its atom</string>
+    <string name="el_atom_shells">Shells: %1$s</string>
+    <string name="el_atom_valence">Valence orbital: %1$s</string>
+    <string name="el_atom_bohr">Bohr</string>
+    <string name="el_atom_cloud">Quantum cloud</string>
+    <string name="el_atom_bohr_hint">Electrons orbit in shells, the innermost fill first.</string>
+    <string name="el_atom_cloud_hint">Where its outermost electrons are likely to be, one orbital at a time.</string>
 </resources>
