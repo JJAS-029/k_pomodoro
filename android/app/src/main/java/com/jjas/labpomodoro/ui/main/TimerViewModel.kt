@@ -5,7 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jjas.labpomodoro.data.repository.InventoryRepository
 import com.jjas.labpomodoro.data.repository.SettingsRepository
+import com.jjas.labpomodoro.domain.model.AppSettings
+import com.jjas.labpomodoro.domain.model.AtomStyle
 import com.jjas.labpomodoro.domain.model.Element
+import com.jjas.labpomodoro.domain.model.MatterClock
+import com.jjas.labpomodoro.domain.model.TimerDisplay
+import com.jjas.labpomodoro.data.repository.InventoryItem
+import com.jjas.labpomodoro.data.repository.NextPrize
+import com.jjas.labpomodoro.domain.model.AtomSource
+import kotlin.coroutines.cancellation.CancellationException
 import com.jjas.labpomodoro.domain.model.FocusSound
 import com.jjas.labpomodoro.domain.model.SessionType
 import com.jjas.labpomodoro.domain.usecase.SessionPlanGenerator
@@ -123,8 +131,29 @@ data class VesselUi(
     }
 }
 
+/**
+ * El reloj de materia: el átomo que reemplaza al matraz. [hidden] = es el próximo premio y su
+ * símbolo no se ve hasta ganarlo. [reveal]: el premio secreto que se acaba de entregar, para
+ * celebrarlo (hasta que la pantalla avise que ya lo mostró). [ring] es el avance de la sesión
+ * (null antes de empezar).
+ */
+data class AtomUi(
+    val element: Element,
+    val style: AtomStyle,
+    val hidden: Boolean,
+    val formed: Float,
+    val ring: Float?,
+    val excited: Boolean,
+    val animate: Boolean,
+    val reveal: Element? = null,
+)
+
 data class TimerScreenState(
     val timer: TimerUi? = null,
+    /** null = matraz (o el átomo aún cargando, ver [atomMode]). */
+    val atom: AtomUi? = null,
+    /** El reloj de materia está activo: mientras carga el átomo no se muestra el matraz. */
+    val atomMode: Boolean = false,
     val keepScreenOn: Boolean = false,
     val isPro: Boolean = false,
     /** Con Material You activo el reloj toma el color del sistema. */
@@ -163,19 +192,68 @@ class TimerViewModel @Inject constructor(
      * Premios del pomodoro en curso, reservados al empezarlo (clave = plan, sesión y duración, por si
      * se alarga). Así el líquido muta hacia el elemento que de verdad se va a ganar.
      */
-    private val prizes: StateFlow<Pair<String, List<Element>>?> = engine.state
-        .map { state ->
-            (state as? TimerState.Active)?.takeIf { it.current.type == SessionType.WORK }?.let {
-                "${it.planSeed}_${it.index}_${it.current.durationSeconds}" to it.current.durationSeconds.toLong()
+    private val totalWork = sessions.totalWorkSeconds.distinctUntilChanged()
+
+    // Se recalcula también cuando cambia el enfoque guardado: al pasar de una sesión a otra, la
+    // sesión anterior puede guardarse un instante después y la cuenta saldría corrida. Recalcular
+    // no cambia los premios: las reservas ya hechas se respetan. También tras restaurar un
+    // respaldo, que borra las reservas
+    private val prizes: StateFlow<Pair<String, List<Element>>?> = combine(
+        engine.state
+            .map { state ->
+                (state as? TimerState.Active)?.takeIf { it.current.type == SessionType.WORK }?.let {
+                    "${it.planSeed}_${it.index}_${it.current.durationSeconds}" to it.current.durationSeconds.toLong()
+                }
             }
-        }
+            .distinctUntilChanged(),
+        totalWork,
+        lab.inventoryVersion,
+    ) { key, total, version -> key?.let { PrizeKey(it.first, it.second, total, version) } }
         .distinctUntilChanged()
         .mapLatest { key ->
-            key?.let { (id, seconds) ->
-                id to runCatching { lab.reservePrizes(sessions.totalWorkSeconds.first(), seconds) }.getOrDefault(emptyList())
-            }
+            // Si no se pudo, sin dato (no "sin premio", que pondría el líquido rosa)
+            key?.let { k -> retrying { lab.reservePrizes(k.total, k.seconds) }?.let { k.id to it } }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Con el reloj de materia activo; y si muestra el próximo premio en secreto. */
+    private val atomDisplay = settingsRepository.settings
+        .map { s -> (s.activeTimerDisplay == TimerDisplay.ATOM).let { on -> on to (on && s.atomSource == AtomSource.NEXT) } }
+        .distinctUntilChanged()
+
+    /**
+     * El próximo premio básico, reservado, con el enfoque guardado con que se calculó (van juntos
+     * para que el átomo y su avance no se desfasen). Se recalcula al entregar premios y al restaurar
+     * un respaldo. Solo con el reloj de materia activo. Si se ve en secreto, el repositorio lo
+     * recuerda para celebrarlo cuando lo entregue.
+     */
+    // El enfoque se vuelve a leer de la base de datos: tras restaurar un respaldo, la versión cambia
+    // antes de que llegue el total nuevo. Todo pasa por el mismo mapLatest, así olvidar el secreto y
+    // marcarlo van en orden. Solo mientras se ve la pantalla (sin margen extra: ya lo da [state]):
+    // no se marca un secreto que nadie vio
+    private val nextPrize: StateFlow<NextAtom?> = combine(atomDisplay, totalWork, lab.basicGranted, lab.inventoryVersion) { (on, secret), total, granted, version ->
+        if (on) NextAtom(total, granted, version, secret, null) else null
+    }
+        .distinctUntilChanged()
+        .mapLatest { key ->
+            if (key == null) {
+                retrying { lab.forgetSecret() }
+                null
+            } else {
+                retrying {
+                    // (leído bajo el candado del repositorio: no se cruza con restaurar un respaldo)
+                    var total = key.total
+                    val prize = lab.reserveNextPrize(key.secret) { sessions.currentTotalWorkSeconds().also { total = it } }
+                    key.copy(total = total, prize = prize)
+                } ?: key
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), null)
+
+    /** La revelación que se está mostrando: dura lo mismo aunque se gire la pantalla o falle algo. */
+    private val showing = MutableStateFlow<Element?>(null)
+
+    private val rewards = combine(prizes, nextPrize, lab.pendingReveal, showing) { p, n, r, s -> Rewards(p, n, s ?: r) }
 
     // Solo hace falta "tic" en pantalla mientras corre; el motor no depende de esto
     private val ticking = engine.state.flatMapLatest { state ->
@@ -193,7 +271,7 @@ class TimerViewModel @Inject constructor(
         }
     }
 
-    val state: StateFlow<TimerScreenState> = combine(ticking, settingsRepository.settings, inventoryItems, prizes, planOverride) { timer, settings, items, prizes, override ->
+    val state: StateFlow<TimerScreenState> = combine(ticking, settingsRepository.settings, inventoryItems, rewards, planOverride) { timer, settings, items, (prizes, next, revealed), override ->
         val ui = when (timer) {
             TimerState.Idle -> {
                 val config = override ?: settings.session
@@ -291,8 +369,13 @@ class TimerViewModel @Inject constructor(
             is TimerState.Finished -> TimerUi.Finished(timer.completedWorkSessions, timer.completedWorkSeconds / 60)
         }
         val running = ui is TimerUi.Active && !ui.isPaused
+        val atomOn = settings.activeTimerDisplay == TimerDisplay.ATOM
+        val atom = if (atomOn) atom(timer, settings, items, next, revealed) else null
         TimerScreenState(
             timer = ui,
+            atom = atom,
+            // Mientras carga, un hueco; si no se pudo saber qué átomo mostrar, el matraz
+            atomMode = atomOn && (atom != null || next == null),
             // El modo ambiente necesita la pantalla encendida para poder mostrar el reloj
             keepScreenOn = running && (settings.keepScreenOn || settings.ambientActive),
             isPro = settings.isPro,
@@ -305,6 +388,60 @@ class TimerViewModel @Inject constructor(
             season = settings.seasonOn(LocalDate.now()),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimerScreenState())
+
+    /** El átomo del reloj de materia en este momento; null si aún no se sabe qué elemento mostrar. */
+    private fun atom(timer: TimerState, settings: AppSettings, items: List<InventoryItem>, next: NextAtom?, revealed: Element?): AtomUi? {
+        next ?: return null
+        val active = timer as? TimerState.Active
+        val working = active?.current?.type == SessionType.WORK
+        val progress = active?.let { (1f - it.remainingMillis(time.elapsedRealtime()) / (it.current.durationSeconds * 1000f)).coerceIn(0f, 1f) }
+        // Al azar: de los que se tenían al empezar el plan y uno por pomodoro (el descanso sigue con
+        // el del pomodoro anterior); fuera de un plan, uno por día. Fijo: cualquiera que tengas
+        val pool = VesselReagents.pool(items, if (settings.atomSource == AtomSource.RANDOM) active?.planSeed ?: Long.MAX_VALUE else Long.MAX_VALUE)
+        val seed = active?.let { a -> a.planSeed * 31 + a.plan.take(a.index + 1).count { it.type == SessionType.WORK } } ?: LocalDate.now().toEpochDay()
+        val chosen = MatterClock.chosen(settings.atomSource, settings.atomElement, pool, seed)
+        // Solo se celebra el secreto ("el que vas a ganar"); si falló reservar el siguiente, se
+        // celebra igual
+        val reveal = revealed.takeIf { settings.atomSource == AtomSource.NEXT }
+        val element = chosen ?: next.prize?.element ?: reveal ?: return null
+        val currentWork = if (working && progress != null) (progress * active.current.durationSeconds).toLong() else 0L
+        return AtomUi(
+            element = element,
+            style = settings.activeAtomStyle,
+            hidden = chosen == null,
+            formed = MatterClock.formed(next.total, currentWork),
+            ring = progress,
+            excited = working && !active.isPaused,
+            animate = active?.isPaused != true,
+            reveal = reveal,
+        )
+    }
+
+    /** La pantalla empezó a celebrar el premio revelado: se cuenta aquí lo que dura. */
+    fun revealShown() {
+        if (showing.value != null) return
+        val element = lab.pendingReveal.value ?: return
+        showing.value = element
+        viewModelScope.launch {
+            retrying { lab.revealShown() }
+            delay(ATOM_REVEAL_MILLIS)
+            showing.value = null
+        }
+    }
+
+    /** Intenta unas veces más si falla la base de datos; null si no se pudo. La cancelación sigue su curso. */
+    private suspend fun <T> retrying(block: suspend () -> T): T? {
+        repeat(RETRIES) { attempt ->
+            try {
+                return block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (attempt < RETRIES - 1) delay(RETRY_DELAY_MILLIS * (attempt + 1))
+            }
+        }
+        return null
+    }
 
     fun markExactAlarmAsked() {
         viewModelScope.launch { settingsRepository.setExactAlarmAsked() }
@@ -396,6 +533,19 @@ class TimerViewModel @Inject constructor(
     }
 
 }
+
+private data class PrizeKey(val id: String, val seconds: Long, val total: Long, val version: Int)
+
+/**
+ * El próximo premio ([prize], null si no se pudo reservar) y con qué datos se calculó; [secret]:
+ * se muestra en secreto.
+ */
+private data class NextAtom(val total: Long, val granted: Int, val version: Int, val secret: Boolean, val prize: NextPrize?)
+
+private data class Rewards(val prizes: Pair<String, List<Element>>?, val next: NextAtom?, val reveal: Element?)
+
+private const val RETRIES = 3
+private const val RETRY_DELAY_MILLIS = 1_000L
 
 /** Desde qué avance del pomodoro el líquido empieza a mutar hacia el premio (último 20 %). */
 private const val MORPH_START = 0.8f

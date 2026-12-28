@@ -12,6 +12,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jjas.labpomodoro.BuildConfig
 import com.jjas.labpomodoro.domain.model.AppSettings
+import com.jjas.labpomodoro.domain.model.AtomSource
+import com.jjas.labpomodoro.domain.model.AtomStyle
+import com.jjas.labpomodoro.domain.model.TimerDisplay
 import com.jjas.labpomodoro.domain.model.FocusSound
 import com.jjas.labpomodoro.domain.model.LabPalette
 import com.jjas.labpomodoro.domain.model.LabBackground
@@ -142,6 +145,18 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setVesselElement(atomicNumber: Int) = dataStore.edit { it[Keys.VESSEL_ELEMENT] = atomicNumber }
 
+    suspend fun setTimerDisplay(display: TimerDisplay) = dataStore.edit { it[Keys.TIMER_DISPLAY] = display.name }
+
+    suspend fun setAtomStyle(style: AtomStyle) = dataStore.edit { it[Keys.ATOM_STYLE] = style.name }
+
+    suspend fun setAtomSource(source: AtomSource) = dataStore.edit { it[Keys.ATOM_SOURCE] = source.name }
+
+    /** Fija [atomicNumber] en el reloj de materia (y lo deja en modo fijo). */
+    suspend fun setAtomElement(atomicNumber: Int) = dataStore.edit {
+        it[Keys.ATOM_ELEMENT] = atomicNumber
+        it[Keys.ATOM_SOURCE] = AtomSource.FIXED.name
+    }
+
     suspend fun setFocusSound(sound: FocusSound) = dataStore.edit { it[Keys.FOCUS_SOUND] = sound.name }
 
     suspend fun setTableCelebrated() = dataStore.edit { it[Keys.TABLE_CELEBRATED] = true }
@@ -259,6 +274,10 @@ class SettingsRepository @Inject constructor(
             medalsSeen = this[Keys.MEDALS_SEEN].toMedalSet(),
             reminderEnabled = this[Keys.REMINDER] ?: defaults.reminderEnabled,
             reminderHour = this[Keys.REMINDER_HOUR] ?: defaults.reminderHour,
+            timerDisplay = this[Keys.TIMER_DISPLAY]?.let { name -> TimerDisplay.entries.firstOrNull { it.name == name } } ?: defaults.timerDisplay,
+            atomStyle = this[Keys.ATOM_STYLE]?.let { name -> AtomStyle.entries.firstOrNull { it.name == name } } ?: defaults.atomStyle,
+            atomSource = this[Keys.ATOM_SOURCE]?.let { name -> AtomSource.entries.firstOrNull { it.name == name } } ?: defaults.atomSource,
+            atomElement = (this[Keys.ATOM_ELEMENT] ?: defaults.atomElement).takeIf { it in 0..118 } ?: 0,
         )
     }
 
@@ -322,5 +341,9 @@ class SettingsRepository @Inject constructor(
         val MEDALS_SEEN = stringPreferencesKey("medals_seen")
         val REMINDER = booleanPreferencesKey("streak_reminder")
         val REMINDER_HOUR = intPreferencesKey("streak_reminder_hour")
+        val TIMER_DISPLAY = stringPreferencesKey("timer_display")
+        val ATOM_STYLE = stringPreferencesKey("atom_style")
+        val ATOM_SOURCE = stringPreferencesKey("atom_source")
+        val ATOM_ELEMENT = intPreferencesKey("atom_element")
     }
 }

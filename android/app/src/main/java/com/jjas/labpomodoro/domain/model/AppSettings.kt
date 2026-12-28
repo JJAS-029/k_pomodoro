@@ -129,6 +129,14 @@ data class AppSettings(
     val reminderEnabled: Boolean = false,
     /** Hora del recordatorio (0..23). */
     val reminderHour: Int = 20,
+    /** Matraz o átomo en el temporizador (el átomo, si se compró Bohr o con Pro). */
+    val timerDisplay: TimerDisplay = TimerDisplay.FLASK,
+    /** Modelo del átomo; la nube solo cuenta con Pro. */
+    val atomStyle: AtomStyle = AtomStyle.BOHR,
+    /** Qué elemento muestra el átomo. */
+    val atomSource: AtomSource = AtomSource.NEXT,
+    /** Elemento elegido para [AtomSource.FIXED]; 0 = ninguno. */
+    val atomElement: Int = 0,
 ) {
     /** El modo ambiente solo aplica si el usuario es Pro. */
     val isPro: Boolean get() = proPurchased || proTesting || proReview
@@ -151,6 +159,20 @@ data class AppSettings(
     val activeGlassTint: GlassTint get() = if (isPro) glassTint else GlassTint.CLEAR
     val activeFlame: FlameColor get() = if (isPro) flameColor else FlameColor.BLUE
     val activeBackground: LabBackground get() = if (isPro) labBackground else LabBackground.NONE
+    /** Se compró el modelo de Bohr. */
+    val bohrOwned: Boolean get() = MatterClock.BOHR_KEY in ownedGlassware
+
+    /** El reloj de materia se puede usar: con Bohr comprado o con Pro (la nube). */
+    val atomUnlocked: Boolean get() = bohrOwned || isPro
+
+    val activeTimerDisplay: TimerDisplay get() = if (timerDisplay == TimerDisplay.ATOM && atomUnlocked) TimerDisplay.ATOM else TimerDisplay.FLASK
+
+    /** La nube si se eligió y hay Pro; si no, Bohr. Con Pro y sin Bohr, la nube. */
+    val activeAtomStyle: AtomStyle get() = when {
+        isPro && (atomStyle == AtomStyle.CLOUD || !bohrOwned) -> AtomStyle.CLOUD
+        else -> AtomStyle.BOHR
+    }
+
     val activeBurner: BurnerStyle get() = if (burner == BurnerStyle.BUNSEN || burner.name in ownedGlassware) burner else BurnerStyle.BUNSEN
 
     companion object {

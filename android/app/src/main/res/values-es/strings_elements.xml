@@ -219,4 +219,31 @@
     <string name="el_atom_cloud">Nube cuántica</string>
     <string name="el_atom_bohr_hint">Los electrones giran en capas; las internas se llenan primero.</string>
     <string name="el_atom_cloud_hint">Dónde es probable encontrar sus electrones más externos, un orbital a la vez.</string>
+    <!-- Reloj de materia en el temporizador -->
+    <string name="atom_secret">Átomo sorpresa</string>
+    <string name="atom_clock_description">Reloj de materia: %1$s, formado al %2$d %%</string>
+    <string name="atom_revealed">%1$s · ¡ganado!</string>
+    <string name="atom_cesium">Cesio: como un reloj atómico de verdad</string>
+    <!-- Reloj de materia en la Cristalería -->
+    <string name="shop_section_atom">Reloj de materia</string>
+    <string name="shop_section_atom_desc">Cambia el matraz por un átomo que se forma mientras te concentras.</string>
+    <string name="shop_atom_bohr">Modelo de Bohr</string>
+    <string name="shop_atom_bohr_desc">Núcleo y electrones en capas; cada electrón es un poco de enfoque.</string>
+    <string name="shop_atom_cloud_desc">El orbital de valencia como nube de probabilidad, un orbital a la vez.</string>
+    <string name="shop_atom_cloud_pro">Incluida en Pro</string>
+    <string name="shop_atom_see_pro">Ver Pro</string>
+    <string name="atom_display_title">En el temporizador</string>
+    <string name="atom_display_flask">Matraz</string>
+    <string name="atom_display_atom">Átomo</string>
+    <string name="atom_model_title">Modelo</string>
+    <string name="atom_source_title">Qué átomo</string>
+    <string name="atom_source_next">El que vas a ganar</string>
+    <string name="atom_source_random">Al azar</string>
+    <string name="atom_source_fixed">Uno fijo</string>
+    <string name="atom_source_next_desc">Es tu próximo elemento básico; se revela al ganarlo. ¿Lo adivinas contando electrones?</string>
+    <string name="atom_source_random_desc">Uno de tu tabla en cada pomodoro.</string>
+    <string name="atom_source_fixed_desc">Siempre %1$s. Cámbialo desde la ficha de otro elemento.</string>
+    <string name="atom_source_fixed_none">Elige uno en la ficha de un elemento de tu tabla.</string>
+    <string name="el_atom_use_clock">Usar en el reloj de materia</string>
+    <string name="el_atom_remove_clock">Quitar del reloj de materia</string>
 </resources>

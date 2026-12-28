@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import com.jjas.labpomodoro.domain.model.AtomStyle
 import com.jjas.labpomodoro.domain.model.ElectronStructure
 import com.jjas.labpomodoro.domain.usecase.OrbitalCloud
 import com.jjas.labpomodoro.domain.usecase.OrbitalSampler
@@ -44,15 +45,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-
-/** Cómo se dibuja el átomo. */
-enum class AtomStyle {
-    /** Núcleo y electrones en órbitas, capa por capa. */
-    BOHR,
-
-    /** El orbital de valencia como nube de probabilidad (Pro). */
-    CLOUD,
-}
 
 /**
  * Un átomo que gira: el "reloj de materia" que puede reemplazar al matraz.

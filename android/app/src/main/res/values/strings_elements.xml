@@ -212,4 +212,31 @@
     <string name="el_atom_cloud">Quantum cloud</string>
     <string name="el_atom_bohr_hint">Electrons orbit in shells, the innermost fill first.</string>
     <string name="el_atom_cloud_hint">Where its outermost electrons are likely to be, one orbital at a time.</string>
+    <!-- Reloj de materia en el temporizador -->
+    <string name="atom_secret">Surprise atom</string>
+    <string name="atom_clock_description">Matter clock: %1$s, %2$d%% formed</string>
+    <string name="atom_revealed">%1$s · earned!</string>
+    <string name="atom_cesium">Caesium: just like a real atomic clock</string>
+    <!-- Reloj de materia en la Cristalería -->
+    <string name="shop_section_atom">Matter clock</string>
+    <string name="shop_section_atom_desc">Swap the flask for an atom that forms while you focus.</string>
+    <string name="shop_atom_bohr">Bohr model</string>
+    <string name="shop_atom_bohr_desc">Nucleus and electrons in shells; each electron is a bit of focus.</string>
+    <string name="shop_atom_cloud_desc">The valence orbital as a probability cloud, one orbital at a time.</string>
+    <string name="shop_atom_cloud_pro">Included in Pro</string>
+    <string name="shop_atom_see_pro">See Pro</string>
+    <string name="atom_display_title">On the timer</string>
+    <string name="atom_display_flask">Flask</string>
+    <string name="atom_display_atom">Atom</string>
+    <string name="atom_model_title">Model</string>
+    <string name="atom_source_title">Which atom</string>
+    <string name="atom_source_next">The one you\'ll earn</string>
+    <string name="atom_source_random">Random</string>
+    <string name="atom_source_fixed">A fixed one</string>
+    <string name="atom_source_next_desc">Your next basic element, revealed when you earn it. Can you guess it by counting electrons?</string>
+    <string name="atom_source_random_desc">One from your table each pomodoro.</string>
+    <string name="atom_source_fixed_desc">Always %1$s. Change it from another element\'s page.</string>
+    <string name="atom_source_fixed_none">Pick one on the page of an element in your table.</string>
+    <string name="el_atom_use_clock">Use in the matter clock</string>
+    <string name="el_atom_remove_clock">Remove from the matter clock</string>
 </resources>

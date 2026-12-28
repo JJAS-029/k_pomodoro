@@ -38,6 +38,7 @@ class TimerEngineTest {
         override fun observeActiveDays(): Flow<List<Long>> = emptyFlow()
         override fun observeProductiveHours(): Flow<List<HourTotal>> = emptyFlow()
         override fun observeTotalWorkSeconds(): Flow<Long> = emptyFlow()
+        override suspend fun totalWorkSeconds(): Long = 0
         override suspend fun all(): List<SessionEntity> = inserted.toList()
         override fun observeAll(): Flow<List<SessionEntity>> = emptyFlow()
         override suspend fun insertAll(sessions: List<SessionEntity>) { inserted += sessions }

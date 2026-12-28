@@ -453,6 +453,8 @@ fun MainScreen(
         } else {
             MainContent(
                 timer = timer.timer,
+                atom = timer.atom,
+                atomMode = timer.atomMode,
                 account = account,
                 showTitle = !timer.isPro,
                 dynamicColor = timer.dynamicColor,
@@ -485,6 +487,7 @@ fun MainScreen(
                     onSkip = timerViewModel::skip,
                     onStop = timerViewModel::stop,
                     onDismissSummary = timerViewModel::dismissSummary,
+                    onAtomRevealShown = timerViewModel::revealShown,
                     onOpenSettings = onOpenSettings,
                     onOpenAchievements = onOpenAchievements,
                     onOpenElement = onOpenElement,
@@ -545,6 +548,7 @@ data class MainActions(
     val onSignOut: () -> Unit = {},
     val onEnterAmbient: () -> Unit = {},
     val onOpenStudyRoom: () -> Unit = {},
+    val onAtomRevealShown: () -> Unit = {},
 )
 
 /** Sala de estudio en curso, para la pantalla principal y el dock. */
@@ -556,6 +560,8 @@ private fun MainContent(
     account: MainUiState,
     actions: MainActions,
     modifier: Modifier = Modifier,
+    atom: AtomUi? = null,
+    atomMode: Boolean = false,
     showTitle: Boolean = true,
     dynamicColor: Boolean = false,
     discoveries: List<Discovery> = emptyList(),
@@ -593,27 +599,36 @@ private fun MainContent(
                         modifier = Modifier.alpha(titleAlpha),
                     )
                 }
-                Vessel(
-                    vessel = (timer as? TimerUi.Active)?.vessel ?: restingVessel(),
-                    modifier = Modifier
-                        .then(if (scrolls) Modifier.height(SCROLL_VESSEL_HEIGHT) else Modifier.weight(1f))
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    // Pro: vidrio con refracción (Android 13+)
-                    refraction = !showTitle,
-                    // Se inclina con el teléfono y hace ondas al tocarlo
-                    interactive = true,
-                )
-                // Mechero bajo el recipiente: encendido mientras se trabaja (por eso se evapora)
-                val active = timer as? TimerUi.Active
-                BunsenBurner(
-                    lit = active != null && active.type == SessionType.WORK && !active.isPaused,
-                    modifier = Modifier
-                        // La punta de la llama toca el fondo del recipiente
-                        .offset(y = (-6).dp)
-                        // En horizontal el recipiente es mucho más grande: el mechero crece con él
-                        .size(width = if (wide) 180.dp else 120.dp, height = if (wide) 90.dp else 60.dp),
-                )
+                val vesselModifier = Modifier
+                    .then(if (scrolls) Modifier.height(SCROLL_VESSEL_HEIGHT) else Modifier.weight(1f))
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                if (atom != null) {
+                    // Reloj de materia: el átomo en lugar del matraz, sin mechero
+                    MatterClockDial(atom, vesselModifier, onRevealShown = actions.onAtomRevealShown)
+                } else if (atomMode) {
+                    // El átomo aún carga: un hueco, no el matraz por un instante
+                    Spacer(vesselModifier)
+                } else {
+                    Vessel(
+                        vessel = (timer as? TimerUi.Active)?.vessel ?: restingVessel(),
+                        modifier = vesselModifier,
+                        // Pro: vidrio con refracción (Android 13+)
+                        refraction = !showTitle,
+                        // Se inclina con el teléfono y hace ondas al tocarlo
+                        interactive = true,
+                    )
+                    // Mechero bajo el recipiente: encendido mientras se trabaja (por eso se evapora)
+                    val active = timer as? TimerUi.Active
+                    BunsenBurner(
+                        lit = active != null && active.type == SessionType.WORK && !active.isPaused,
+                        modifier = Modifier
+                            // La punta de la llama toca el fondo del recipiente
+                            .offset(y = (-6).dp)
+                            // En horizontal el recipiente es mucho más grande: el mechero crece con él
+                            .size(width = if (wide) 180.dp else 120.dp, height = if (wide) 90.dp else 60.dp),
+                    )
+                }
                 // En horizontal la repisa va aquí, bajo el mechero: a la derecha no cabe a lo alto
                 if (wide && timer is TimerUi.Active) VesselShelf(timer.shelf, Modifier.fillMaxWidth())
             }
@@ -622,7 +637,11 @@ private fun MainContent(
                 when (timer) {
                     null -> LoadingIndicator()
                     is TimerUi.Idle -> IdlePanel(timer, clockColor, tags, tagActions, actions.onOpenPlanEditor)
-                    is TimerUi.Active -> ActivePanel(timer, clockColor, tags, actions.onOpenTags, actions.onOpenElement)
+                    // Con el átomo no se muestra el elemento del líquido: confundiría con el del átomo
+                    is TimerUi.Active -> ActivePanel(
+                        if (atomMode || atom != null) timer.copy(vessel = timer.vessel.copy(element = null)) else timer,
+                        clockColor, tags, actions.onOpenTags, actions.onOpenElement,
+                    )
                     is TimerUi.Finished -> FinishedPanel(timer, goal, discoveries, actions.onOpenAchievements)
                 }
                 if (!wide && timer is TimerUi.Active) {

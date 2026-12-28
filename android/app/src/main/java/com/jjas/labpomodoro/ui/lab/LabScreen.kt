@@ -112,6 +112,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jjas.labpomodoro.R
 import com.jjas.labpomodoro.domain.model.BurnerStyle
+import com.jjas.labpomodoro.domain.model.AtomSource
+import com.jjas.labpomodoro.domain.model.TimerDisplay
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import com.jjas.labpomodoro.ui.components.rememberFullSheetState
@@ -169,7 +171,7 @@ import com.jjas.labpomodoro.ui.theme.isLight
 
 /** Logros: tabla periódica con lo descubierto, avance de recompensas y sintetizador. */
 @Composable
-fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, initialElement: Int? = null, viewModel: LabViewModel = hiltViewModel()) {
+fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, initialElement: Int? = null, onOpenPro: () -> Unit = {}, viewModel: LabViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val newOnes by viewModel.newAtomicNumbers.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -210,7 +212,16 @@ fun LabScreen(onBack: () -> Unit, initialTab: Int = 0, initialElement: Int? = nu
                 if (current == null) {
                     LoadingIndicator(Modifier.align(Alignment.Center))
                 } else {
-                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab, initialElement, viewModel::setLabView)
+                    val atomActions = remember(viewModel, onOpenPro) {
+                        AtomActions(
+                            onDisplay = viewModel::setTimerDisplay,
+                            onStyle = viewModel::setAtomStyle,
+                            onSource = viewModel::setAtomSource,
+                            onElement = viewModel::setAtomElement,
+                            onOpenPro = onOpenPro,
+                        )
+                    }
+                    LabContent(current, newOnes, onBack, viewModel::fuse, viewModel::setVesselElement, viewModel::buy, viewModel::useBurner, initialTab, initialElement, viewModel::setLabView, atomActions)
                 }
                 // Ráfaga con los colores del elemento recién fabricado, una por fusión
                 val burst = remember(fused) {
@@ -239,6 +250,7 @@ private fun LabContent(
     initialTab: Int = 0,
     initialElement: Int? = null,
     onLabView: (String) -> Unit = {},
+    atomActions: AtomActions = AtomActions(),
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var selected by rememberSaveable { mutableStateOf(initialElement) }
@@ -352,6 +364,7 @@ private fun LabContent(
                         onBuy = onBuy,
                         onUseBurner = onUseBurner,
                         modifier = Modifier.padding(horizontal = 24.dp),
+                        atomActions = atomActions,
                     )
                 }
             }
@@ -372,6 +385,18 @@ private fun LabContent(
                     obtained = state.obtained(z),
                     mastery = state.mastery(item.element),
                     isPro = state.isPro,
+                    // Usar este elemento en el reloj de materia (si ya se puede usar)
+                    atomClock = if (state.atomUnlocked) {
+                        AtomClockLink(
+                            inClock = state.timerDisplay == TimerDisplay.ATOM && state.atomSource == AtomSource.FIXED && state.atomElement == z,
+                            onToggle = {
+                                val inClock = state.timerDisplay == TimerDisplay.ATOM && state.atomSource == AtomSource.FIXED && state.atomElement == z
+                                atomActions.onElement(if (inClock) 0 else z)
+                            },
+                        )
+                    } else {
+                        null
+                    },
                     onToggleVessel = { onVesselElement(if (state.vesselElement == z) 0 else z) },
                     onSynthesize = {
                         target = z
@@ -763,6 +788,7 @@ private fun ElementDetail(
     obtained: Int = 0,
     mastery: Mastery = Mastery.NONE,
     isPro: Boolean = false,
+    atomClock: AtomClockLink? = null,
 ) {
     val element = item.element
     val fact = elementFact(element.atomicNumber)
@@ -874,7 +900,7 @@ private fun ElementDetail(
         }
         // Su átomo: vista previa del reloj de materia
         Spacer(Modifier.height(12.dp))
-        AtomPreviewCard(element, isPro = isPro, animate = item.discovered)
+        AtomPreviewCard(element, isPro = isPro, animate = item.discovered, clock = atomClock.takeIf { item.discovered })
         Spacer(Modifier.height(16.dp))
         DiscoveryCard(element)
         Spacer(Modifier.height(12.dp))

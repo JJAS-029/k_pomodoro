@@ -23,6 +23,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.jjas.labpomodoro.domain.model.AtomSource
+import com.jjas.labpomodoro.domain.model.AtomStyle
+import com.jjas.labpomodoro.domain.model.MatterClock
+import com.jjas.labpomodoro.domain.model.TimerDisplay
 import javax.inject.Inject
 
 data class LabUi(
@@ -42,7 +46,17 @@ data class LabUi(
     val labView: String? = null,
     /** Pro: la nube cuántica del reloj de materia. */
     val isPro: Boolean = false,
+    /** Reloj de materia: lo elegido (el modelo, ya según lo que se tiene). */
+    val timerDisplay: TimerDisplay = TimerDisplay.FLASK,
+    val atomStyle: AtomStyle = AtomStyle.BOHR,
+    val atomSource: AtomSource = AtomSource.NEXT,
+    val atomElement: Int = 0,
 ) {
+    val bohrOwned: Boolean get() = MatterClock.BOHR_KEY in ownedGlassware
+
+    /** El reloj de materia se puede usar (Bohr comprado o Pro). */
+    val atomUnlocked: Boolean get() = bohrOwned || isPro
+
     /** Elementos repetidos (todos menos el primero de cada uno): la moneda de la tienda. */
     val repeats: Int get() = items.sumOf { (it.quantity - 1).coerceAtLeast(0) }
 
@@ -88,7 +102,9 @@ class LabViewModel @Inject constructor(
         settings.settings,
         lab.obtainedCounts,
     ) { items, streak, total, prefs, obtained ->
-        LabUi(items, streak, total, prefs.vesselElement, obtained, prefs.ownedGlassware, prefs.activeBurner, prefs.labView, prefs.isPro)
+        LabUi(items, streak, total, prefs.vesselElement, obtained, prefs.ownedGlassware, prefs.activeBurner, prefs.labView, prefs.isPro,
+            prefs.timerDisplay, prefs.activeAtomStyle, prefs.atomSource, prefs.atomElement,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Los hallazgos que aún no se habían visto al abrir la pantalla, para marcarlos como nuevos. */
@@ -119,7 +135,44 @@ class LabViewModel @Inject constructor(
             }
             settings.addGlassware(item.key)
             item.burner?.let { settings.setBurner(it) }
+            // El reloj de materia recién comprado se pone de una vez en el temporizador
+            if (item == ShopItem.ATOM_BOHR) {
+                settings.setAtomStyle(AtomStyle.BOHR)
+                settings.setTimerDisplay(TimerDisplay.ATOM)
+            }
             _events.send(LabEvent.Bought(item))
+        }
+    }
+
+    fun setTimerDisplay(display: TimerDisplay) {
+        viewModelScope.launch {
+            settings.setTimerDisplay(display)
+            // Sin el átomo, el secreto ya no se ve (aunque la pantalla principal no esté a la vista)
+            if (display != TimerDisplay.ATOM) lab.forgetSecret()
+        }
+    }
+
+    fun setAtomStyle(style: AtomStyle) {
+        viewModelScope.launch { settings.setAtomStyle(style) }
+    }
+
+    fun setAtomSource(source: AtomSource) {
+        viewModelScope.launch {
+            settings.setAtomSource(source)
+            if (source != AtomSource.NEXT) lab.forgetSecret()
+        }
+    }
+
+    /** Fija [atomicNumber] en el reloj de materia y lo muestra; 0 vuelve al que vas a ganar. */
+    fun setAtomElement(atomicNumber: Int) {
+        viewModelScope.launch {
+            if (atomicNumber == 0) {
+                settings.setAtomSource(AtomSource.NEXT)
+            } else {
+                settings.setAtomElement(atomicNumber)
+                settings.setTimerDisplay(TimerDisplay.ATOM)
+                lab.forgetSecret()
+            }
         }
     }
 

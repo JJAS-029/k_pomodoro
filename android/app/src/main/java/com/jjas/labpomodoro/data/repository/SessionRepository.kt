@@ -58,6 +58,9 @@ class SessionRepository @Inject constructor(
 
     val totalWorkSeconds: Flow<Long> = sessionDao.observeTotalWorkSeconds()
 
+    /** El enfoque guardado en este momento (no el último que emitió [totalWorkSeconds]). */
+    suspend fun currentTotalWorkSeconds(): Long = sessionDao.totalWorkSeconds()
+
     /** Todo el historial, para las estadísticas. */
     val allSessions: Flow<List<SessionEntity>> = sessionDao.observeAll()
 

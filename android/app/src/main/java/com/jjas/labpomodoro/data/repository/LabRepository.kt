@@ -14,6 +14,10 @@ import com.jjas.labpomodoro.domain.usecase.ElementPicker
 import com.jjas.labpomodoro.domain.usecase.Fusion
 import com.jjas.labpomodoro.domain.usecase.RewardSchedule
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -21,6 +25,9 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** El próximo premio básico: su número (0 = el primero que se ganó en la vida) y el elemento. */
+data class NextPrize(val index: Int, val element: Element)
 
 /** Un hallazgo para mostrar en la app. */
 data class Discovery(val id: Long, val element: Element, val source: DiscoverySource)
@@ -37,6 +44,40 @@ class LabRepository @Inject constructor(
     private val picker = ElementPicker()
     private val book = PrizeBook(prizes, picker)
     private val mutex = Mutex()
+    private val version = MutableStateFlow(0)
+
+    /** Premios básicos entregados de verdad: cuando sube, el que se reservó ya está en la tabla. */
+    val basicGranted: Flow<Int> = discoveryDao.observeCountBySource(DiscoverySource.BASIC_REWARD).distinctUntilChanged()
+
+    /**
+     * Sube al restaurar un respaldo: las reservas se borraron y los números de premio pueden
+     * significar otra cosa, así que lo que dependa de ellos se vuelve a calcular (sin celebrar nada).
+     */
+    val inventoryVersion: StateFlow<Int> = version
+
+    private val reveal = MutableStateFlow(prizes.get(REVEAL_KEY)?.let { PeriodicTable[it] })
+
+    /**
+     * El premio secreto del reloj de materia que se acaba de entregar, para celebrarlo; queda
+     * guardado (aunque la app se cierre) hasta [revealShown].
+     */
+    val pendingReveal: StateFlow<Element?> = reveal
+
+    /** La pantalla ya celebró [pendingReveal]. */
+    suspend fun revealShown() = mutex.withLock {
+        prizes.remove(REVEAL_KEY)
+        reveal.value = null
+    }
+
+    /**
+     * El átomo secreto dejó de verse (matraz u otra fuente): entregarlo ya no se celebra, ni lo
+     * que faltaba celebrar.
+     */
+    suspend fun forgetSecret() = mutex.withLock {
+        prizes.remove(SECRET_KEY)
+        prizes.remove(REVEAL_KEY)
+        reveal.value = null
+    }
 
     /** Hallazgos que el usuario aún no ha visto, para el aviso en la pantalla principal. */
     val unseen: Flow<List<Discovery>> = discoveryDao.observeUnseen().map { rows ->
@@ -51,8 +92,10 @@ class LabRepository @Inject constructor(
      */
     suspend fun syncRewards(totalWorkSeconds: Long) = mutex.withLock {
         val delivered = mutableListOf<Pair<Rarity, Int>>()
+        var revealed: Int? = null
         db.withTransaction {
             delivered.clear()
+            revealed = null
             val pending = RewardSchedule.pending(
                 totalWorkSeconds,
                 grantedBasic = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD),
@@ -65,9 +108,12 @@ class LabRepository @Inject constructor(
             val counts = currentCounts().toMutableMap()
             val basicFrom = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
             val rareFrom = discoveryDao.countBySource(DiscoverySource.RARE_REWARD)
+            val secret = prizes.get(SECRET_KEY)?.minus(1)
             repeat(pending.basic) {
-                grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it, seen = catchUp)
+                val z = grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it, seen = catchUp)
                 delivered += Rarity.BASIC to basicFrom + it
+                // Era el átomo secreto que se estaba viendo: se celebra (no si es ponerse al día)
+                if (basicFrom + it == secret && !catchUp) revealed = z
             }
             repeat(pending.rare) {
                 grant(Rarity.RARE, DiscoverySource.RARE_REWARD, counts, rareFrom + it, seen = catchUp)
@@ -77,6 +123,13 @@ class LabRepository @Inject constructor(
         // Solo cuando la entrega ya se guardó: si la transacción falla, las reservas siguen ahí
         delivered.forEach { (rarity, index) -> book.release(rarity, index) }
         if (delivered.isNotEmpty()) {
+            // El secreto, si ya se entregó (celebrado o no), deja de estar pendiente
+            val basicNow = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
+            prizes.get(SECRET_KEY)?.let { if (it - 1 < basicNow) prizes.remove(SECRET_KEY) }
+            revealed?.let {
+                prizes.put(REVEAL_KEY, it)
+                reveal.value = PeriodicTable[it]
+            }
             book.purgeDelivered(
                 discoveryDao.countBySource(DiscoverySource.BASIC_REWARD),
                 discoveryDao.countBySource(DiscoverySource.RARE_REWARD),
@@ -90,14 +143,20 @@ class LabRepository @Inject constructor(
      * entregados, que acaban de cambiar).
      */
     suspend fun <T> replacingInventory(replace: suspend () -> T): T = mutex.withLock {
-        replace().also { prizes.clear() }
+        replace().also {
+            // También el secreto y la celebración pendiente: eran de la tabla anterior
+            prizes.clear()
+            reveal.value = null
+            version.update { it + 1 }
+        }
     }
 
     /** Entrega la recompensa número [index] de su rareza: la que se reservó, si la hay. */
-    private suspend fun grant(rarity: Rarity, source: DiscoverySource, counts: MutableMap<Int, Int>, index: Int, seen: Boolean = false) {
+    private suspend fun grant(rarity: Rarity, source: DiscoverySource, counts: MutableMap<Int, Int>, index: Int, seen: Boolean = false): Int {
         val z = book.take(rarity, index, counts)
         give(z, source, seen)
         counts[z] = (counts[z] ?: 0) + 1
+        return z
     }
 
     /**
@@ -130,7 +189,12 @@ class LabRepository @Inject constructor(
      * ganados que aún no se entregan, es el que viene después de ellos (y esos también quedan
      * reservados, como en [reservePrizes]). Al ganarlo sale ese mismo.
      */
-    suspend fun reserveNextPrize(totalWorkSeconds: Long): Element = mutex.withLock {
+    suspend fun reserveNextPrize(totalWorkSeconds: Long, showSecret: Boolean = false): NextPrize =
+        reserveNextPrize(showSecret) { totalWorkSeconds }
+
+    /** Como el otro, con el enfoque leído ya dentro del candado (no se cruza con restaurar un respaldo). */
+    suspend fun reserveNextPrize(showSecret: Boolean, totalWork: suspend () -> Long): NextPrize = mutex.withLock {
+        val totalWorkSeconds = totalWork()
         val granted = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
         val pending = RewardSchedule.pending(totalWorkSeconds, granted, 0).basic
         val counts = currentCounts().toMutableMap()
@@ -139,7 +203,20 @@ class LabRepository @Inject constructor(
             z = book.reserve(Rarity.BASIC, index, counts)
             counts[z] = (counts[z] ?: 0) + 1
         }
-        PeriodicTable[z]
+        val index = granted + pending
+        // Se recuerda el secreto que se ve, para celebrarlo al entregarlo. Si ya había uno sin
+        // entregar, sigue ese: es el que se vio terminar de formarse
+        // (uno más adelante que el que se forma no puede ser: viene de otros datos). Si no se ve,
+        // entregarlo ya no se celebra, ni lo que faltaba celebrar
+        if (showSecret) {
+            val shown = prizes.get(SECRET_KEY)?.minus(1)
+            if (shown == null || shown < granted || shown > index) prizes.put(SECRET_KEY, index + 1)
+        } else {
+            prizes.remove(SECRET_KEY)
+            prizes.remove(REVEAL_KEY)
+            reveal.value = null
+        }
+        NextPrize(index, PeriodicTable[z])
     }
 
     /** Premio de un reto semanal: un elemento raro, elegido como las recompensas. */
@@ -231,3 +308,7 @@ class LabRepository @Inject constructor(
 
 /** Más recompensas que esto en una sola sincronización se entregan ya vistas (ponerse al día). */
 private const val CATCH_UP_REWARDS = 12
+
+/** En el almacén de reservas: el premio básico secreto a la vista (número + 1) y el que falta celebrar. */
+private const val SECRET_KEY = "SECRET"
+private const val REVEAL_KEY = "REVEAL"

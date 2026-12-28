@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jjas.labpomodoro.R
 import com.jjas.labpomodoro.domain.model.BurnerStyle
+import com.jjas.labpomodoro.domain.model.MatterClock
 import com.jjas.labpomodoro.ui.components.BunsenBurner
 import com.jjas.labpomodoro.ui.components.LiquidEffect
 import com.jjas.labpomodoro.ui.components.VesselShape
@@ -53,6 +54,7 @@ enum class ShopItem(
     val price: Int,
     val shape: VesselShape? = null,
     val burner: BurnerStyle? = null,
+    private val ownKey: String? = null,
 ) {
     CRUCIBLE(R.string.shop_crucible, R.string.shop_crucible_desc, 20, shape = VesselShape.CRUCIBLE),
     CRYSTALLIZER(R.string.shop_crystallizer, R.string.shop_crystallizer_desc, 25, shape = VesselShape.CRYSTALLIZER),
@@ -62,9 +64,10 @@ enum class ShopItem(
     ALCOHOL_LAMP(R.string.shop_burner_alcohol, R.string.shop_burner_alcohol_desc, 30, burner = BurnerStyle.ALCOHOL_LAMP),
     MEKER(R.string.shop_burner_meker, R.string.shop_burner_meker_desc, 40, burner = BurnerStyle.MEKER),
     HOT_PLATE(R.string.shop_burner_hot_plate, R.string.shop_burner_hot_plate_desc, 60, burner = BurnerStyle.HOT_PLATE),
+    ATOM_BOHR(R.string.shop_atom_bohr, R.string.shop_atom_bohr_desc, MatterClock.BOHR_PRICE, ownKey = MatterClock.BOHR_KEY),
     ;
 
-    val key: String get() = shape?.name ?: burner!!.name
+    val key: String get() = ownKey ?: shape?.name ?: burner!!.name
 
     companion object {
         val vessels = entries.filter { it.shape != null }
@@ -82,6 +85,7 @@ fun GlassShop(
     onBuy: (ShopItem) -> Unit,
     onUseBurner: (BurnerStyle) -> Unit,
     modifier: Modifier = Modifier,
+    atomActions: AtomActions = AtomActions(),
 ) {
     var confirm by rememberSaveable { mutableStateOf<ShopItem?>(null) }
     // En tableta las tarjetas a todo el ancho del laboratorio quedaban casi vacías: ancho de lectura
@@ -92,6 +96,8 @@ fun GlassShop(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
         )
+
+        MatterClockShop(state, onBuy = { confirm = it }, actions = atomActions)
 
         SectionHeader(R.string.shop_section_vessels, R.string.shop_section_vessels_desc)
         ShopItem.vessels.forEachIndexed { i, item ->
@@ -184,7 +190,7 @@ fun GlassShop(
 }
 
 @Composable
-private fun SectionHeader(@StringRes title: Int, @StringRes description: Int) {
+internal fun SectionHeader(@StringRes title: Int, @StringRes description: Int) {
     Column(Modifier.padding(top = 8.dp)) {
         Text(
             stringResource(title),
@@ -232,7 +238,7 @@ private fun ShopRow(item: ShopItem, preview: @Composable () -> Unit, action: @Co
     ShopCard(item.nameRes, item.descriptionRes, preview, action)
 
 @Composable
-private fun ShopCard(
+internal fun ShopCard(
     @StringRes nameRes: Int,
     @StringRes descriptionRes: Int,
     preview: @Composable () -> Unit,
@@ -257,7 +263,7 @@ private fun ShopCard(
 }
 
 @Composable
-private fun OwnedLabel(@StringRes text: Int) {
+internal fun OwnedLabel(@StringRes text: Int) {
     Text("✓ " + stringResource(text), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 

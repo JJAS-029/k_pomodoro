@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,9 +32,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.jjas.labpomodoro.R
+import com.jjas.labpomodoro.domain.model.AtomStyle
 import com.jjas.labpomodoro.domain.model.ElectronStructure
 import com.jjas.labpomodoro.domain.model.Element
-import com.jjas.labpomodoro.ui.components.AtomStyle
 import com.jjas.labpomodoro.ui.components.AtomView
 import com.jjas.labpomodoro.ui.components.ConnectedChoice
 import com.jjas.labpomodoro.ui.components.atomColor
@@ -42,8 +44,11 @@ import com.jjas.labpomodoro.ui.components.look
  * Vista previa del átomo del elemento en su ficha: cómo se vería en el "reloj de materia". La nube
  * se puede mirar sin Pro; usarla en el temporizador es lo que pide Pro.
  */
+/** Botón de la ficha para usar el elemento en el reloj de materia. */
+internal data class AtomClockLink(val inClock: Boolean, val onToggle: () -> Unit)
+
 @Composable
-internal fun AtomPreviewCard(element: Element, isPro: Boolean, animate: Boolean) {
+internal fun AtomPreviewCard(element: Element, isPro: Boolean, animate: Boolean, clock: AtomClockLink? = null) {
     val z = element.atomicNumber
     var style by rememberSaveable { mutableStateOf(AtomStyle.BOHR) }
     val color = remember(z) { atomColor(element.look().color) }
@@ -108,6 +113,14 @@ internal fun AtomPreviewCard(element: Element, isPro: Boolean, animate: Boolean)
                 selected = style,
                 onSelect = { style = it },
             )
+            clock?.let { link ->
+                Spacer(Modifier.height(4.dp))
+                if (link.inClock) {
+                    OutlinedButton(onClick = link.onToggle) { Text(stringResource(R.string.el_atom_remove_clock)) }
+                } else {
+                    FilledTonalButton(onClick = link.onToggle) { Text(stringResource(R.string.el_atom_use_clock)) }
+                }
+            }
         }
     }
 }

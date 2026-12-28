@@ -1,0 +1,12 @@
+## Estado de cada hallazgo anterior
+
+| # | ¿Resuelto? | Evidencia |
+|---|---|---|
+| 1 | Sí | `TimerViewModel.kt` › `showing` (L247), `rewards` (L249) y `revealShown` (L435-444) conservan en memoria el elemento en celebración durante `ATOM_REVEAL_MILLIS` aunque `lab.revealShown()` limpie `pendingReveal`, manteniendo `atom()` no nulo incluso con `next.prize == null`. Además, `TimerViewModel.kt` › `state` (L385-391) calcula `atom` primero y define `atomMode = atomOn && (atom != null || next == null)`, eliminando el hueco `Spacer` en `FIXED`/`RANDOM`. |
+| 2 | Sí | `MatterClockDial.kt` › `MatterClockDial` (L70-79) eliminó `rememberSaveable` y todo estado propio de la revelación (solo anima `photon` a partir de `atom.reveal`). El temporizador de 5,6 s reside en `TimerViewModel.kt` › `showing` (L247) y `revealShown` (L435-444): sobrevive a rotaciones sin reiniciarse al volver después de salir, y `TimerViewModel.kt` › `state` (L385-386) y `atom` (L420) bloquean la celebración si se cambió a `FLASK` o a `FIXED`/`RANDOM`. |
+| 3 | Parcial | `LabRepository.kt` › `reserveNextPrize` (L194-217) y `TimerViewModel.kt` › `nextPrize` (L236-241) leen ahora `sessions.currentTotalWorkSeconds()` bajo `LabRepository.mutex`, cerrando la carrera con `replacingInventory`. En cambio, `BackupRepository.kt` › `apply` (L205) mantiene `settings.importFromBackup` tras `replacingInventory` (decisión aceptada en `brief.md`): aunque `nextPrize` usa `WhileSubscribed(0, 0)` (L244), `state` sigue en `WhileSubscribed(5_000)` (L398), por lo que si se restaura dentro de esos 5 s y `state` se desuscribe antes de que DataStore emita los ajustes importados, `nextPrize` no limpia el `SECRET_KEY` recién escrito hasta volver a `MainScreen`. |
+| 4 | Parcial | `TimerViewModel.kt` › `nextPrize` (L244) usa `SharingStarted.WhileSubscribed(0, 0)` (eliminando los 5 s extra y el caché de `NextAtom` obsoleto al volver) y `LabViewModel.kt` › `setTimerDisplay` (L149-155), `setAtomSource` (L161-166) y `setAtomElement` (L169-179) llaman a `lab.forgetSecret()` al salir de `ATOM`/`NEXT` aunque `MainScreen` esté desuscrita. Sin embargo, `LabRepository.kt` › `reserveNextPrize` (L205-208) sigue escribiendo `SECRET_KEY` sin comprobar si hay un `REVEAL_KEY` pendiente, de modo que si un pomodoro termina dentro de los 5 s que mantiene `TimerViewModel.kt` › `state` (L398) tras salir de `MainScreen`, aún marca el siguiente secreto antes de mostrarse el `REVEAL`. |
+
+## Problemas nuevos
+
+Ninguno.

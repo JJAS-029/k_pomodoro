@@ -18,7 +18,7 @@ Decisiones (27/12/2026):
 |---|---|---|
 | 1 | Cálculos: capas y valencia desde la configuración real (`ElectronStructure`), nube de orbitales (`OrbitalSampler`), reserva del siguiente premio (`PrizeBook`, `reserveNextPrize`) | Hecho, revisado por Gemini dos veces: [paso1/](paso1/) |
 | 2 | Componente `AtomView` (Bohr y nube) y vista previa "Su átomo" en la ficha del elemento | Hecho, revisado por Gemini dos veces: [paso2/](paso2/) |
-| 3 | Tienda, ajustes, respaldo y temporizador (incluye el hallazgo #8 del paso 1: leer tiempo y premios de forma coordinada) | Pendiente |
+| 3 | Tienda, ajustes, respaldo y temporizador (incluye el hallazgo #8 del paso 1: leer tiempo y premios de forma coordinada) | Hecho, revisado por Gemini cinco veces: [paso3/](paso3/) |
 | 4 | Textos, accesibilidad, guía, Pro, rendimiento y capturas | Pendiente |
 
 ## Revisión del paso 1
@@ -57,3 +57,34 @@ Verificación ([informe-verificacion.md](paso2/informe-verificacion.md)): 10 res
 parciales, más 5 puntos menores, corregidos: reloj en `Double` (preciso tras días), nube en caché
 visible desde el primer cuadro aun al cambiar de elemento, una sola capa gráfica, `AtomView`
 reinicia su reloj al cambiar de estilo y el grosor del punto se fija fuera del cuadro.
+
+## Revisión del paso 3
+
+Primera pasada ([informe.md](paso3/informe.md)), 12 hallazgos. Corregidos:
+- `runCatching` se tragaba la cancelación de corrutinas: reintentos propios (`retrying`) que la
+  dejan pasar.
+- #8 del paso 1: los premios del pomodoro se recalculan también al restaurar un respaldo
+  (`inventoryVersion`); si fallan, no se pinta el líquido de "sin premio".
+- Fuente "fijo" sin el elemento en la tabla, índices fuera de rango, el matraz asomando mientras
+  carga el átomo, el reactivo del líquido visible en modo átomo, TalkBack de la revelación.
+
+Verificaciones ([1](paso3/informe-verificacion1.md), [2](paso3/informe-verificacion2.md),
+[3](paso3/informe-verificacion3.md), [4](paso3/informe-verificacion4.md)): la revelación del
+átomo secreto se rediseñó hasta quedar así:
+- `LabRepository` guarda, bajo su candado y aunque se cierre la app, cuál premio secreto se vio
+  (`SECRET`) y cuál falta celebrar (`REVEAL`). Solo se celebra el que se vio y se entregó (no al
+  ponerse al día ni tras restaurar un respaldo); quitar el átomo o cambiar de fuente lo olvida,
+  también desde la Cristalería.
+- `TimerViewModel` lee el enfoque de la base de datos dentro de ese candado, y olvidar o marcar
+  el secreto van en orden por un solo `mapLatest`, solo mientras se ve la pantalla.
+- La celebración (fotón y símbolo, 5,6 s) la cuenta el ViewModel: sigue al girar la pantalla y
+  no se repite al salir y volver.
+
+Aceptado:
+- `PrizeStore` usa SharedPreferences en el hilo principal (archivo pequeño, como en la 1.12).
+- Dos casos en la ventana de 5 s tras salir de la pantalla principal (restaurar un respaldo o
+  terminar un pomodoro justo entonces) pueden marcar un secreto de más. Lo peor que pasa es una
+  celebración que no se ve o que llega en el pomodoro siguiente.
+
+Probado en el emulador: comprar Bohr cambia al átomo; al terminar un pomodoro de 25 min sale el
+fotón con el elemento ganado (el mismo de "¡Descubriste …!") y luego el siguiente secreto al 0 %.

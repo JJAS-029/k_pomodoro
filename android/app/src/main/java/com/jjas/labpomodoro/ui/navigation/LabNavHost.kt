@@ -74,6 +74,7 @@ fun LabNavHost(navController: NavHostController = rememberNavController()) {
         ) { entry ->
             LabScreen(
                 onBack = navController::popBackStack,
+                onOpenPro = { navController.navigate(Routes.PRO) },
                 initialTab = entry.arguments?.getInt("tab") ?: LAB_TABLE,
                 initialElement = entry.arguments?.getInt("element")?.takeIf { it > 0 },
             )
