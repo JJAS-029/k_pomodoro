@@ -35,6 +35,7 @@ class LabRepository @Inject constructor(
     private val prizes: PrizeStore = InMemoryPrizeStore(),
 ) {
     private val picker = ElementPicker()
+    private val book = PrizeBook(prizes, picker)
     private val mutex = Mutex()
 
     /** Hallazgos que el usuario aún no ha visto, para el aviso en la pantalla principal. */
@@ -49,7 +50,9 @@ class LabRepository @Inject constructor(
      * cuenta lo ya entregado en la tabla de hallazgos, así que se puede llamar cuantas veces sea.
      */
     suspend fun syncRewards(totalWorkSeconds: Long) = mutex.withLock {
+        val delivered = mutableListOf<Pair<Rarity, Int>>()
         db.withTransaction {
+            delivered.clear()
             val pending = RewardSchedule.pending(
                 totalWorkSeconds,
                 grantedBasic = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD),
@@ -62,15 +65,37 @@ class LabRepository @Inject constructor(
             val counts = currentCounts().toMutableMap()
             val basicFrom = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
             val rareFrom = discoveryDao.countBySource(DiscoverySource.RARE_REWARD)
-            repeat(pending.basic) { grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it, seen = catchUp) }
-            repeat(pending.rare) { grant(Rarity.RARE, DiscoverySource.RARE_REWARD, counts, rareFrom + it, seen = catchUp) }
+            repeat(pending.basic) {
+                grant(Rarity.BASIC, DiscoverySource.BASIC_REWARD, counts, basicFrom + it, seen = catchUp)
+                delivered += Rarity.BASIC to basicFrom + it
+            }
+            repeat(pending.rare) {
+                grant(Rarity.RARE, DiscoverySource.RARE_REWARD, counts, rareFrom + it, seen = catchUp)
+                delivered += Rarity.RARE to rareFrom + it
+            }
         }
+        // Solo cuando la entrega ya se guardó: si la transacción falla, las reservas siguen ahí
+        delivered.forEach { (rarity, index) -> book.release(rarity, index) }
+        if (delivered.isNotEmpty()) {
+            book.purgeDelivered(
+                discoveryDao.countBySource(DiscoverySource.BASIC_REWARD),
+                discoveryDao.countBySource(DiscoverySource.RARE_REWARD),
+            )
+        }
+    }
+
+    /**
+     * Para restaurar un respaldo: [replace] cambia la base de datos sin que nada entregue ni
+     * reserve premios a la vez, y luego se borran las reservas (se numeran por premios
+     * entregados, que acaban de cambiar).
+     */
+    suspend fun <T> replacingInventory(replace: suspend () -> T): T = mutex.withLock {
+        replace().also { prizes.clear() }
     }
 
     /** Entrega la recompensa número [index] de su rareza: la que se reservó, si la hay. */
     private suspend fun grant(rarity: Rarity, source: DiscoverySource, counts: MutableMap<Int, Int>, index: Int, seen: Boolean = false) {
-        val key = prizeKey(rarity, index)
-        val z = prizes.get(key)?.also { prizes.remove(key) } ?: picker.pick(rarity, counts).atomicNumber
+        val z = book.take(rarity, index, counts)
         give(z, source, seen)
         counts[z] = (counts[z] ?: 0) + 1
     }
@@ -87,17 +112,35 @@ class LabRepository @Inject constructor(
         val counts = currentCounts().toMutableMap()
         val result = mutableListOf<Element>()
         fun reserve(rarity: Rarity, index: Int) {
-            val key = prizeKey(rarity, index)
-            val z = prizes.get(key) ?: picker.pick(rarity, counts).atomicNumber.also { prizes.put(key, it) }
+            val z = book.reserve(rarity, index, counts)
             counts[z] = (counts[z] ?: 0) + 1
             result += PeriodicTable[z]
         }
+        // Los ya ganados que aún no se entregan van antes: se cuentan para no repetir lo que darán
+        for (i in 0 until before.basic) book.reserve(Rarity.BASIC, basicGranted + i, counts).let { counts[it] = (counts[it] ?: 0) + 1 }
+        for (i in 0 until before.rare) book.reserve(Rarity.RARE, rareGranted + i, counts).let { counts[it] = (counts[it] ?: 0) + 1 }
         for (i in before.basic until after.basic) reserve(Rarity.BASIC, basicGranted + i)
         for (i in before.rare until after.rare) reserve(Rarity.RARE, rareGranted + i)
         result
     }
 
-    private fun prizeKey(rarity: Rarity, index: Int) = "${rarity.name}_$index"
+    /**
+     * El siguiente elemento básico que se va a ganar con [totalWorkSeconds] de enfoque, aunque
+     * falten varias sesiones: lo muestra el átomo sorpresa del temporizador. Si hay premios ya
+     * ganados que aún no se entregan, es el que viene después de ellos (y esos también quedan
+     * reservados, como en [reservePrizes]). Al ganarlo sale ese mismo.
+     */
+    suspend fun reserveNextPrize(totalWorkSeconds: Long): Element = mutex.withLock {
+        val granted = discoveryDao.countBySource(DiscoverySource.BASIC_REWARD)
+        val pending = RewardSchedule.pending(totalWorkSeconds, granted, 0).basic
+        val counts = currentCounts().toMutableMap()
+        var z = 0
+        for (index in granted..granted + pending) {
+            z = book.reserve(Rarity.BASIC, index, counts)
+            counts[z] = (counts[z] ?: 0) + 1
+        }
+        PeriodicTable[z]
+    }
 
     /** Premio de un reto semanal: un elemento raro, elegido como las recompensas. */
     /** Entrega el premio de un reto y devuelve qué elemento fue. */

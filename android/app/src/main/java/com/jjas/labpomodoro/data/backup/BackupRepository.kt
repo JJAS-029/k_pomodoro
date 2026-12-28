@@ -13,6 +13,7 @@ import com.jjas.labpomodoro.data.local.dao.InventoryDao
 import com.jjas.labpomodoro.data.local.dao.PlaceDao
 import com.jjas.labpomodoro.data.local.dao.TagDao
 import com.jjas.labpomodoro.data.local.dao.SessionDao
+import com.jjas.labpomodoro.data.repository.LabRepository
 import com.jjas.labpomodoro.data.repository.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +56,7 @@ class BackupRepository @Inject constructor(
     private val placeDao: PlaceDao,
     private val tagDao: TagDao,
     private val settings: SettingsRepository,
+    private val lab: LabRepository,
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
     private val clock: Clock,
@@ -185,17 +187,20 @@ class BackupRepository @Inject constructor(
     )
 
     private suspend fun apply(snapshot: BackupSnapshot) {
-        // Todo o nada: si algo falla, la base de datos queda como estaba
-        db.withTransaction {
-            sessionDao.deleteAll()
-            discoveryDao.deleteAll()
-            placeDao.deleteAll()
-            placeDao.insertAll(snapshot.places)
-            tagDao.deleteAll()
-            tagDao.insertAll(snapshot.tags)
-            sessionDao.insertAll(snapshot.sessions)
-            inventoryDao.insertAll(snapshot.inventory)
-            discoveryDao.insertAll(snapshot.discoveries)
+        // Todo o nada: si algo falla, la base de datos queda como estaba. Con el inventario
+        // bloqueado: mientras se reemplaza no se entregan ni se reservan premios
+        lab.replacingInventory {
+            db.withTransaction {
+                sessionDao.deleteAll()
+                discoveryDao.deleteAll()
+                placeDao.deleteAll()
+                placeDao.insertAll(snapshot.places)
+                tagDao.deleteAll()
+                tagDao.insertAll(snapshot.tags)
+                sessionDao.insertAll(snapshot.sessions)
+                inventoryDao.insertAll(snapshot.inventory)
+                discoveryDao.insertAll(snapshot.discoveries)
+            }
         }
         settings.importFromBackup(snapshot.settings)
     }
