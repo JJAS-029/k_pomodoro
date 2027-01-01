@@ -12,6 +12,7 @@ Collect the periodic table
 • Fuse elements in the synthesizer: their atomic numbers add up (H + U → Np). It's the only way to get the synthetic ones.
 • Your elements fill your vessels and behave like the real thing: sodium fizzes, neon glows, mercury shines like metal.
 • Trade duplicates for new glassware (Büchner flask, crucible, separatory funnel…) and burners, without losing your table or your mastery.
+• Matter clock: swap the flask for an atom that forms while you focus. By default it's the next element you'll earn, kept secret until you get it.
 • Tap any element to see its real properties (PubChem data), its history and what it's used for, and raise its mastery to bronze, silver and gold.
 
 Rooms, challenges, medals and leagues
@@ -31,6 +32,7 @@ Lab Pomodoro Pro (monthly, yearly or one-time purchase)
 • Focus journal, Do Not Disturb while you focus, and lab sounds.
 • Focus sounds: white, pink and brown noise, rain and waves.
 • Ambient mode: just the vessel and the clock, dimmed, when you're not touching the screen.
+• Quantum cloud for the matter clock: the atom as a probability cloud.
 • Palettes for the liquid, glass and flame colors, a light widget and a clean screen.
 • Material You colors (Android 12+) and realistic glass that bends the liquid like a lens (Android 13+).
 • Places: find out where you focus best (coordinates stay on your phone; only the place name goes to your backup).

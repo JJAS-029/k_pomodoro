@@ -12,6 +12,7 @@ Colecciona la tabla periódica
 • Fusiona elementos en el sintetizador: sus números atómicos se suman (H + U → Np). Es la única forma de conseguir los sintéticos.
 • Tus elementos llenan los recipientes y se comportan como en la realidad: el sodio burbujea, el neón brilla, el mercurio refleja como metal.
 • Cambia tus repetidos por cristalería nueva (matraz Kitasato, crisol, embudo de decantación…) y mecheros, sin perder tu tabla ni tu maestría.
+• Reloj de materia: cambia el matraz por un átomo que se forma mientras te concentras. Por defecto es el próximo elemento que vas a ganar, en secreto hasta que lo consigues.
 • Toca cualquier elemento para ver sus propiedades reales (datos de PubChem), su historia y para qué sirve, y sube su maestría a bronce, plata y oro.
 
 Salas, retos, medallas y ligas
@@ -31,6 +32,7 @@ Lab Pomodoro Pro (mensual, anual o pago único)
 • Diario de enfoque, No molestar mientras te concentras y sonidos de laboratorio.
 • Sonidos de enfoque: ruido blanco, rosa y marrón, lluvia y olas.
 • Modo ambiente: solo el recipiente y el reloj, atenuados, cuando no tocas la pantalla.
+• Nube cuántica para el reloj de materia: el átomo como nube de probabilidad.
 • Paletas para el líquido, colores del vidrio y la llama, widget claro y pantalla limpia.
 • Colores de Material You (Android 12+) y vidrio realista que deforma el líquido como una lente (Android 13+).
 • Lugares: descubre dónde te concentras mejor (las coordenadas se quedan en tu teléfono; al respaldo solo sube el nombre del lugar).
